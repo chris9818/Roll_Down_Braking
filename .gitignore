@@ -1,0 +1,21 @@
+# Archives, local previews, and scratch artifacts
+*.tar.gz
+*.zip
+_probe_*.html
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Local review / design / preview subfolders (not part of the live app)
+Roll_Down_Braking/
+GAME_REVIEW/
+UI_design/
+Sounds/
+hosted-preview/
+hosted-preview-source/
+site-ramp-run/
+vercel-preview/
+
+# Unused third-party audio samples (app uses synthesized Web Audio)
+assets/*.mp3

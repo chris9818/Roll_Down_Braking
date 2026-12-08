@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rollamatic · Tire Sound Tuner</title>
+<style>
+:root{
+    --bg:#0d141b;--panel:#15202b;--edge:#283949;--text:#ecf2f7;--muted:#93a7b8;
+    --accent:#e53935;--teal:#2dd4bf;--amber:#f59e0b;
+}
+*{box-sizing:border-box}
+body{
+    margin:0;padding:16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.4;
+}
+.wrap{max-width:860px;margin:0 auto;display:grid;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:1.3rem;letter-spacing:.02em}
+.sub{color:var(--muted);font-size:.88rem;margin:2px 0 0}
+.card{
+    background:var(--panel);border:1px solid var(--edge);border-radius:12px;
+    padding:14px 16px;display:grid;gap:12px;
+}
+.card h2{margin:0;font-size:.95rem;text-transform:uppercase;letter-spacing:.06em;color:var(--teal)}
+.play-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{
+    appearance:none;border:1px solid var(--edge);background:#1f2e3d;color:var(--text);
+    padding:10px 14px;border-radius:9px;font-weight:600;font-size:.92rem;cursor:pointer;
+    touch-action:manipulation;
+}
+button:hover{background:#293c4f}
+button.primary{background:var(--accent);border-color:#ff6b6b;color:#fff;min-width:160px;font-size:1rem}
+button.primary.active{background:#16a34a;border-color:#4ade80}
+button.preset{padding:7px 11px;font-size:.84rem}
+.toggle-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+label.check{display:inline-flex;align-items:center;gap:7px;font-size:.92rem;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 18px}
+.ctrl{display:grid;gap:4px}
+.ctrl-head{display:flex;justify-content:space-between;align-items:baseline;font-size:.86rem}
+.ctrl-head output{font-variant-numeric:tabular-nums;color:var(--amber);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--teal);margin:0}
+textarea{
+    width:100%;min-height:110px;background:#0a1016;color:#a7f3d0;border:1px solid var(--edge);
+    border-radius:8px;padding:10px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+    font-size:.8rem;resize:vertical;
+}
+.copy-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#copy-status{color:var(--teal);font-size:.86rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+    <div>
+        <h1>Rollamatic · Tire Sound Tuner</h1>
+        <p class="sub">Tune the zero-oscillator rubber friction synth live, then copy the JSON back to apply in game.</p>
+    </div>
+    <a href="demo.html" style="color:var(--teal);font-size:.88rem;text-decoration:none">&larr; Back to Game</a>
+</header>
+
+<section class="card" aria-label="Playback and driving conditions">
+    <h2>Live Test Controls</h2>
+    <div class="play-bar">
+        <button id="toggle-play" class="primary" type="button" aria-pressed="false">&#9654; Play Braking</button>
+        <button id="sweep-stop" type="button">Simulate 100 &rarr; 0 km/h Stop</button>
+        <label class="check"><input id="abs-on" type="checkbox" checked> ABS Active</label>
+        <label class="check">Surface
+            <select id="surface" style="background:#0d141b;color:var(--text);border:1px solid var(--edge);border-radius:6px;padding:5px 8px">
+                <option value="dry">Dry Asphalt</option>
+                <option value="wet">Wet Asphalt</option>
+            </select>
+        </label>
+    </div>
+    <div class="grid">
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="sim-speed">Vehicle Speed</label><output id="out-sim-speed">75 km/h</output></div>
+            <input id="sim-speed" type="range" min="5" max="110" step="1" value="75">
+        </div>
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="sim-slip">Tire Slip</label><output id="out-sim-slip">22%</output></div>
+            <input id="sim-slip" type="range" min="0" max="100" step="1" value="22">
+        </div>
+    </div>
+    <div class="toggle-row" aria-label="Starter presets">
+        <span style="font-size:.82rem;color:var(--muted)">Presets:</span>
+        <button class="preset" type="button" data-preset="matched">Matched MP3 (Game)</button>
+        <button class="preset" type="button" data-preset="sharpDry">Sharp Dry Shriek</button>
+        <button class="preset" type="button" data-preset="grittyScrub">Gritty Asphalt Scrub</button>
+        <button class="preset" type="button" data-preset="arcadeDrift">Arcade High Squeal</button>
+        <button class="preset" type="button" data-preset="lockedSkid">Heavy Locked Skid</button>
+    </div>
+    <div class="toggle-row" aria-label="Reference MP3 A/B comparison">
+        <span style="font-size:.82rem;color:var(--amber)">A/B Reference MP3s:</span>
+        <button class="preset" type="button" data-ref="assets/hard-braking-tire-screech-3b2579fd.mp3">&#9654; Hard Braking</button>
+        <button class="preset" type="button" data-ref="assets/tire-screech-hard-stop.v2.mp3">&#9654; Hard Stop v2</button>
+        <button class="preset" type="button" data-ref="assets/tire-screech-drift.v5.mp3">&#9654; Drift v5</button>
+    </div>
+</section>
+
+<section class="card" aria-label="Saturation and master tone">
+    <h2>1. Saturation &amp; Master Tone (WaveShaper)</h2>
+    <div class="grid">
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="drive">Soft-Clip Drive</label><output id="out-drive"></output></div>
+            <input id="drive" type="range" min="1.0" max="9.0" step="0.1" value="3.4">
+        </div>
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="postHp">Post Highpass</label><output id="out-postHp"></output></div>
+            <input id="postHp" type="range" min="200" max="1400" step="10" value="620">
+        </div>
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="postLp">Post Lowpass</label><output id="out-postLp"></output></div>
+            <input id="postLp" type="range" min="1500" max="8500" step="50" value="4600">
+        </div>
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="masterGain">Master Screech Gain</label><output id="out-masterGain"></output></div>
+            <input id="masterGain" type="range" min="0.1" max="1.6" step="0.05" value="0.96">
+        </div>
+    </div>
+</section>
+
+<section class="card" aria-label="Rubber formant layers">
+    <h2>2. Rubber Formant Layers (4 Noise Bands)</h2>
+    <div class="grid">
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="scrubFreq">Scrub Freq (Low Bite)</label><output id="out-scrubFreq"></output></div>
+            <input id="scrubFreq" type="range" min="250" max="1200" step="10" value="560">
+        </div>
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="scrubQ">Scrub Q</label><output id="out-scrubQ"></output></div>
+            <input id="scrubQ" type="range" min="0.5" max="5.0" step="0.1" value="1.5">
+        </div>
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="scrubGain">Scrub Gain</label><output id="out-scrubGain"></output></div>
+            <input id="scrubGain" type="range" min="0" max="1.5" step="0.05" value="0.46">
+        </div>
+
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="f1Freq">Formant 1 Freq (Main)</label><output id="out-f1Freq"></output></div>
+            <input id="f1Freq" type="range" min="700" max="2400" step="10" value="1380">
+        </div>
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="f1Q">Formant 1 Q (Sharpness)</label><output id="out-f1Q"></output></div>
+            <input id="f1Q" type="range" min="3" max="55" step="0.5" value="26">
+        </div>
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="f1Gain">Formant 1 Gain</label><output id="out-f1Gain"></output></div>
+            <input id="f1Gain" type="range" min="0" max="2.5" step="0.05" value="1.15">
+        </div>
+
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="f2Freq">Formant 2 Freq (Mid)</label><output id="out-f2Freq"></output></div>
+            <input id="f2Freq" type="range" min="1200" max="3800" step="10" value="2140">
+        </div>
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="f2Q">Formant 2 Q (Sharpness)</label><output id="out-f2Q"></output></div>
+            <input id="f2Q" type="range" min="3" max="55" step="0.5" value="36">
+        </div>
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="f2Gain">Formant 2 Gain</label><output id="out-f2Gain"></output></div>
+            <input id="f2Gain" type="range" min="0" max="2.5" step="0.05" value="0.95">
+        </div>
+
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="f3Freq">Formant 3 Freq (High)</label><output id="out-f3Freq"></output></div>
+            <input id="f3Freq" type="range" min="2000" max="6000" step="20" value="3290">
+        </div>
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="f3Q">Formant 3 Q (Sharpness)</label><output id="out-f3Q"></output></div>
+            <input id="f3Q" type="range" min="3" max="55" step="0.5" value="32">
+        </div>
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="f3Gain">Formant 3 Gain</label><output id="out-f3Gain"></output></div>
+            <input id="f3Gain" type="range" min="0" max="2.5" step="0.05" value="0.45">
+        </div>
+    </div>
+</section>
+
+<section class="card" aria-label="ABS pulse modulation">
+    <h2>3. ABS Burst &amp; Hydraulic Thump</h2>
+    <div class="grid">
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="absRate">ABS Burst Rate</label><output id="out-absRate"></output></div>
+            <input id="absRate" type="range" min="5" max="18" step="0.2" value="10.2">
+        </div>
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="absFloor">ABS Release Floor</label><output id="out-absFloor"></output></div>
+            <input id="absFloor" type="range" min="0.05" max="0.95" step="0.05" value="0.28">
+        </div>
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="absThumpFreq">ABS Thump Freq</label><output id="out-absThumpFreq"></output></div>
+            <input id="absThumpFreq" type="range" min="45" max="180" step="2" value="88">
+        </div>
+        <div class="ctrl">
+            <div class="ctrl-head"><label for="absThumpGain">ABS Thump Gain</label><output id="out-absThumpGain"></output></div>
+            <input id="absThumpGain" type="range" min="0" max="0.7" step="0.02" value="0.24">
+        </div>
+    </div>
+</section>
+
+<section class="card" aria-label="Export tuned settings">
+    <h2>4. Copy Tuned Settings</h2>
+    <textarea id="json-out" readonly aria-label="Tuned tire sound parameters JSON"></textarea>
+    <div class="copy-row">
+        <button id="copy-json" type="button">Copy JSON to Clipboard</button>
+        <span id="copy-status" role="status"></span>
+    </div>
+</section>
+</div>
+
+<script>
+(() => {
+    const $ = id => document.getElementById(id);
+    const paramMeta = {
+        drive:        {unit: 'x',  dec: 1},
+        postHp:       {unit: ' Hz', dec: 0},
+        postLp:       {unit: ' Hz', dec: 0},
+        masterGain:   {unit: '',   dec: 2},
+        scrubFreq:    {unit: ' Hz', dec: 0},
+        scrubQ:       {unit: '',   dec: 1},
+        scrubGain:    {unit: '',   dec: 2},
+        f1Freq:       {unit: ' Hz', dec: 0},
+        f1Q:          {unit: '',   dec: 1},
+        f1Gain:       {unit: '',   dec: 2},
+        f2Freq:       {unit: ' Hz', dec: 0},
+        f2Q:          {unit: '',   dec: 1},
+        f2Gain:       {unit: '',   dec: 2},
+        f3Freq:       {unit: ' Hz', dec: 0},
+        f3Q:          {unit: '',   dec: 1},
+        f3Gain:       {unit: '',   dec: 2},
+        absRate:      {unit: ' Hz', dec: 1},
+        absFloor:     {unit: '',   dec: 2},
+        absThumpFreq: {unit: ' Hz', dec: 0},
+        absThumpGain: {unit: '',   dec: 2}
+    };
+
+    const PRESETS = {
+        matched: {
+            drive: 5.2, postHp: 720, postLp: 6200, masterGain: 0.98,
+            scrubFreq: 880, scrubQ: 1.4, scrubGain: 0.38,
+            f1Freq: 1520, f1Q: 26, f1Gain: 1.35,
+            f2Freq: 2680, f2Q: 36, f2Gain: 1.65,
+            f3Freq: 3620, f3Q: 32, f3Gain: 1.10,
+            absRate: 10.2, absFloor: 0.28, absThumpFreq: 88, absThumpGain: 0.24
+        },
+        sharpDry: {
+            drive: 4.8, postHp: 820, postLp: 5800, masterGain: 1.05,
+            scrubFreq: 680, scrubQ: 1.8, scrubGain: 0.35,
+            f1Freq: 1620, f1Q: 24, f1Gain: 1.45,
+            f2Freq: 2480, f2Q: 26, f2Gain: 1.25,
+            f3Freq: 3750, f3Q: 22, f3Gain: 0.70,
+            absRate: 11.4, absFloor: 0.22, absThumpFreq: 82, absThumpGain: 0.26
+        },
+        grittyScrub: {
+            drive: 2.6, postHp: 380, postLp: 3200, masterGain: 1.10,
+            scrubFreq: 480, scrubQ: 1.2, scrubGain: 0.85,
+            f1Freq: 1120, f1Q: 8.5, f1Gain: 0.95,
+            f2Freq: 1780, f2Q: 10.0, f2Gain: 0.65,
+            f3Freq: 2700, f3Q: 9.0, f3Gain: 0.30,
+            absRate: 9.2, absFloor: 0.35, absThumpFreq: 76, absThumpGain: 0.32
+        },
+        arcadeDrift: {
+            drive: 5.5, postHp: 900, postLp: 6400, masterGain: 1.00,
+            scrubFreq: 720, scrubQ: 2.0, scrubGain: 0.30,
+            f1Freq: 1850, f1Q: 28, f1Gain: 1.55,
+            f2Freq: 2790, f2Q: 30, f2Gain: 1.35,
+            f3Freq: 4200, f3Q: 24, f3Gain: 0.80,
+            absRate: 12.0, absFloor: 0.20, absThumpFreq: 95, absThumpGain: 0.20
+        },
+        lockedSkid: {
+            drive: 6.2, postHp: 520, postLp: 4200, masterGain: 1.15,
+            scrubFreq: 520, scrubQ: 1.1, scrubGain: 0.75,
+            f1Freq: 1290, f1Q: 9.5, f1Gain: 1.65,
+            f2Freq: 1980, f2Q: 11.5, f2Gain: 1.40,
+            f3Freq: 3050, f3Q: 10.5, f3Gain: 0.95,
+            absRate: 10.0, absFloor: 0.30, absThumpFreq: 85, absThumpGain: 0.22
+        }
+    };
+
+    let ctx = null, nodes = null, playing = false, raf = null, sweepStart = null;
+    let lastDrive = -1;
+
+    function makeSoftClipCurve(drive) {
+        const n = 1024, curve = new Float32Array(n), norm = Math.tanh(drive);
+        for (let i = 0; i < n; i++) {
+            const x = (i * 2) / n - 1;
+            curve[i] = Math.tanh((x + 0.16 * x * x) * drive) / norm;
+        }
+        return curve;
+    }
+
+    function ensureAudio() {
+        if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            ctx = new AC();
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        if (nodes) return nodes;
+
+        const len = Math.floor(ctx.sampleRate * 2.5);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -12; comp.ratio.value = 4;
+        comp.connect(ctx.destination);
+
+        const screechOut = ctx.createGain(); screechOut.gain.value = 0;
+        const screechMod = ctx.createGain(); screechMod.gain.value = 1;
+        screechMod.connect(screechOut);
+        screechOut.connect(comp);
+
+        const postHp = ctx.createBiquadFilter(); postHp.type = 'highpass';
+        const postLp = ctx.createBiquadFilter(); postLp.type = 'lowpass'; postLp.Q.value = 0.7;
+        const shaper = ctx.createWaveShaper(); shaper.oversample = '2x';
+        shaper.connect(postHp); postHp.connect(postLp); postLp.connect(screechMod);
+
+        const makeBand = (dest, offset) => {
+            const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+            const flt = ctx.createBiquadFilter(); flt.type = 'bandpass';
+            const g = ctx.createGain(); g.gain.value = 0;
+            src.connect(flt); flt.connect(g); g.connect(dest);
+            src.start(0, offset);
+            return {flt, g};
+        };
+
+        const scrub = makeBand(screechMod, 0.13);
+        const f1 = makeBand(shaper, 0.67);
+        const f2 = makeBand(shaper, 1.31);
+        const f3 = makeBand(shaper, 1.97);
+        const absBand = makeBand(comp, 0.41);
+        absBand.flt.Q.value = 2.4;
+
+        // Subtle wet spray noise when surface === 'wet'
+        const spray = makeBand(comp, 1.05);
+        spray.flt.frequency.value = 3400; spray.flt.Q.value = 0.7;
+
+        nodes = {screechOut, screechMod, postHp, postLp, shaper, scrub, f1, f2, f3, absBand, spray};
+        return nodes;
+    }
+
+    function readParams() {
+        const out = {};
+        for (const key of Object.keys(paramMeta)) out[key] = Number($(key).value);
+        return out;
+    }
+
+    function syncOutputs() {
+        const p = readParams();
+        for (const [k, m] of Object.entries(paramMeta)) {
+            $('out-' + k).textContent = p[k].toFixed(m.dec) + m.unit;
+        }
+        $('out-sim-speed').textContent = $('sim-speed').value + ' km/h';
+        $('out-sim-slip').textContent = $('sim-slip').value + '%';
+        $('json-out').value = JSON.stringify(p, null, 2);
+    }
+
+    function applyAudio(nowMs) {
+        if (!nodes || !ctx) return;
+        const now = ctx.currentTime;
+        if (!playing) {
+            nodes.screechOut.gain.setTargetAtTime(0, now, 0.03);
+            nodes.absBand.g.gain.setTargetAtTime(0, now, 0.025);
+            nodes.spray.g.gain.setTargetAtTime(0, now, 0.03);
+            return;
+        }
+
+        if (sweepStart !== null) {
+            const u = Math.min(1, (nowMs - sweepStart) / 3600);
+            const spd = Math.max(0, Math.round(100 * (1 - u)));
+            $('sim-speed').value = Math.max(5, spd);
+            $('out-sim-speed').textContent = spd + ' km/h';
+            if (u >= 1) {
+                sweepStart = null;
+                setPlaying(false);
+                return;
+            }
+        }
+
+        const p = readParams();
+        if (p.drive !== lastDrive) {
+            nodes.shaper.curve = makeSoftClipCurve(p.drive);
+            lastDrive = p.drive;
+        }
+        const speed = Number($('sim-speed').value);
+        const speedNorm = Math.min(1.2, speed / 100);
+        const slip = Number($('sim-slip').value) / 100;
+        const surf = $('surface').value;
+        const absOn = $('abs-on').checked;
+
+        const slipDrive = Math.max(0, Math.min(1, (slip - 0.03) / 0.22));
+        const lockDrive = Math.max(0, Math.min(1, (slip - 0.25) / 0.55));
+        const speedDrive = Math.max(0, Math.min(1, (speed - 3) / 28));
+        const wetScale = surf === 'wet' ? 0.52 : 1.0;
+        const intensity = (0.38 + 0.62 * Math.sqrt(slipDrive)) * speedDrive * wetScale;
+        const pitchShift = (surf === 'wet' ? 0.86 : 1.0) * (0.78 + 0.34 * speedNorm + 0.08 * slip);
+
+        let absBurst = 1.0, absThump = 0.0;
+        if (absOn && slip > 0.05 && speed > 4) {
+            const t = now;
+            const phase = t * p.absRate + Math.sin(t * 2.9) * 0.45 + Math.sin(t * 6.7) * 0.22;
+            const cyc = phase - Math.floor(phase);
+            absBurst = cyc < 0.52 ? (0.85 + 0.25 * Math.sin((cyc / 0.52) * Math.PI)) : p.absFloor;
+            absThump = cyc < 0.26 ? 1.0 : 0.15;
+        }
+
+        nodes.postHp.frequency.setTargetAtTime(p.postHp, now, 0.03);
+        nodes.postLp.frequency.setTargetAtTime(p.postLp, now, 0.03);
+
+        nodes.scrub.flt.frequency.setTargetAtTime(p.scrubFreq * pitchShift, now, 0.03);
+        nodes.scrub.flt.Q.setTargetAtTime(p.scrubQ, now, 0.03);
+        nodes.scrub.g.gain.setTargetAtTime(p.scrubGain * intensity, now, 0.025);
+
+        const qScale = 1.0 - lockDrive * 0.35;
+        nodes.f1.flt.frequency.setTargetAtTime(p.f1Freq * pitchShift, now, 0.03);
+        nodes.f1.flt.Q.setTargetAtTime(Math.max(2, p.f1Q * qScale), now, 0.03);
+        nodes.f1.g.gain.setTargetAtTime(p.f1Gain * intensity, now, 0.025);
+
+        nodes.f2.flt.frequency.setTargetAtTime(p.f2Freq * pitchShift, now, 0.03);
+        nodes.f2.flt.Q.setTargetAtTime(Math.max(2, p.f2Q * qScale), now, 0.03);
+        nodes.f2.g.gain.setTargetAtTime(p.f2Gain * intensity, now, 0.025);
+
+        nodes.f3.flt.frequency.setTargetAtTime(p.f3Freq * pitchShift, now, 0.03);
+        nodes.f3.flt.Q.setTargetAtTime(Math.max(2, p.f3Q * qScale), now, 0.03);
+        nodes.f3.g.gain.setTargetAtTime(p.f3Gain * intensity, now, 0.025);
+
+        nodes.screechMod.gain.setTargetAtTime(absBurst, now, 0.015);
+        nodes.screechOut.gain.setTargetAtTime(slipDrive > 0 ? p.masterGain : 0, now, 0.025);
+
+        nodes.absBand.flt.frequency.setTargetAtTime(p.absThumpFreq, now, 0.02);
+        nodes.absBand.g.gain.setTargetAtTime(absOn ? p.absThumpGain * absThump : 0, now, 0.014);
+
+        nodes.spray.g.gain.setTargetAtTime(surf === 'wet' ? speedNorm * (0.09 + slip * 0.2) : 0, now, 0.04);
+    }
+
+    function loop(ts) {
+        applyAudio(ts);
+        if (playing) raf = requestAnimationFrame(loop);
+    }
+
+    function setPlaying(flag) {
+        playing = flag;
+        const btn = $('toggle-play');
+        btn.classList.toggle('active', playing);
+        btn.setAttribute('aria-pressed', String(playing));
+        btn.innerHTML = playing ? '&#9724; Stop Sound' : '&#9654; Play Braking';
+        if (playing) {
+            ensureAudio();
+            if (raf) cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(loop);
+        } else {
+            sweepStart = null;
+            if (raf) cancelAnimationFrame(raf);
+            raf = null;
+            applyAudio(performance.now());
+        }
+    }
+
+    $('toggle-play').onclick = () => setPlaying(!playing);
+    $('sweep-stop').onclick = () => {
+        $('sim-speed').value = 100;
+        sweepStart = performance.now();
+        setPlaying(true);
+    };
+
+    for (const key of [...Object.keys(paramMeta), 'sim-speed', 'sim-slip']) {
+        $(key).oninput = syncOutputs;
+    }
+
+    for (const btn of document.querySelectorAll('[data-preset]')) {
+        btn.onclick = () => {
+            const preset = PRESETS[btn.dataset.preset];
+            if (!preset) return;
+            for (const [k, v] of Object.entries(preset)) $(k).value = v;
+            let refAudio = null;
+    for (const btn of document.querySelectorAll('[data-ref]')) {
+        btn.onclick = () => {
+            if (refAudio) { refAudio.pause(); refAudio = null; }
+            refAudio = new Audio(btn.dataset.ref);
+            refAudio.play();
+        };
+    }
+
+    // Load matched MP3 preset on startup
+    for (const [k, v] of Object.entries(PRESETS.matched)) $(k).value = v;
+    syncOutputs();
+        };
+    }
+
+    $('copy-json').onclick = async () => {
+        try {
+            await navigator.clipboard.writeText($('json-out').value);
+            $('copy-status').textContent = 'Copied! Paste it in chat to apply to js/audio.js.';
+        } catch {
+            $('json-out').select();
+            document.execCommand('copy');
+            $('copy-status').textContent = 'Copied from text box!';
+        }
+    };
+
+    let refAudio = null;
+    for (const btn of document.querySelectorAll('[data-ref]')) {
+        btn.onclick = () => {
+            if (refAudio) { refAudio.pause(); refAudio = null; }
+            refAudio = new Audio(btn.dataset.ref);
+            refAudio.play();
+        };
+    }
+
+    // Load matched MP3 preset on startup
+    for (const [k, v] of Object.entries(PRESETS.matched)) $(k).value = v;
+    syncOutputs();
+})();
+</script>
+</body>
+</html>

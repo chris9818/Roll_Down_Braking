@@ -1,0 +1,24 @@
+order,id,chapter,name,kind,entryKph,surface,elevation,target_or_length,intendedFix,status
+1,dry,uniform,Dry Asphalt,braking,100,dry,flat,<= 72 m,Baseline dry braking · ABS target ~15%,locked
+2,wet,uniform,Wet Asphalt,braking,100,wet,flat,<= 70 m,Lower ABS target slip (~12%) or fit Winter tires,locked
+3,snow,uniform,Packed Snow,braking,100,snow,flat,<= 155 m,Enable ABS (~10% slip) + Winter or Off-road tires,locked
+4,ice,uniform,Ice,braking,100,ice,flat,<= 360 m,Low ABS target (~7%) + gentle release + Winter tires,locked
+5,mixed,combination,Dry → Wet,braking,100,dry,flat,<= 78 m,Balanced ABS release gain across the 30 m grip drop,locked
+6,patches,combination,Grip Patches,braking,100,dry,flat,<= 78 m,Responsive ABS apply/release gains across alternating μ,locked
+7,bumpy,terrain,Bumpy Asphalt,braking,100,dry,bumps,<= 90 m,Softer suspension maintains tire contact over washboard bumps,locked
+8,airtime,terrain,Airborne Braking,braking,100,dry,jumpKicker,<= 100 m,"Wait until front wheels touch down past green line, then brake",locked
+9,sand,terrain,Loose Sand,braking,100,sand,flat,<= 150 m,Off-road tires + sand plowing drag,locked
+10,brakeLeft,stability,Brake in a Left Turn,maneuver,68,dry,flat,<= 50 m (len 68 m),ABS + ESC enabled · brake at 13 m peak-G line (~0.91 g) inside bend,locked
+11,brakeRight,stability,Brake in a Right Turn,maneuver,68,dry,flat,<= 50 m (len 68 m),ABS + ESC enabled · brake at 13 m peak-G line (~0.91 g) inside bend,locked
+12,brakeWet,stability,Wet Brake in Turn,maneuver,64,wet,flat,<= 62 m (len 84 m),ABS (~12% slip) + ESC + Winter tires · brake at 14 m peak-G line (~0.63 g),locked
+13,brakeSnow,stability,Snow Brake in Turn,maneuver,64,snow,flat,<= 92 m (len 118 m),ABS (~10% slip) + ESC + Winter/Off-road tires · brake at 16 m peak-G line (~0.30 g),locked
+14,brakeIce,stability,Ice Brake in Turn,maneuver,52,ice,flat,<= 124 m (len 152 m),Winter tires + low ABS target (~7%) + ESC · brake at 16 m peak-G line (~0.14 g),locked
+15,singleLane,stability,Single Lane Change,maneuver,72,dry,flat,len 70 m,ESC enabled · Balanced or Sport chassis,locked
+16,doubleLane,stability,Double Lane Change,maneuver,76,dry,flat,len 125 m,ESC understeer/oversteer gains balanced,locked
+17,moose,advanced,Moose Test,maneuver,68,dry,flat,len 195 m,Timely Steer Left/Right + ESC for sharp lane changes,locked
+18,jTurn,advanced,Fishhook,maneuver,58,dry,flat,len 68 m,Medium or Hard sway bar + timely Counter-Steer at 24 m,locked
+19,splitMu,advanced,Split-μ Braking,maneuver,90,dry,flat,<= 78 m (len 92 m),Brake after 0 m + hold Counter-Steer Right by judgment + ESC,locked
+20,wavy,terrain,Wavy Road,braking,100,dry,waves,<= 84 m,Fit Comfort (soft) suspension in Garage,locked
+21,wetSummerChallenge,advanced,Wet Stop: Summer Only,braking,100,wet,flat,<= 70 m,Summer tires locked · tune ABS near 12% target slip with high apply/release gains + Ceramic brakes,locked
+22,dryNoAbs,advanced,Threshold Stop: No ABS,braking,100,dry,flat,<= 52 m,ABS locked OFF · avoid lockup with Rubber brakes (or Sport tires + balanced front bias),locked
+23,turnNoEsc,advanced,Raw Turn: No ESC,maneuver,68,dry,flat,<= 50 m (len 68 m),ESC locked OFF · Sport tires + Sport suspension + Hard sway bar + ~12% ABS target,locked
