@@ -123,7 +123,7 @@ Zero external licensed audio dependencies (100% procedural Web Audio / DSP synth
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | **Dry Asphalt** | `100 km/h` | `≤ 72 m` | Tap **Brake** at `0 m` amber line | Dry tarmac, 3D tire smoke under high slip, 6 wooden crates at `72 m` | Stop `≤ 72 m` without hitting wooden crates; wait 1 s settle. |
 | 2 | **Wet Asphalt** | `100 km/h` | `≤ 70 m` | Tap **Brake** at `0 m` | Rain streaks, glossy wet deck, 3D water spray plumes, wet tire hiss | Stop `≤ 70 m`; teaches lower wet peak slip (`12%`) & Winter tire advantage. |
-| 3 | **Packed Snow** | `100 km/h` | `≤ 155 m` | Tap **Brake** at `0 m` | Snowbanks, powdery snow plumes, **wheel dig-in, carved ruts & white snow pile-up wedges** | Stop `≤ 155 m`; teaches low-μ ABS modulation & Winter/Off-road tires. |
+| 3 | **Packed Snow** | `100 km/h` | `≤ 115 m` | Tap **Brake** at `0 m` | Snowbanks, powdery snow plumes, **wheel dig-in, carved ruts & white snow pile-up wedges** | Stop `≤ 115 m`; teaches low-μ ABS modulation & Snow Chains / Winter tires. |
 | 4 | **Ice** | `100 km/h` | `≤ 360 m` | Tap **Brake** at `0 m` | Glossy glacial blue deck, frost shavings, subtle ice scrape audio | Stop `≤ 360 m`; extreme low-μ (`peak 7%`), teaches gentle ABS release. |
 | 5 | **Dry → Wet** | `100 km/h` | `≤ 78 m` | Tap **Brake** at `0 m` | Blue transition seam at `30 m` (dry asphalt → wet glossy strip + rain) | Stop `≤ 78 m` across mid-stop μ drop without locking on the wet half. |
 | 6 | **Grip Patches** | `100 km/h` | `≤ 78 m` | Tap **Brake** at `0 m` | Alternating Dry/Wet seams every `15 m` (`15, 30, 45, 60, 75 m`) | Stop `≤ 78 m`; stresses ABS apply/release recovery speed. |
@@ -144,9 +144,52 @@ Zero external licensed audio dependencies (100% procedural Web Audio / DSP synth
 | 15 | **Fishhook** *(NHTSA)* | `58 km/h` | `68 m` (165° U-hook) | Tap **Counter-Steer Left** at `24 m` cyan line (**no braking**) | True arc-length parametric **165° curling U-hook**; SUV curves right automatically into glowing cyan **Counter-Steer Line + pylons** (`24 m`), then hooks left through a shaded amber **Tip-Up Zone** (`26–46 m`) to checkered finish gate; zero braking | Follow full Fishhook path without counter-steering too early/late (`!offCourse`) and keep `roll ≤ 9.2°`. **Exceeding `9.2°` triggers immediate 3D Rollover animation (SUV flips onto side/roof) and fails.** |
 | 16 | **Split-μ Braking** *(Advanced)* | `90 km/h` | `92 m` / Stop `≤ 78 m` | Tap **Brake** after `0 m` + **Hold Counter-Steer Right** (or `→`/`D`) by judgment | Split-surface tarmac: **Left half = Dry Asphalt**, **Right half = Glossy Wet Asphalt** with cyan split line and 6 wooden crates at `78 m`; asymmetric braking pulls yaw sharply LEFT toward dry | Counter-steer right by judgment to stay inside `±2.35 m` lane and stop before `78 m` wooden crates. No counter-steer pulls off-course left; over-steering pulls right. |
 
-### Bonus — Two-Road Qualifier
-- **Unlock:** Pass both **Wet Asphalt** and **Packed Snow**.
-- **Rule:** Complete **Wet Asphalt (`≤ 70 m`)** and **Packed Snow (`≤ 155 m`)** back-to-back using **one locked vehicle + ABS setup** (tests compromise calibration across different μ surfaces).
+### Vehicle Unlock Progression
+- **Default Vehicle:** **Test Van** (low ground clearance, roof rack, crash-test decal) — unlocked from start.
+- **Unlockable Vehicle:** **Trail SUV** (high ground clearance) — locked with a visual padlock overlay until **3 courses** are passed; players can preview it locked in the Garage before unlocking.
+
+### Level Backlog (Planned Future Courses — Status: `concept`)
+
+| Proposed ID | Course Name | Category | Core Concept & Mechanics | Physics & Tuning Lesson | Visuals & Feedback |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `dryToSand` | **Dry Road → Loose Sand** | Combination / Terrain | Start braking on high-grip **Dry Asphalt**, then run directly into a deep **Loose Sand** run-off pit mid-stop. | Contrasts dry tire friction (`μ = 1.0`, `peak 16%`) against deformable sand (`μ = 0.36`, `peak 20%` + plowing drag `0.18 + 0.85·s²`). Highlights ABS recovery across a pavement-to-sand seam and Off-road vs. Summer tire trade-offs. | Dry asphalt seam into tan sand apron, sudden wheel sink-in, carved ochre ruts, bow-wave sand wedges, and billowing dust plume. |
+| `splitDryIcePatches` | **Split-μ: Dry & Spaced Ice Patches** | Advanced Maneuvers | One wheel track stays on continuous **Dry Asphalt** while the opposite side crosses **spaced glacial Ice patches** (dry gaps between ice strips). | Intermittent asymmetric friction (`μ_L = 1.0`, `μ_R` alternating `1.0 ↔ 0.12`) creates **pulsing yaw pulls** instead of a constant pull. Challenges rhythmic counter-steering (avoiding over-correction on dry gaps), ESC yaw damping, and Winter tires. | Dry left lane + glossy spaced blue ice rectangles on the right track, frost spray bursts on each patch, and lateral lane-offset cones. |
+| `eggBucketStop` | **Egg Bucket Braking** *(Gentle Stop)* | Advanced / Precision | A **bucket of chicken eggs sits on the SUV roof**. Stop before the target line **without exceeding max deceleration / jerk / nose-dive**, or the eggs fly forward off the roof! | Inverts "max braking" into **smooth deceleration & pitch control**: rewards lower-torque **Rubber brakes**, softer **ABS Apply Gain / progressive brake modulation**, and **Sport suspension** (limits forward nose-dive tilt so the roof bucket stays level). | 3D roof-mounted bucket with chicken eggs that wobble near the G-limit and launch forward in parabolic arcs + splatter on excessive braking or pitch. |
+
+### System Failure & Emergency Backlog (Status: `concept` — `CL-019` / `CL-020`)
+
+*Inspired by RORTOS's **Extreme Landings** crisis-to-stop design (fictional game simulation built on public vehicle-dynamics principles).*
+
+#### Applicable Game Modes
+1. **System Failures Campaign Chapter (`CL-019`, *Missions*-style):** Handcrafted courses isolating one mechanical, electronic, or environmental failure per level so players learn the physics cause and recovery technique clearly.
+2. **Fast Emergency Stop Mode (`CL-020`, *Fast Landing*-style — Phase 1 Starter):** Quick-play mode where the player picks a road (or Random) and **Fault Level 1–3** (1 to 3 simultaneous faults triggered mid-run), scored on stopping distance, lateral lane offset, and survival/roll envelope.
+3. **Fault Challenges (*Challenges*-style):** Extends Advanced Challenges by pairing a failure with strict constraints (e.g., Front Blowout on Wet Asphalt, or Brake Pull with Egg Bucket G-limit). *(Open-world / Free-Flight navigation is explicitly excluded.)*
+
+#### Cockpit Feedback & Contextual Recovery UX
+- **HUD Dashboard Warning Strip:** Crisp warning lamps (`⚠ FL TIRE`, `⚠ BRAKE PULL`, `⚠ ABS`, `⚠ TEMP`, `⚠ HYD`, `⚠ ESC`) + short cockpit chime at the exact fault-trigger instant.
+- **Live Capybara Driver Reaction:** Fault onset immediately triggers panicked expression + cockpit jolt in the 2D driver rig.
+- **Contextual 1-Tap Backup Controls:** Shown only on faults that need them to keep the HUD uncluttered (`Counter-Steer` for asymmetric pull/blowout, `Handbrake` for hydraulic loss, `ABS Override` for false wheel-speed sensor glitch).
+
+#### Planned Failure Cases
+
+| Proposed ID | Failure Case | Subsystem | Priority | Physics & Disturbance | Player Recovery / Garage Lesson | Visuals & Audio |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `faultFrontBlowout` | **Front Tire Blowout** | Tire & Wheel | **Phase 1 Starter** | Sudden drop in one front tire's effective radius, high rolling drag, and corner grip loss → strong yaw pull + chassis corner dip. | Smooth counter-steer without over-correcting; controlled braking. | Loud pop SFX, flattened 3D tire, corner tilt, rubber/spark burst, `⚠ FL TIRE`. |
+| `faultBrakePull` | **Brake Pull (Asymmetric Caliper)** | Brake System | **Phase 1 Starter** | Unequal left/right front brake torque; straight while coasting, yanks sideways proportional to brake pedal pressure. | Hold counter-steer while braking (reuses Split-μ mechanic) or modulate pedal to re-center. | Tire smoke bias on grabbing wheel, lateral skid mark, `⚠ BRAKE PULL`. |
+| `faultBrakeFade` | **Brake Fade (Overheated Rotors)** | Brake System | **Phase 1 Starter** | Brake torque decays progressively as simulated rotor temperature climbs mid-stop. | Zero-delay braking at 0 m line; **Ceramic brakes** in Garage resist fade far longer than Rubber/Composite. | Glowing orange 3D brake discs, brake smoke wisps, `⚠ BRAKE TEMP`. |
+| `faultRearBlowout` | **Rear Tire Blowout** | Tire & Wheel | Backlog | Mild initial tug, then severe oversteer/fishtail as weight transfers forward under braking or cornering. | Rapid counter-steer catch + lighter brake input; ESC helps stabilize. | Rear corner drop, shredded tire, tail-out smoke, `⚠ RL TIRE`. |
+| `faultLooseWheel` | **Loose / Wobbly Wheel** | Tire & Wheel | Backlog | Speed-dependent lateral/vertical shimmy degrading tire contact patch under braking load. | Earlier braking and smooth inputs to keep load oscillation bounded. | Visible wheel wobble on 3D axle, rhythmic thump SFX, steering rig shake. |
+| `faultHydLoss` | **Primary Hydraulic Loss (Handbrake Only)** | Brake System | Backlog | Foot brake drops to ~25% torque; player deploys rear-only **Emergency Handbrake** (no ABS). | Pulse/modulate handbrake so rear tires don't lock and spin the SUV. | `⚠ HYD LOSS` lamp + contextual `Handbrake` HUD button + ratcheting SFX. |
+| `faultSingleAxleBrake` | **Single-Axle Circuit Failure** | Brake System | Backlog | Front-only (reduced total force + heavy nose dive) or Rear-only (immediate rear lockup/oversteer risk). | Adjust brake bias/modulation and suspension stiffness to stay within target. | `⚠ BRAKE CIRCUIT` lamp + axle brake-pressure telemetry divergence. |
+| `faultAbsDropout` | **Mid-Run ABS Failure** | Assists & Sensors | Backlog | ABS switches off mid-descent; holding 100% brake locks tires and extends stopping distance. | Cadence / threshold braking (tap-release-tap). | `⚠ ABS FAULT` chime + locked-wheel squeal and skid marks. |
+| `faultSpeedSensor` | **False Wheel-Speed Sensor ("Ice-Mode")** | Assists & Sensors | Backlog | Glitched sensor reads `0 km/h`, tricking ABS into dumping pressure on dry pavement. | Hit 1-tap **`ABS OVERRIDE`** HUD switch mid-run and threshold-brake manually. | `⚠ SENSOR FAULT` + flashing `ABS OVERRIDE` toggle switch. |
+| `faultEscDropout` | **Mid-Corner ESC Dropout** | Assists & Sensors | Backlog | ESC disables right at turn-in on a Brake-in-Turn or Lane Change. | Manual counter-steer catch + smoother brake-to-steer balance. | `⚠ ESC OFF` alert chime + amber yaw slip icon. |
+| `faultHudBlackout` | **Instrument Cluster Blackout** | Assists & Sensors | Backlog | Speedometer and distance HUD flicker dark mid-run. | Judge the 0 m amber line and stopping zone purely visually. | Flickering blank HUD tiles + `CLUSTER FAULT` subtle beep. |
+| `faultBlownDamper` | **Blown Shock / Damper** | Suspension | Backlog | One corner loses damping; bounces heavily over Bumpy/Wavy road, unloading the tire. | Earlier braking and smoother inputs; Sport/Balanced setup contrast. | Exaggerated single-corner bounce on 3D suspension + metallic clunk. |
+| `faultBrokenSwayBar` | **Broken Sway Bar Link** | Suspension | Backlog | Roll stiffness collapses mid-Fishhook or Turn, pushing body roll toward the `9.2°` rollover limit. | Gentle steering and progressive braking before turning. | Dramatic chassis lean + warning roll-angle indicator. |
+| `faultPowerSteering` | **Power Steering Loss** | Steering | Backlog | Slower, heavier steering rate during Moose Test / Lane Change. | Anticipate lane changes earlier; avoid rapid flicks. | Heavy steering feel + `⚠ STEERING` lamp. |
+| `faultCrosswindGust` | **Sudden Crosswind Gust** | Environment | Backlog | Microburst-style lateral force gust mid-stop while tires are near peak braking grip. | Counter-steer against wind arrow while staying inside lane cones. | Animated wind streaks, swaying trees, HUD gust-direction arrow. |
+| `faultHiddenSlip` | **Surprise Oil / Black-Ice Strip** | Environment | Backlog | Hidden low-μ strip in the braking zone (extends `splitDryIcePatches`). | ABS/ESC tuning + counter-steer recovery on exit. | Subtle glossy sheen across asphalt + sudden slip spike. |
 
 ---
 

@@ -27,6 +27,8 @@ One fictional vehicle, straight-line braking, fixed hardware, dry/wet/snow/ice s
 | CL-016 | Later | Career and budget | Customer targets, test costs, unlocks and competing objectives |
 | CL-017 | Later | Turn a vehicle photo into a playable car | Players can capture or upload a guided 45° photo, prepare a cutout, and use the resulting car in the garage, suspension bounce test, and braking replay. |
 | CL-018 | Alpha | Complete the straight-line braking campaign | Stage the straight-line and steering courses in campaign order after successful runs. Pass Wet and Snow to unlock their qualifier. Use one locked setup for both qualifier legs and persist valid best distances and completion locally. |
+| CL-019 | Later | Vehicle system failure scenarios (Campaign chapter) | Playable scripted failure courses (e.g., front/rear tire blowout, brake pull, brake fade, hydraulic loss with emergency handbrake, mid-run ABS/ESC dropout, blown damper, broken sway bar, crosswind gust) with deterministic triggers, HUD warning lamps, Capybara panic feedback, and physics-grounded recovery. |
+| CL-020 | Later | Fast Emergency Stop mode (Fault Levels 1–3) | Quick-play emergency mode inspired by *Extreme Landings* Fast Landing: player selects a road (or random) and fault severity (Levels 1–3) injecting 1–3 simultaneous faults mid-run, scored on stopping distance, lateral lane offset, and survival/roll envelope. |
 
 ### CL-017 photo workflow
 
@@ -41,6 +43,17 @@ One fictional vehicle, straight-line braking, fixed hardware, dry/wet/snow/ice s
 - Vertical and deformable surfaces. Bumpy asphalt, wavy road (soft-suspension waves), loose sand with plowing drag, and an airtime jump round (launch off the kicker ramp and brake only after front-wheel touchdown) are playable.
 - Braking while turning. The driver follows an automatic line on the left and right turns. Player brake timing and the fitted brake, tire, and ABS settings affect stability on that line.
 - Stability control. Single and double lane changes, the interactive 4-moose Moose Test, NHTSA Fishhook rollover test, and Split-μ braking score course clearance, counter-steering, and body roll. Suspension, sway bar, tires, and the simplified ESC assist affect the result.
+- Level backlog (`concept`, see `GAME_DESIGN_SPEC.md` §6):
+  - **Dry Road → Loose Sand (`dryToSand`):** Braking transition from dry asphalt directly into a loose sand run-off zone (combining high-μ pavement with sand plowing drag).
+  - **Split-μ: Dry & Spaced Ice Patches (`splitDryIcePatches`):** Continuous dry asphalt on one side and spaced glacial ice patches on the other, creating pulsing asymmetric yaw pulls.
+  - **Egg Bucket Braking (`eggBucketStop`):** Roof-mounted bucket of chicken eggs; stop before the target line gently enough (limiting deceleration, jerk, and nose-dive pitch) so the eggs don't fly off the roof.
+  - **System Failures & Emergency Scenarios (`CL-019`, *Extreme Landings*-inspired):**
+    - *Tire & Wheel:* **Front Tire Blowout** (`faultFrontBlowout`, Phase 1 starter), **Rear Tire Blowout** (`faultRearBlowout`), **Loose / Wobbly Wheel** (`faultLooseWheel`).
+    - *Brake System:* **Brake Pull / Asymmetric Caliper** (`faultBrakePull`, Phase 1 starter), **Brake Fade / Overheated Rotors** (`faultBrakeFade`, Phase 1 starter), **Primary Hydraulic Loss → Emergency Handbrake Only** (`faultHydLoss`), **Dual-Circuit Single-Axle Failure** (`faultSingleAxleBrake`).
+    - *Electronic Assists & Sensors:* **Mid-Run ABS Failure** (`faultAbsDropout`), **False Wheel-Speed Sensor / "Ice-Mode" Glitch with 1-tap `ABS OVERRIDE`** (`faultSpeedSensor`), **Mid-Corner ESC Dropout** (`faultEscDropout`), **Instrument Cluster Blackout** (`faultHudBlackout`).
+    - *Suspension & Steering:* **Blown Damper / Shock** (`faultBlownDamper`), **Broken Sway Bar Link** (`faultBrokenSwayBar`), **Power Steering Loss** (`faultPowerSteering`).
+    - *Environmental Hazards:* **Sudden Crosswind Gust** (`faultCrosswindGust`), **Surprise Oil / Black-Ice Strip** (`faultHiddenSlip`).
+  - **Fast Emergency Stop Mode (`CL-020`, Phase 1 starter):** *Extreme Landings* Fast Landing–style quick-play mode with selectable **Fault Levels 1–3** (1 to 3 stacked faults triggered mid-run), a compact HUD **Dashboard Warning Strip** (`FL TIRE`, `BRAKE PULL`, `ABS`, `TEMP`, `HYD`), live Capybara panic reactions, and contextual 1-tap backup controls (`Handbrake`, `ABS Override`, `Counter-Steer`). Free-flight / open-world navigation is explicitly out of scope for Rollamatic's ramp-to-stop MVP.
 
 ## Architecture
 Separate environment, vehicle plant, controller, calibration, simulation runner, telemetry and game UI. Python reference prototype first; Godot UI/production port after playtest. Fixed integration step, deterministic runs, independent controller update logic in later versions. Units SI internally. Use synthetic data and original algorithms only.

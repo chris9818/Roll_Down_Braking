@@ -32,14 +32,14 @@
       },
       "targetMeters": 70,
       "labTargetMeters": 45,
-      "intendedFix": "Lower ABS target slip (~12%) or fit Winter tires",
+      "intendedFix": "Fit All-season tires (or lower ABS target slip ~12%)",
       "status": "locked"
     },
     {
       "id": "snow",
       "name": "Packed Snow",
       "chapter": "uniform",
-      "subtitle": "100–0 km/h · 155 m",
+      "subtitle": "100–0 km/h · 115 m",
       "kind": "braking",
       "entryKph": 100,
       "surface": "snow",
@@ -47,9 +47,9 @@
       "elevation": {
         "type": "flat"
       },
-      "targetMeters": 155,
+      "targetMeters": 115,
       "labTargetMeters": 100,
-      "intendedFix": "Enable ABS (~10% slip) + Winter or Off-road tires",
+      "intendedFix": "Fit Snow Chains (or Winter tires + lower ABS target slip ~10%)",
       "status": "locked"
     },
     {

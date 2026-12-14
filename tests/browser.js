@@ -17,6 +17,17 @@ async function verifyPrototype() {
         assert(card.getAttribute('aria-pressed') === 'true' && readBuild()[slot] === key,
             `${slot} card fits ${key}`);
     };
+    const tireStop = (road, tire) => {
+        const run = createBrakingRun(road, .15, 6, 5, true, {...recommended, tire}, 100, 1);
+        run.advanceTo(Infinity);
+        return run.read().x;
+    };
+    for (const road of ['snow', 'ice']) {
+        const distance = tireStop(road, 'snowChains');
+        assert(distance > 0 && distance < tireStop(road, 'winter') &&
+            distance === tireStop(road, 'snowChains'),
+            'Snow Chains give a repeatable shorter stop than Winter on ' + road);
+    }
     const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
     const result = () => $('result').textContent;
     const comparison = () => $('comparison').textContent;
@@ -26,7 +37,15 @@ async function verifyPrototype() {
     draw();
     const baseline = result();
     const visible = id => $(id).getBoundingClientRect().height > 0;
-    assert(visible('start-challenge') && !visible('garage-screen') && !visible('brake-pedal') && !visible('finish-card'),
+    if (visible('studio-splash')) click('studio-splash');
+    assert(visible('entry-screen') && visible('entry-play') && !visible('studio-splash') &&
+        document.querySelector('main').inert, 'Title opens with gameplay controls inactive');
+    const initialSound = soundEnabled();
+    click('entry-sound');
+    assert(soundEnabled() !== initialSound, 'Title sound control toggles game audio');
+    click('entry-sound');
+    click('entry-play');
+    assert(!visible('entry-screen') && visible('start-challenge') && !visible('garage-screen') && !visible('brake-pedal') && !visible('finish-card'),
         'The game opens with the track and a single start action');
     click('campaign-link');
     assert(visible('campaign-screen') && visible('wet-round') && !visible('challenge-game') &&
@@ -47,7 +66,8 @@ async function verifyPrototype() {
             $('start-challenge').getBoundingClientRect().bottom < window.innerHeight,
             'The phone layout fits the viewport with Start on screen');
     }
-    assert($('qualification-round').disabled, 'Qualifier starts locked on a fresh profile');
+    assert(!$('qualification-round') && $('suv-unlock-card').dataset.unlocked === 'false' && $('suv-unlock-icon').querySelector('svg'),
+        'Two-road qualifier is removed and Campaign shows the locked Trail SUV badge with lock icon');
     const first = simulate('wet', .15, 6, 5, true);
     const dryRegression = createBrakingRun('dry', .15, 6, 5, true, recommended, 100, 0);
     dryRegression.advanceTo(.1);
@@ -243,18 +263,8 @@ async function verifyPrototype() {
     click('skip-level');
     assert($('road').value === 'turnNoEsc', 'Skip reaches Raw Turn: No ESC');
     click('skip-level');
-    assert(qualification?.debug && $('road').value === 'wet' && $('qualification-round').disabled,
-        'Skipping Grip Patches opens a debug qualifier while normal qualification stays locked');
-    click('skip-level');
-    assert(qualification?.debug && qualification.leg === 1 && $('road').value === 'snow',
-        'Skipping the wet qualifier stages its snow leg');
-    click('start-challenge');
-    finishTimed(launchSeconds + .1);
-    assert($('finish-title').textContent === 'Debug run complete' && JSON.stringify(readCampaign()) === progressBeforeSkipping,
-        'Passing a skipped qualifier does not save records or completion');
-    click('skip-level');
-    assert(!qualification && $('road').value === 'dry' && visible('start-challenge'),
-        'Skipping the last level returns to the first course');
+    assert($('road').value === 'dry' && visible('start-challenge') && JSON.stringify(readCampaign()) === progressBeforeSkipping,
+        'Skipping the last level returns directly to Dry Asphalt without saving records');
     click('dry-round');
     click('start-challenge');
     assert(getComputedStyle(document.documentElement).overflowY === 'hidden' &&
@@ -417,10 +427,14 @@ async function verifyPrototype() {
             pressPedal(launchSeconds + brakeAt);
         }
         if (attempt.maneuver.twoLane) {
-            assert(visible('steer-button'), `${road} shows the Steer button`);
+            assert(visible('steer-left') && visible('steer-right') && !visible('steer-button'), `${road} shows separate Steer Left and Steer Right buttons`);
             for (const m of attempt.mooseList) {
                 updateTimedBraking(attempt, Math.max(.2, (m.x - 16) / (attempt.maneuver.speed / 3.6)));
-                attempt.engine.steerToggle();
+                attempt.engine.setLane(-m.lane);
+                attempt.targetLane = -m.lane;
+                updateTimedBraking(attempt, Math.max(.25, (m.x - 14) / (attempt.maneuver.speed / 3.6)));
+                assert($('driver-reaction').dataset.frame === 'panicBraking',
+                    'When a moose appears ahead, the Capybara driver switches to the panicked expression');
             }
         }
         if (attempt.maneuver.fishhook) {
@@ -606,17 +620,30 @@ async function verifyPrototype() {
     assert($('abs').checked && $('esc').checked && !$('abs').disabled && !$('esc').disabled,
         'Leaving constrained challenges restores all assists and controls');
 
+    await window.driverSpritesReady;
     click('snow-round');
     assert($('road').value === 'snow' && $('brake-pedal').disabled &&
         !approach.attempt && $('playback-readout').textContent === '0 km/h',
         'Challenge selection stages the car without starting the clock');
+    assert(visible('driver-reaction') && $('driver-reaction').dataset.frame === 'ready',
+        'Waiting on the launch platform shows the Ready capybara expression');
+    const portraitRectReady = $('driver-portrait').getBoundingClientRect();
+    assert(Math.abs(portraitRectReady.width / portraitRectReady.height - 0.75) < 0.02,
+        'Driver portrait maintains the exact 3:4 sprite aspect ratio without stretching');
     click('start-challenge');
     assert(!$('brake-pedal').disabled && $('start-challenge').disabled, 'Start launches the car and arms the pedal');
-    assert(visible('driver-reaction') && $('driver-reaction').dataset.expression === 'excited',
-        'The driver pops up excited as the car launches');
+    assert(visible('driver-reaction') && $('driver-reaction').dataset.frame === 'rolling',
+        'The driver switches to Rolling when the car starts moving on the launch deck');
+    renderApproach(approach.attempt.startedAt + (launchDeckSeconds + 0.9) * 1000);
+    assert($('driver-reaction').dataset.frame === 'descent',
+        'The driver switches to Descent when speed crosses descentSpeed down the ramp');
+    const portraitRectDescent = $('driver-portrait').getBoundingClientRect();
+    assert(Math.abs(portraitRectDescent.width - portraitRectReady.width) < 0.5 &&
+        Math.abs(portraitRectDescent.height - portraitRectReady.height) < 0.5,
+        'Driver portrait keeps a consistent size across expression changes');
     assert(visible('brake-pedal') && !visible('start-challenge') &&
         $('snow-round').getAttribute('aria-pressed') === 'true' &&
-        $('course-title').textContent.includes('155 m'), 'Start gives way to the pedal on the selected course');
+        $('course-title').textContent.includes('115 m'), 'Start gives way to the pedal on the selected course');
     const driverInHud = () => {
         const driver = $('driver-reaction').getBoundingClientRect();
         const track = $('track').getBoundingClientRect();
@@ -665,7 +692,8 @@ async function verifyPrototype() {
     finishTimed(launchSeconds - .02);
     assert($('mission').textContent === 'Attempt faulted' && /False start/.test($('finish-detail').textContent) &&
         $('brake-pedal').disabled && !previousRuns.has('timed-snow'), 'Early braking faults without saving a result');
-    assert($('driver-reaction').dataset.expression === 'sad', 'A fault makes the driver disappointed');
+    assert($('driver-reaction').dataset.frame === 'annoyed' && $('driver-reaction').dataset.frame !== 'relief',
+        'A fault switches the Capybara driver to the Annoyed expression and never maps to Relief');
     assert(visible('finish-card') && visible('retry-challenge') && !visible('view-replay'),
         'Fault card offers a retry and hides the unavailable replay');
     assert(driverInHud() && !visible('driver-controls') &&
@@ -676,16 +704,23 @@ async function verifyPrototype() {
         'Retry stages the selected course again');
     click('snow-round');
     click('start-challenge');
-    finishTimed(launchSeconds + reactionLimit + .1);
-    assert(/Missed/.test($('finish-detail').textContent), 'Missing the window faults the attempt');
+    updateTimedBraking(approach.attempt, reactionLimit + .5);
+    assert(!visible('finish-card') && approach.attempt && approach.attempt.impact === undefined,
+        'Not braking does not show the fail message before the car hits the boxes');
+    updateTimedBraking(approach.attempt, 5.0);
+    assert(!visible('finish-card') && approach.attempt.impact !== undefined,
+        'Box impact scatters the crates before the fault card appears');
+    updateTimedBraking(approach.attempt, approach.attempt.impact + barrierScatterSeconds + .1);
+    assert(visible('finish-card') && /boxes/i.test($('finish-detail').textContent), 'Not braking shows the fail message only after hitting the boxes');
+    fit('tire', 'snowChains');
     click('snow-round');
     click('start-challenge');
     finishTimed(launchSeconds + .1);
     const snowResult = result();
-    assert(Math.abs(parseFloat(snowResult) - (simulate('snow', .15, 6, 5, true, recommended, 100).x + entrySpeed * .1)) < .01 && $('mission').textContent === 'Mission passed',
+    assert(Math.abs(parseFloat(snowResult) - (simulate('snow', .15, 6, 5, true, {...recommended, tire: 'snowChains'}, 100).x + entrySpeed * .1)) < .01 && $('mission').textContent === 'Mission passed',
         'A valid brake press adds the reaction distance to the packed-snow stop');
-    assert($('driver-reaction').dataset.expression === 'relief' && driverInHud() && !visible('driver-controls'),
-        'A passing stop shows relief in the HUD with no empty control row');
+    assert($('driver-reaction').dataset.frame === 'relief' && driverInHud() && !visible('driver-controls'),
+        'A passing stop shows Relief in the HUD with no empty control row');
     assert(visible('finish-card') && $('finish-title').textContent === 'Mission passed' &&
         $('finish-distance').textContent.endsWith(' m') && $('finish-detail').textContent.includes('inside the target'),
         'The result card shows the stop and margin');
@@ -722,8 +757,8 @@ async function verifyPrototype() {
     click('start-challenge');
     finishTimed(launchSeconds + .1);
     assert($('finish-title').textContent === 'Attempt faulted' && /hit the boxes/.test($('finish-detail').textContent) &&
-        $('driver-reaction').dataset.expression === 'sad',
-        'Locked wheels miss the snow target and disappoint the driver');
+        $('driver-reaction').dataset.frame !== 'relief',
+        'Locked wheels miss the snow target and never trigger Relief');
     $('curve').value = '0, 2\n100, 2';
     click('apply-curve');
     click('snow-round');
@@ -744,41 +779,8 @@ async function verifyPrototype() {
         playback.samples[0].speed === 100 && playback.samples[1].speed === 100,
         'A tuned wet build can qualify with a quarter-second pedal response');
 
-    assert(!$('qualification-round').disabled && $('campaign-status').textContent.includes('unlocked'),
-        'Passing both standalone courses unlocks qualification');
-    assert(readCampaign().best.wet <= 70 && readCampaign().best.snow <= 155,
+    assert(readCampaign().best.wet <= 70 && readCampaign().best.snow <= 115,
         'Course records persist in browser storage');
-
-    fit('tire', 'summer');
-    click('qualification-round');
-    assert($('course-title').textContent.includes('Qualifier 1/2') &&
-        $('timing-status').textContent.includes('Setup locked'), 'Qualification stages wet and locks the setup');
-    const lockedInputs = qualification.inputs;
-    click('start-challenge');
-    finishTimed(launchSeconds + .05);
-    assert(!$('advance-campaign').hidden && $('advance-campaign').textContent === 'Continue to snow',
-        'A qualifying wet stop unlocks the second leg');
-    click('advance-campaign');
-    $('abs').checked = false;
-    $('target').value = 2;
-    click('start-challenge');
-    assert(approach.attempt.road === 'snow' &&
-        JSON.stringify(approach.attempt.args.slice(1)) === JSON.stringify(lockedInputs),
-        'Changing garage inputs between legs preserves the locked setup');
-    pressPedal(launchSeconds - .02);
-    assert(!readCampaign().qualified && $('retry-challenge').textContent === 'Restart qualifier',
-        'A second-leg fault does not complete the campaign');
-    click('retry-challenge');
-    assert($('road').value === 'wet' && qualification.inputs === lockedInputs,
-        'Qualifier retry starts with the wet leg and keeps the setup');
-    click('start-challenge');
-    finishTimed(launchSeconds + .05);
-    click('advance-campaign');
-    click('start-challenge');
-    finishTimed(launchSeconds + .05);
-    assert($('finish-title').textContent === 'Campaign complete' && readCampaign().qualified &&
-        campaignRoads.every(coursePassed),
-        'Two passing stops with one setup complete and persist the campaign');
     click('wet-round');
     $('target').value = 13;
 
@@ -788,12 +790,21 @@ async function verifyPrototype() {
     updateTimedBraking(buttonAttempt, .1);
     assert(playback.samples.at(-1).pressure === 0 && playback.samples.at(-1).speed === 100,
         'The live trace stays at zero pressure and 100 km/h before braking');
+    const portraitSnapshot = () => {
+        try { return $('driver-portrait').toDataURL(); }
+        catch { return `${driverPanel.frame}:${driverPanel.image?.naturalWidth}x${driverPanel.image?.naturalHeight}`; }
+    };
+    assert(driverPanel.image && driverPanel.image.naturalWidth === 1440 && driverPanel.image.naturalHeight === 1280,
+        'Capybara sprite sheet PNG (1440x1280) loads cleanly');
+    assert($('driver-reaction').dataset.frame === 'descent',
+        'High-speed coasting at 100 km/h before braking shows Descent');
+    const descentFrame = portraitSnapshot();
     pressPedal(launchSeconds + .12, true);
-    assert($('driver-reaction').dataset.expression === 'panic',
-        'The driver panics on the first brake input, before reaching the target marker');
-    const panicFrame = $('driver-portrait').toDataURL();
-    assert($('driver-portrait').tagName === 'CANVAS' && panicFrame.length > 500,
-        'Panic renders the live animated driver portrait');
+    assert($('driver-reaction').dataset.frame === 'panicBraking',
+        'Emergency brake immediately interrupts Descent and prioritizes Panic braking');
+    const panicFrame = portraitSnapshot();
+    assert($('driver-portrait').tagName === 'CANVAS' && panicFrame !== descentFrame,
+        'Panic braking renders a distinct capybara sprite frame from Descent');
     assert($('brake-pedal').disabled && $('brake-pedal').textContent === 'Braking' &&
         playback.samples.at(-1).pedal === 1 && playback.samples.at(-1).pressure === 0,
         'Keyboard activation applies full demand immediately and disables further presses');
@@ -809,10 +820,38 @@ async function verifyPrototype() {
         'Replay records coasting and the resulting full-demand stop');
 
     click('wet-round');
-    assert($('driver-reaction').hidden, 'Staging a course clears the previous reaction');
+    assert(visible('driver-reaction') && $('driver-reaction').dataset.frame === 'ready',
+        'Staging a course resets the capybara driver immediately to Ready');
+    const readyFrame = portraitSnapshot();
     click('start-challenge');
-    assert($('driver-portrait').toDataURL() !== panicFrame,
-        'Excited renders a distinct animated driver expression');
+    const rollingFrame = portraitSnapshot();
+    assert($('driver-reaction').dataset.frame === 'rolling' && rollingFrame !== panicFrame &&
+        rollingFrame !== readyFrame,
+        'Rolling renders a distinct capybara sprite frame from Ready and Panic braking');
+    // Verify configurable speed and braking thresholds + 60 fps layered physics rig channels
+    assert(CapybaraDriver.selectDriverFrame({phase: 'running', speed: 6, brake: 0}, {descentSpeed: 5}) === 'descent' &&
+        CapybaraDriver.selectDriverFrame({phase: 'running', speed: 6, brake: 0}, {descentSpeed: 12}) === 'rolling' &&
+        CapybaraDriver.selectDriverFrame({phase: 'running', speed: 25, brake: 0.5}, {descentSpeed: 10, panicBrake: 0.4}) === 'panicBraking' &&
+        CapybaraDriver.selectDriverFrame({phase: 'running', speed: 25, brake: 0.5}, {descentSpeed: 10, panicBrake: 0.8}) === 'descent' &&
+        CapybaraDriver.selectDriverFrame({phase: 'fault', speed: 0, brake: 0}) === 'annoyed',
+        'CapybaraDriver speed, braking, and fault thresholds map all 6 expressions including Annoyed');
+    assert(driverPanel.rigLayers && driverPanel.rigLayers.bg && driverPanel.rigLayers.torso &&
+        driverPanel.rigLayers.headsSheet && driverPanel.rigLayers.headsSheet.naturalWidth === 2880 &&
+        driverPanel.rigLayers.wheelPaws && driverPanel.rigLayers.dash,
+        'All 5 layered Capybara rig PNGs (6-expression heads_sheet 2880x640) load cleanly');
+    const probeRig = CapybaraDriver.createRig();
+    probeRig.setSignal({phase: 'running', speed: 24, brake: 1, emergencyBrake: true, pressure: 1, pitch: 0.12, steer: 0.8, slip: 0.4, bump: 0.3, absActive: true});
+    for (let i = 0; i < 20; i++) probeRig.step(0.016);
+    assert(probeRig.frame === 'panicBraking' && probeRig.lungeX.v > 5 && probeRig.wheelRot.v < -0.15 && probeRig.shakeAmt.v > 3,
+        'Layered Capybara rig responds dynamically to braking lunge, steering angle, and shaking');
+    probeRig.setSignal({phase: 'running', speed: 18, brake: 0, steer: -1});
+    for (let i = 0; i < 20; i++) probeRig.step(0.016);
+    const leftWheelRot = probeRig.wheelRot.v;
+    probeRig.setSignal({phase: 'running', speed: 18, brake: 0, steer: 1});
+    for (let i = 0; i < 20; i++) probeRig.step(0.016);
+    const rightWheelRot = probeRig.wheelRot.v;
+    assert(leftWheelRot > 0.35 && rightWheelRot < -0.35,
+        `Capybara rig steers wheel left (${leftWheelRot.toFixed(2)}) and right (${rightWheelRot.toFixed(2)}) cleanly`);
     assert(!$('replay-panel').open && $('replay-panel').getBoundingClientRect().height < 72,
         'Closed Replay & telemetry panel stays compact');
     click('run');
@@ -910,6 +949,20 @@ async function verifyPrototype() {
         $('bench-bars').children.length === 3 &&
         ceramicCheck.frontStop < ceramicCheck.rearStop,
         'Brake check reports front/rear wheel stop times, max brake torque, and renders 3 metric bars');
+    // Verify 40:60 rear-heavy bias makes rear wheels stop faster than front wheels, and 50:50 ties cleanly
+    const equalBiasCheck = simulateBenchBrakeCheck('composite', 0.50);
+    const rearBiasCheck = simulateBenchBrakeCheck('composite', 0.40);
+    assert(Math.abs(equalBiasCheck.frontStop - equalBiasCheck.rearStop) < 1e-6 &&
+        rearBiasCheck.rearStop < rearBiasCheck.frontStop - 0.25,
+        'At 40:60 bias rear wheels stop meaningfully faster than front wheels (and 50:50 ties)');
+    $('brake-bias').value = 40;
+    $('brake-bias').dispatchEvent(new Event('input', {bubbles: true}));
+    click('g3d-brake-check');
+    assert($('garage-3d-readout').textContent.includes('40% front / 60% rear') &&
+        $('garage-3d-readout').textContent.includes(`${rearBiasCheck.frontStop.toFixed(2)} s / ${rearBiasCheck.rearStop.toFixed(2)} s`),
+        'Live Brake check at 40:60 bias reports shorter rear stop time than front');
+    $('brake-bias').value = 62;
+    $('brake-bias').dispatchEvent(new Event('input', {bubbles: true}));
     // Verify Garage ABS/ESC switches and rear-bias oversteer physics
     assert(visible('row-assists') && $('garage-abs-toggle').getAttribute('aria-checked') === 'true' &&
         $('garage-esc-toggle').getAttribute('aria-checked') === 'true',
@@ -942,8 +995,75 @@ async function verifyPrototype() {
     click('recommended-parts');
     click('run');
     assert(readBuild().suspension === 'balanced', 'Fitting recommended parts restores Balanced suspension');
-    assert([...$('tire-cards').children].map(card => card.textContent).join(', ') === 'Summer, Winter, Off-road, Sport',
-        'Tires row shows all four tire compounds');
+    assert(!$('brake-sound') && !document.querySelector('.sound-toggle'),
+        'Tire squeal toggle button is removed from the HUD');
+    // Verify Test Van default and Trail SUV unlock progression (unlocks at 3 passed courses)
+    assert(selectedVehicle === 'van' &&
+        $('vehicle-cards').querySelector('[data-vehicle="van"]').getAttribute('aria-pressed') === 'true',
+        'Test Van is the default active vehicle');
+    const suvBtn = $('vehicle-cards').querySelector('[data-vehicle="suv"]');
+    const savedBest = {...campaign.best};
+    campaign.best = {};
+    renderCampaign();
+    assert(suvBtn.dataset.locked === 'true' && suvBtn.querySelector('svg.veh-lock-svg') &&
+        !selectVehicle('suv') && selectedVehicle === 'van',
+        'Trail SUV displays a lock icon and cannot be equipped until 3 courses are passed');
+    suvBtn.click();
+    assert(!$('vehicle-lock-overlay').hidden && $('vehicle-lock-overlay').querySelector('svg') &&
+        selectedVehicle === 'van',
+        'Clicking locked Trail SUV previews it with a prominent lock overlay without equipping it');
+    click('vlo-back-van');
+    assert($('vehicle-lock-overlay').hidden, 'Back to Test Van clears the locked SUV preview');
+    campaign.best = {dry: 60, wet: 65, snow: 110};
+    renderCampaign();
+    assert(suvBtn.dataset.locked === 'false' && $('suv-unlock-card').dataset.unlocked === 'true' &&
+        selectVehicle('suv') && selectedVehicle === 'suv' &&
+        suvBtn.getAttribute('aria-pressed') === 'true' && $('vehicle-lock-overlay').hidden &&
+        $('garage-3d-specs').textContent.includes('Trail SUV'),
+        'Passing 3 courses unlocks Trail SUV and allows switching to it in Garage');
+    selectVehicle('van');
+    campaign.best = savedBest;
+    renderCampaign();
+    assert([...$('tire-cards').children].map(card => card.textContent).join(', ') === 'Summer, All-season, Winter, Snow Chains, Off-road, Sport',
+        'Tire choices include separate Winter and Snow Chains options');
+    // Verify All-season wet grip improvement (cuts >10 m vs Summer and passes 70 m even with 0.25 s reaction)
+    const drySummerStop = createBrakingRun('dry', .15, 6, 5, true, {...recommended, tire: 'summer'}, 100, 1);
+    drySummerStop.advanceTo(Infinity);
+    const summerWetStop = createBrakingRun('wet', .15, 6, 5, true, {...recommended, tire: 'summer'}, 100, 1);
+    summerWetStop.advanceTo(Infinity);
+    const allSeasonWetStop = createBrakingRun('wet', .15, 6, 5, true, {...recommended, tire: 'allSeason'}, 100, 1);
+    allSeasonWetStop.advanceTo(Infinity);
+    const allSeasonWetWithReaction = allSeasonWetStop.read().x + (100 / 3.6) * 0.25;
+    assert(allSeasonWetStop.read().x < summerWetStop.read().x - 10 &&
+        allSeasonWetStop.read().x > drySummerStop.read().x &&
+        allSeasonWetWithReaction <= 70,
+        `All-season cuts >10 m on Wet Asphalt (${allSeasonWetStop.read().x.toFixed(1)} m vs Summer ${summerWetStop.read().x.toFixed(1)} m) and passes <=70 m with 0.25 s reaction (${allSeasonWetWithReaction.toFixed(1)} m)`);
+    assert(!$('start-tire-exp') && !$('exp-try-tire') && !$('exp-banner') && !$('repeat-exp-run'),
+        'Tire experiment UI is removed; only direct Wet Tire Guidance remains');
+    click('back-to-course');
+    chooseCourse('wet');
+    fit('tire', 'summer');
+    wetGuide.step = 'idle';
+    prepareChallenge('wet', true);
+    finishTimed(launchSeconds + .15);
+    assert(visible('finish-card') && $('tune-challenge').classList.contains('guide-pointer') && wetGuide.step === 'tune',
+        'Failing Wet Asphalt on Summer tires highlights Tune car with a direct guide pointer');
+    click('tune-challenge');
+    const allSeasonBtn = $('tire-cards').querySelector('[data-part="allSeason"]');
+    assert(visible('garage-screen') && allSeasonBtn.classList.contains('guide-pointer') && wetGuide.step === 'pickAllSeason',
+        'Opening Tune car from Wet Asphalt fail guides the player directly to All-season tires');
+    allSeasonBtn.click();
+    assert(readBuild().tire === 'allSeason' && $('confirm-garage-setup').classList.contains('guide-pointer') && wetGuide.step === 'confirm',
+        'Selecting All-season moves the guide pointer to the confirm button to retry Wet Asphalt');
+    click('confirm-garage-setup');
+    assert(visible('challenge-game') && $('start-challenge').classList.contains('guide-pointer') && wetGuide.step === 'retry',
+        'Confirming All-season returns to Wet Asphalt with the guide pointer on Start run');
+    wetGuide.step = 'idle';
+    syncWetGuidePointers();
+    click('garage-link');
+    click('recommended-parts');
+    selectTestRoad('wet');
+    click('run');
     assert(result() === baseline && $('body-result').textContent === baselineBody,
         'Recommended parts restore the baseline result and body motion');
     assert(document.querySelector('label[for="target"]').textContent === 'Target slip',

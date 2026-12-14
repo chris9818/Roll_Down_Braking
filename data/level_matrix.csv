@@ -1,7 +1,7 @@
 order,id,chapter,name,kind,entryKph,surface,elevation,target_or_length,intendedFix,status
 1,dry,uniform,Dry Asphalt,braking,100,dry,flat,<= 72 m,Baseline dry braking · ABS target ~15%,locked
-2,wet,uniform,Wet Asphalt,braking,100,wet,flat,<= 70 m,Lower ABS target slip (~12%) or fit Winter tires,locked
-3,snow,uniform,Packed Snow,braking,100,snow,flat,<= 155 m,Enable ABS (~10% slip) + Winter or Off-road tires,locked
+2,wet,uniform,Wet Asphalt,braking,100,wet,flat,<= 70 m,Fit All-season tires (or lower ABS target slip ~12%),locked
+3,snow,uniform,Packed Snow,braking,100,snow,flat,<= 115 m,Fit Snow Chains (or Winter tires + lower ABS target slip ~10%),locked
 4,ice,uniform,Ice,braking,100,ice,flat,<= 360 m,Low ABS target (~7%) + gentle release + Winter tires,locked
 5,mixed,combination,Dry → Wet,braking,100,dry,flat,<= 78 m,Balanced ABS release gain across the 30 m grip drop,locked
 6,patches,combination,Grip Patches,braking,100,dry,flat,<= 78 m,Responsive ABS apply/release gains across alternating μ,locked

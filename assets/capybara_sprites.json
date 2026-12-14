@@ -1,0 +1,53 @@
+{
+  "image": "capybara_sprites.png",
+  "width": 1440,
+  "height": 1280,
+  "frameWidth": 480,
+  "frameHeight": 640,
+  "columns": 3,
+  "rows": 2,
+  "frames": {
+    "ready": {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 480,
+      "h": 640
+    },
+    "rolling": {
+      "index": 1,
+      "x": 480,
+      "y": 0,
+      "w": 480,
+      "h": 640
+    },
+    "descent": {
+      "index": 2,
+      "x": 960,
+      "y": 0,
+      "w": 480,
+      "h": 640
+    },
+    "panicBraking": {
+      "index": 3,
+      "x": 0,
+      "y": 640,
+      "w": 480,
+      "h": 640
+    },
+    "relief": {
+      "index": 4,
+      "x": 480,
+      "y": 640,
+      "w": 480,
+      "h": 640
+    },
+    "annoyed": {
+      "index": 5,
+      "x": 960,
+      "y": 640,
+      "w": 480,
+      "h": 640
+    }
+  }
+}

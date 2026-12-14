@@ -26,16 +26,26 @@
 #track-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;margin-bottom:6px}
 #speed-hud{padding:5px 8px;border-radius:6px;background:#0b171d;color:#e9f5f8;
 font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums}
-#driver-reaction{display:flex;align-items:center;gap:10px;padding:5px 12px 5px 5px;
-border:1px solid rgba(96,165,250,.48);border-radius:10px;background:rgba(13,20,29,.9);color:#f1f5f9;
-backdrop-filter:blur(8px);box-shadow:0 8px 22px rgba(0,0,0,.42);
-font-size:.84rem;font-weight:750;line-height:1.2}
+#driver-reaction{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px;
+border:1.5px solid rgba(96,165,250,.55);border-radius:12px;background:rgba(13,20,29,.92);color:#f1f5f9;
+backdrop-filter:blur(8px);box-shadow:0 10px 26px rgba(0,0,0,.48);
+font-size:.82rem;font-weight:750;line-height:1.15;text-align:center;width:149px;box-sizing:border-box}
 #driver-reaction[hidden]{display:none}
+#driver-reaction[data-expression=ready]{border-color:rgba(148,163,184,.62)}
+#driver-reaction[data-expression=rolling]{border-color:#60a5fa}
+#driver-reaction[data-expression=descent]{border-color:#38bdf8}
+#driver-reaction[data-expression=panicBraking]{border-color:#f59e0b}
+#driver-reaction[data-expression=annoyed]{border-color:#f87171}
 #driver-reaction[data-expression=relief]{border-color:#34d399}
-#driver-reaction[data-expression=excited]{border-color:#60a5fa}
-#driver-reaction[data-expression=panic]{border-color:#f59e0b}
-#driver-reaction[data-expression=sad]{border-color:#94a3b8}
-#driver-portrait{flex:0 0 56px;width:56px;height:56px;border-radius:7px;background:#101924;display:block}
+#driver-portrait{flex:none;width:135px;height:180px;border-radius:8px;background:#101924;display:block}
+#driver-caption{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+@keyframes guidePulse{0%,100%{box-shadow:0 0 0 2px #f59e0b,0 0 18px rgba(245,158,11,.55)}50%{box-shadow:0 0 0 4px #fde047,0 0 26px rgba(250,204,21,.85)}}
+@keyframes guideBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+.guide-pointer{position:relative!important;overflow:visible!important;z-index:6;border-color:#fbbf24!important;animation:guidePulse 1.2s ease-in-out infinite}
+.guide-pointer::after{content:attr(data-guide-tip);position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);
+  padding:4px 10px;border-radius:999px;background:#f59e0b;color:#0b1220;font-size:.74rem;font-weight:900;font-style:normal;letter-spacing:.02em;
+  white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.55);pointer-events:none;animation:guideBob .9s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.guide-pointer,.guide-pointer::after{animation:none}}
 #timing-status{min-height:1.5em;margin:8px 0;font-weight:650;color:#f8cd84}
 #driver-controls{display:grid;align-items:center;min-height:72px}
 #timing-status:empty,#challenge-game[data-state=countdown] #driver-controls,#challenge-game[data-state=finish] #driver-controls,
@@ -140,6 +150,37 @@ input[type=checkbox],input[type=range]{accent-color:var(--teal)}
   border:2px solid #f07985;border-radius:12px;font-weight:900;letter-spacing:.045em;
   box-shadow:inset 0 1px #ffb2bc,inset 0 -4px #771323,0 3px 0 #420d17;
 }
+/* Studio splash and title */
+#entry-screen{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 48%,#f6fbff,#d2e3ef 86%);color:#152d46;display:grid;place-items:center;text-align:center}
+#entry-screen[hidden],#entry-screen [hidden]{display:none!important}
+#studio-splash{position:absolute;inset:0;width:100%;height:100%;background:#101c2b;color:#fff;border:0;border-radius:0;box-shadow:none;cursor:pointer;padding:0}
+#studio-splash span{display:block;animation:studio-fade 2s ease both paused;font:800 clamp(20px,5vw,48px)/1.2 system-ui;letter-spacing:.14em;padding-left:.14em}
+#studio-splash small{display:block;margin-top:1em;font:600 .37em system-ui;letter-spacing:.65em;padding-left:.65em;color:#a5c9e8}
+@keyframes studio-fade{0%,100%{opacity:0}23%,80%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#studio-splash span{animation:none}}
+#title-page{display:grid;justify-items:center;gap:min(3vh,24px)}
+#entry-title{margin:0;font:italic 1000 min(12vw,11vh,110px)/1 system-ui;letter-spacing:-.065em;color:#142f4a;transform:skewX(-5deg);text-shadow:0 .045em #fff}
+#entry-title span{color:#1167c3}
+#title-page img{display:block;width:min(97vw,78vh,790px);height:auto;background:radial-gradient(ellipse 43% 12% at 50% 80%,#22395755,transparent)}
+#entry-play{display:flex;align-items:center;justify-content:center;gap:.65em;min-height:46px;padding:.68em 2.6em;border:0;border-radius:1.8em;color:white;background:#0965d1;box-shadow:0 5px #08458d,0 12px 22px #15569933;font:900 clamp(17px,3vh,26px)/1 system-ui;letter-spacing:.09em;cursor:pointer}
+#entry-play:hover{background:#0875e8}
+#entry-play:active{transform:translateY(3px);box-shadow:0 2px #08458d}
+#entry-screen button:focus-visible{outline:3px solid #518fc7;outline-offset:5px}
+#entry-version,#entry-sound{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));color:#395774}
+#entry-version{left:22px;line-height:44px;font-weight:600}
+#entry-sound{right:18px;width:44px;height:44px;padding:10px;border:0;background:#ffffff88;border-radius:50%;cursor:pointer}
+#entry-sound[aria-pressed=true] .muted,#entry-sound[aria-pressed=false] .waves{display:none}
+/* Moose Test dual left/right steer buttons */
+.steer-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.steer-pair[hidden]{display:none}
+#steer-left,#steer-right{min-height:56px;padding:10px 14px;border-radius:8px;font:italic 900 1.02rem/1.1 system-ui,-apple-system,sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;color:#fff;
+  background:linear-gradient(180deg,#2563eb,#1d4ed8);border:1px solid #60a5fa;
+  box-shadow:inset 0 1px rgba(255,255,255,.26),inset 0 -4px #1e3a8a,0 8px 20px rgba(29,78,216,.4)}
+#steer-left[aria-pressed=true],#steer-right[aria-pressed=true]{
+  background:linear-gradient(180deg,#0ea5e9,#0284c7);border-color:#bae6fd;
+  box-shadow:0 0 0 2px rgba(125,211,252,.55),inset 0 -3px #0369a1}
+#pedal-control{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#pedal-control[hidden]{display:none}
 #driver-controls>button,#brake-pedal:not(:disabled){font-size:1.15rem;text-transform:uppercase}
 @media(hover:hover){
   #masthead button:not(:disabled):hover,#challenge-game button:not(:disabled):hover,#garage-screen button:not(:disabled):hover{filter:brightness(1.12)}
@@ -225,19 +266,22 @@ main{
 #launch-countdown{top:38%;left:50%;translate:-50% -50%;width:76px;height:76px;border:2px solid var(--orange);border-radius:50%;
   background:var(--hud-panel);display:grid;place-items:center;color:var(--cream);font:900 2.35rem ui-monospace,monospace;pointer-events:none;box-shadow:0 8px 28px rgba(0,0,0,.45)}
 #launch-countdown[hidden]{display:none}
-#countdown-goal{position:absolute;top:calc(38% + 56px);left:50%;translate:-50% 0;z-index:3;width:min(92%,460px);padding:12px 16px;border-radius:10px;
-  background:rgba(11,18,28,.92);border:1px solid rgba(96,165,250,.48);border-top:3px solid #3b82f6;backdrop-filter:blur(10px);
-  color:#f1f5f9;text-align:center;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.48)}
+#countdown-goal{position:absolute;top:44%;left:50%;translate:-50% -50%;z-index:3;box-sizing:border-box;width:min(88vw,90%,440px);padding:13px 18px;border-radius:11px;
+  background:rgba(11,18,28,.88);border:1px solid rgba(96,165,250,.55);border-top:3px solid #f59e0b;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:#f1f5f9;text-align:center;pointer-events:none;box-shadow:0 14px 36px rgba(0,0,0,.52),0 0 24px rgba(59,130,246,.22)}
+#challenge-game[data-state=countdown] #countdown-goal{top:calc(38% + 56px);translate:-50% 0;border-top-color:#3b82f6}
 #countdown-goal[hidden]{display:none}
-.cg-eyebrow{display:block;font-size:.7rem;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:#60a5fa;margin-bottom:4px}
-.cg-title{display:block;font-size:1.05rem;font-weight:800;color:#fff;margin-bottom:8px}
-.cg-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:7px}
-.cg-pill{padding:4px 10px;border-radius:5px;background:rgba(37,99,235,.22);border:1px solid rgba(96,165,250,.45);color:#dbeafe;font:750 .82rem ui-monospace,monospace}
-.cg-note{display:block;font-size:.82rem;color:#cbd5e1;line-height:1.35}
+.cg-eyebrow{display:block;font-size:.68rem;font-weight:850;letter-spacing:.12em;text-transform:uppercase;color:#fbbf24;margin-bottom:3px}
+#challenge-game[data-state=countdown] .cg-eyebrow{color:#60a5fa}
+.cg-title{display:block;font-size:1.12rem;font-weight:850;color:#fff;margin-bottom:8px;letter-spacing:-.01em}
+.cg-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-bottom:7px}
+.cg-pill{padding:5px 11px;border-radius:6px;background:rgba(37,99,235,.22);border:1px solid rgba(96,165,250,.48);color:#dbeafe;font:800 .86rem ui-monospace,monospace}
+.cg-pill:first-child{background:rgba(245,158,11,.22);border-color:rgba(251,191,36,.78);color:#fef08a;font-size:.96rem;box-shadow:0 0 14px rgba(245,158,11,.22)}
+.cg-note{display:block;font-size:.8rem;color:#cbd5e1;line-height:1.35}
 main:has(#challenge-game:is([data-state=countdown],[data-state=driving])) #masthead{display:none}
-#challenge-game[data-state=driving] #brake-sound{pointer-events:auto}
-#finish-card{z-index:2;bottom:var(--hud-y);left:50%;translate:-50%;box-sizing:border-box;width:min(94%,640px);max-height:70%;
-  overflow:auto;background:var(--hud-panel);border:0;border-top:4px solid var(--edge);border-radius:9px;padding:14px 18px}
+#finish-card{z-index:4;bottom:var(--hud-y);left:50%;translate:-50%;box-sizing:border-box;width:min(94%,640px);max-height:74%;
+  overflow:visible;background:var(--hud-panel);border:0;border-top:4px solid var(--edge);border-radius:9px;padding:14px 18px}
+#finish-card .finish-actions:has(.guide-pointer){margin-top:24px}
 #finish-card[data-outcome=pass]{border-top-color:var(--teal)}
 #finish-card[data-outcome=miss]{border-top-color:#ff7786}
 .coach-tip{margin:8px 0 10px;padding:8px 11px;border-left:3px solid var(--teal);border-radius:4px;background:rgba(83,152,238,.12);color:#d9eaff;font-size:.9rem;line-height:1.38}
@@ -246,42 +290,41 @@ main:has(#challenge-game:is([data-state=countdown],[data-state=driving])) #masth
 #guided-wet-card h3{margin:0 0 4px;font-size:.96rem;color:var(--teal);letter-spacing:.03em;text-transform:uppercase}
 #guided-wet-card p{margin:0 0 8px;font-size:.9rem;line-height:1.42}
 .guided-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#start-tire-exp,#exp-try-tire,#exp-repeat-input,#repeat-exp-run{background:linear-gradient(180deg,#2b6be6,#1d4ed8)!important;border:1px solid #60a5fa!important;color:#fff!important;font-weight:750;box-shadow:0 4px 14px rgba(37,99,235,.38)}
-#exp-banner{position:absolute;top:calc(var(--hud-y) + 64px);left:50%;translate:-50%;z-index:3;display:flex;align-items:center;gap:10px;max-width:min(92%,560px);padding:8px 12px 8px 14px;border-radius:9px;background:rgba(12,20,30,.92);border:1px solid rgba(96,165,250,.55);backdrop-filter:blur(8px);color:#f1f5f9;font-size:.86rem;line-height:1.35;box-shadow:0 10px 26px rgba(0,0,0,.42)}
-#exp-banner[hidden]{display:none}
-#exp-badge{flex:none;padding:3px 8px;border-radius:4px;background:rgba(37,99,235,.28);border:1px solid rgba(96,165,250,.55);color:#93c5fd;font-size:.7rem;font-weight:850;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
-#exp-dismiss{flex:none;padding:2px 8px;min-height:28px;border-radius:5px;background:rgba(255,255,255,.08);color:#cbd5e1;font-size:1rem;line-height:1;cursor:pointer}
-#exp-dismiss:hover{background:rgba(255,255,255,.18);color:#fff}
-#garage-exp-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:linear-gradient(90deg,rgba(37,99,235,.22),rgba(14,26,42,.95));border-bottom:1px solid rgba(96,165,250,.45);color:#e2e8f0}
+#garage-exp-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 13px;background:linear-gradient(90deg,rgba(37,99,235,.28),rgba(14,26,42,.95));border-bottom:1px solid rgba(96,165,250,.45);border-radius:10px 10px 0 0;color:#e2e8f0}
 #garage-exp-banner[hidden]{display:none}
-.garage-exp-copy strong{display:block;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:#60a5fa;margin-bottom:3px}
-.garage-exp-copy p{margin:0;font-size:.9rem;line-height:1.4;color:#f1f5f9}
-.garage-exp-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#garage-exp-dismiss{padding:8px 13px;border-radius:6px;background:rgba(148,163,184,.16);border:1px solid rgba(148,163,184,.3);color:#cbd5e1;font-size:.84rem;font-weight:650}
-#row-tires.exp-focus{background:rgba(37,99,235,.14);box-shadow:inset 4px 0 0 #3b82f6,inset 0 0 0 1px rgba(96,165,250,.35)}
-#repeat-exp-run{min-height:56px;padding:12px 22px;font-size:1rem;border-radius:8px;cursor:pointer}
-.garage-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
-.garage-title-group{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-#garage-title{display:inline-flex;align-items:center;gap:10px;margin:0;font-size:clamp(1.6rem,3.4vw,2.35rem);font-weight:850;letter-spacing:-.025em;color:#f8fafc}
-.garage-goal-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:6px;background:rgba(37,99,235,.18);border:1px solid rgba(96,165,250,.5);color:#dbeafe;font-size:.84rem;font-weight:700;letter-spacing:.01em}
+.garage-exp-copy strong{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#60a5fa;margin-bottom:2px}
+.garage-exp-copy p{margin:0;font-size:.8rem;line-height:1.32;color:#f1f5f9}
+.garage-exp-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#garage-exp-dismiss{padding:5px 10px;border-radius:5px;background:rgba(148,163,184,.16);border:1px solid rgba(148,163,184,.3);color:#cbd5e1;font-size:.76rem;font-weight:650}
+#row-tires.exp-focus{background:rgba(37,99,235,.15);box-shadow:inset 3px 0 0 #3b82f6,inset 0 0 0 1px rgba(96,165,250,.35)}
+#row-tires.exp-focus .config-options{margin-top:22px}
+/* Full-viewport 3D Game Garage (matches Proving Ground full-screen HUD layout) */
+#garage-screen{position:relative;flex:1;min-height:0;overflow:hidden;padding:0!important;margin:0;width:100%;border:0;border-radius:0;isolation:isolate;background:radial-gradient(ellipse at 34% 48%,#1e2f42,#0d1520 75%)}
+#garage-screen[hidden]{display:none!important}
+#garage-screen>section{display:contents;max-width:none;margin:0;padding:0}
+.garage-head{position:absolute;top:var(--hud-y);left:var(--hud-x);right:var(--hud-x);z-index:5;display:flex;flex-wrap:nowrap;align-items:flex-start;justify-content:space-between;gap:10px;margin:0;pointer-events:none}
+.garage-title-group{pointer-events:auto;display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:7px 14px;border-radius:6px;background:var(--hud-panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--hud-border);border-left:4px solid #3b82f6;box-shadow:0 8px 24px rgba(5,10,18,.42)}
+#garage-title{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:clamp(1.05rem,1.8vw,1.35rem);font-weight:850;letter-spacing:.01em;color:#f8fafc;line-height:1.15}
+#garage-title:focus:not(:focus-visible){outline:none}
+.garage-goal-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:5px;background:rgba(37,99,235,.22);border:1px solid rgba(96,165,250,.5);color:#dbeafe;font-size:.76rem;font-weight:700;letter-spacing:.01em}
 .garage-goal-pill[hidden]{display:none}
-.garage-goal-pill strong{color:#60a5fa;text-transform:uppercase;letter-spacing:.07em;font-size:.74rem}
-#campaign-title::before,#garage-title::before{content:"";display:inline-block;width:7px;height:.92em;background:linear-gradient(180deg,#60a5fa,#2563eb);transform:skewX(-16deg);border-radius:1px;box-shadow:0 0 12px rgba(59,130,246,.45)}
-#garage-screen .garage-actions{display:flex;align-items:center;gap:10px;margin:0!important}
-#garage-screen .garage-actions button{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;font-size:.9rem;font-weight:750;letter-spacing:.01em;border-radius:6px;transform:skewX(-12deg);cursor:pointer;transition:transform 120ms ease,filter 120ms ease,border-color 120ms ease}
-#garage-screen .garage-actions button>*{transform:skewX(12deg);display:inline-flex;align-items:center;gap:7px}
-#inspect-suv{background:linear-gradient(180deg,#233142,#16202c);border:1px solid rgba(148,163,184,.36);color:#e2e8f0}
+.garage-goal-pill strong{color:#60a5fa;text-transform:uppercase;letter-spacing:.07em;font-size:.68rem}
+#campaign-title::before,#garage-title::before{content:"";display:inline-block;width:6px;height:.9em;background:linear-gradient(180deg,#60a5fa,#2563eb);transform:skewX(-16deg);border-radius:1px;box-shadow:0 0 12px rgba(59,130,246,.45)}
+#garage-screen .garage-actions{pointer-events:auto;display:flex;align-items:center;gap:8px;margin:0!important}
+#garage-screen .garage-actions button{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;font-size:.84rem;font-weight:750;letter-spacing:.01em;border-radius:6px;transform:skewX(-12deg);cursor:pointer;transition:transform 120ms ease,filter 120ms ease,border-color 120ms ease}
+#garage-screen .garage-actions button>*{transform:skewX(12deg);display:inline-flex;align-items:center;gap:6px}
+#inspect-suv{background:rgba(20,30,42,.88);backdrop-filter:blur(8px);border:1px solid rgba(148,163,184,.36);color:#e2e8f0}
 #inspect-suv:hover{border-color:#60a5fa;filter:brightness(1.12)}
 #back-to-course{background:linear-gradient(180deg,#ef4444,#b91c1c);border:1px solid #f87171;color:#fff;box-shadow:0 4px 16px rgba(220,38,38,.36)}
 #back-to-course:hover{filter:brightness(1.08)}
-.garage-3d-bay{position:relative;margin:0 0 12px;border-radius:12px;overflow:hidden;border:1px solid rgba(148,163,184,.24);background:linear-gradient(180deg,#121c27,#172331);box-shadow:0 14px 36px rgba(0,0,0,.45)}
-#garage-3d{display:block;width:100%;height:clamp(290px,42vh,410px);border:0!important;border-radius:0!important;cursor:grab;touch-action:none}
+.garage-3d-bay{position:absolute;inset:0;z-index:0;margin:0;border-radius:0;overflow:hidden;border:0;background:radial-gradient(ellipse at 34% 48%,#223447,#121c27 72%)}
+#garage-3d{display:block;width:100%;height:100%;border:0!important;border-radius:0!important;cursor:grab;touch-action:none}
 #garage-3d:active{cursor:grabbing}
-.garage-3d-hud{position:absolute;top:12px;left:14px;right:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
-.garage-3d-pill{padding:6px 12px;border-radius:6px;background:rgba(13,20,29,.84);border:1px solid rgba(148,163,184,.24);backdrop-filter:blur(8px);color:#e2e8f0;font-size:.8rem;letter-spacing:.02em;pointer-events:auto}
-.garage-3d-pill strong{color:#60a5fa;text-transform:uppercase;letter-spacing:.08em;margin-right:8px}
-.orbit-hint{position:absolute;bottom:12px;left:14px;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:6px;background:rgba(13,20,29,.82);border:1px solid rgba(148,163,184,.22);color:#cbd5e1;font-size:.78rem;font-weight:600;pointer-events:none}
-.garage-bench-chart{position:absolute;top:12px;right:14px;width:min(280px,40%);padding:10px 13px;border-radius:9px;background:rgba(11,17,25,.86);border:1px solid rgba(148,163,184,.22);backdrop-filter:blur(10px);color:#e6eef5;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.42)}
+.garage-3d-hud{position:absolute;top:calc(var(--hud-y) + 54px);left:var(--hud-x);right:auto;z-index:2;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;pointer-events:none}
+.garage-3d-pill{padding:5px 11px;border-radius:6px;background:rgba(13,20,29,.8);border:1px solid rgba(148,163,184,.22);backdrop-filter:blur(8px);color:#e2e8f0;font-size:.76rem;letter-spacing:.02em;pointer-events:auto}
+.garage-3d-pill strong{color:#60a5fa;text-transform:uppercase;letter-spacing:.08em;margin-right:7px}
+.orbit-hint{position:absolute;bottom:calc(var(--hud-y) + 76px);left:var(--hud-x);z-index:2;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:6px;background:rgba(13,20,29,.78);border:1px solid rgba(148,163,184,.2);color:#cbd5e1;font-size:.74rem;font-weight:600;pointer-events:none}
+.garage-bench-chart{position:absolute;top:calc(var(--hud-y) + 92px);left:var(--hud-x);right:auto;z-index:3;width:min(276px,32vw);padding:10px 13px;border-radius:9px;background:rgba(11,17,25,.86);border:1px solid rgba(148,163,184,.24);backdrop-filter:blur(10px);color:#e6eef5;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.42)}
 .garage-bench-chart[hidden]{display:none}
 .garage-bench-chart h3{margin:0 0 8px;font-size:.72rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#60a5fa;display:flex;justify-content:space-between;align-items:center}
 .bench-bars{display:flex;flex-direction:column;gap:7px}
@@ -292,37 +335,42 @@ main:has(#challenge-game:is([data-state=countdown],[data-state=driving])) #masth
 .bench-bar-track{position:relative;height:7px;border-radius:999px;background:rgba(148,163,184,.2);overflow:visible}
 .bench-bar-fill{height:100%;border-radius:999px;transition:width 260ms ease}
 .bench-bar-prev{position:absolute;top:-2px;width:2px;height:11px;background:#f8fafc;border-radius:1px;opacity:.85;box-shadow:0 0 4px rgba(0,0,0,.8)}
-.bench-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;padding:12px 16px;margin:0 0 12px;border-radius:10px;background:linear-gradient(180deg,#131d29,#0e1620);border:1px solid rgba(148,163,184,.22);box-shadow:0 8px 24px rgba(0,0,0,.32)}
-.bench-strip-left{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
-.bench-strip-title{display:inline-flex;align-items:center;gap:8px;font-size:.96rem;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:#f8fafc;margin-right:2px}
-.bench-strip-title::before{content:"";display:inline-block;width:5px;height:1.05em;background:linear-gradient(180deg,#60a5fa,#2563eb);transform:skewX(-16deg);border-radius:1px}
-.garage-3d-actions{display:flex;flex-wrap:wrap;gap:8px}
-.garage-3d-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 14px;font-size:.86rem;font-weight:700;border-radius:6px;background:linear-gradient(180deg,#202c3a,#17212d);border:1px solid rgba(148,163,184,.32);color:#e2e8f0;cursor:pointer;transition:background 120ms ease,border-color 120ms ease,box-shadow 120ms ease}
+.bench-strip{position:absolute;bottom:var(--hud-y);left:var(--hud-x);z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:9px 14px;margin:0;max-width:calc(100% - clamp(376px,33vw,456px) - 3 * var(--hud-x));border-radius:9px;background:rgba(13,21,32,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--hud-border);box-shadow:0 10px 28px rgba(4,9,16,.48)}
+.bench-strip-left{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.bench-strip-title{display:inline-flex;align-items:center;gap:7px;font-size:.82rem;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:#f8fafc;margin-right:2px}
+.bench-strip-title::before{content:"";display:inline-block;width:4px;height:1.05em;background:linear-gradient(180deg,#60a5fa,#2563eb);transform:skewX(-16deg);border-radius:1px}
+.garage-3d-actions{display:flex;flex-wrap:wrap;gap:6px}
+.garage-3d-actions button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:5px 11px;font-size:.8rem;font-weight:700;border-radius:6px;background:linear-gradient(180deg,#202c3a,#17212d);border:1px solid rgba(148,163,184,.32);color:#e2e8f0;cursor:pointer;transition:background 120ms ease,border-color 120ms ease,box-shadow 120ms ease}
 .garage-3d-actions button:hover{border-color:#60a5fa;background:linear-gradient(180deg,#263649,#1b2736)}
 .garage-3d-actions button[aria-pressed=true]{background:linear-gradient(180deg,#2b6be6,#1d4ed8);border-color:#60a5fa;color:#fff;box-shadow:0 0 0 1px rgba(96,165,250,.4),0 4px 14px rgba(37,99,235,.38)}
-.garage-3d-actions button[aria-pressed=true]::before{content:"✓";font-weight:900;font-size:.88em}
-.garage-3d-readout{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-left:16px;border-left:1px solid rgba(148,163,184,.2);color:#e2e8f0;font-size:.84rem;line-height:1.3}
-.bench-meta{display:flex;flex-direction:column;gap:2px}
-.bench-meta strong{color:#f8fafc;font-size:.9rem;font-weight:750}
-.bench-meta span{color:#94a3b8;font-size:.78rem}
-.bench-kpi{display:flex;flex-direction:column;gap:1px;padding-left:16px;border-left:1px solid rgba(148,163,184,.18)}
-.bench-kpi strong{font-family:ui-monospace,monospace;font-size:1.18rem;font-weight:850;color:#fff;line-height:1.15;white-space:nowrap}
-.bench-kpi span{font-size:.74rem;color:#94a3b8;white-space:nowrap}
-.garage-config{display:flex;flex-direction:column;gap:0;background:linear-gradient(180deg,#121c27,#0d141e);border:1px solid rgba(148,163,184,.22);border-radius:12px;overflow:hidden;margin-bottom:16px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
-.config-row{display:grid;grid-template-columns:156px minmax(0,1fr) minmax(170px,.68fr);align-items:center;gap:10px 16px;padding:12px 18px;border-bottom:1px solid rgba(148,163,184,.13)}
+.garage-3d-actions button[aria-pressed=true]::before{content:"✓";font-weight:900;font-size:.86em}
+.garage-3d-readout{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-left:12px;border-left:1px solid rgba(148,163,184,.2);color:#e2e8f0;font-size:.78rem;line-height:1.25}
+.bench-meta{display:flex;flex-direction:column;gap:1px}
+.bench-meta strong{color:#f8fafc;font-size:.82rem;font-weight:750}
+.bench-meta span{color:#94a3b8;font-size:.72rem}
+.bench-kpi{display:flex;flex-direction:column;gap:1px;padding-left:12px;border-left:1px solid rgba(148,163,184,.18)}
+.bench-kpi strong{font-family:ui-monospace,monospace;font-size:1.02rem;font-weight:850;color:#fff;line-height:1.12;white-space:nowrap}
+.bench-kpi span{font-size:.68rem;color:#94a3b8;white-space:nowrap}
+.garage-drawer{position:absolute;top:calc(var(--hud-y) + 52px);right:var(--hud-x);bottom:var(--hud-y);width:clamp(376px,33vw,456px);z-index:4;display:flex;flex-direction:column;gap:10px;overflow-y:auto;overflow-x:visible;scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.35) transparent;padding:2px 2px 4px}
+.garage-drawer .cols{display:flex;flex-direction:column;gap:10px;max-width:none;margin:0}
+.garage-drawer .cols>section,.garage-drawer>section{background:rgba(12,19,29,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--hud-border);border-radius:10px;padding:12px 14px;margin:0;max-width:none}
+.garage-drawer>p{margin:0;padding:0 4px 4px;color:#94a3b8}
+.garage-config{display:flex;flex-direction:column;gap:0;background:rgba(12,19,29,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--hud-border);border-radius:10px;overflow:visible;margin:0;box-shadow:0 12px 32px rgba(4,9,16,.48)}
+.config-row{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:5px 12px;border-bottom:1px solid rgba(148,163,184,.13)}
 .config-row:last-of-type{border-bottom:0}
-.config-label{display:flex;align-items:center;gap:10px;font-weight:750;font-size:.95rem;color:#f1f5f9;margin:0}
-.config-label::before{content:"";width:1.15em;height:1.15em;flex:none;background:currentColor;opacity:.92}
+.config-label{display:flex;align-items:center;gap:8px;font-weight:750;font-size:.78rem;letter-spacing:.03em;text-transform:uppercase;color:#cbd5e1;margin:0}
+.config-label::before{content:"";width:1.05em;height:1.05em;flex:none;background:currentColor;opacity:.9}
+#row-vehicle .config-label::before{clip-path:polygon(4% 44%,14% 18%,68% 18%,78% 42%,96% 48%,96% 78%,84% 78%,84% 88%,68% 88%,68% 78%,32% 78%,32% 88%,16% 88%,16% 78%,4% 78%)}
 #row-tires .config-label::before{background:transparent;border:.22em solid currentColor;border-radius:50%}
 #row-suspension .config-label::before{clip-path:polygon(10% 0,88% 0,88% 18%,35% 18%,88% 35%,88% 52%,35% 52%,88% 70%,88% 100%,10% 100%,10% 82%,64% 82%,10% 65%,10% 48%,64% 48%,10% 30%)}
 #row-sway .config-label::before{clip-path:polygon(0 16%,16% 16%,16% 62%,84% 62%,84% 16%,100% 16%,100% 79%,0 79%)}
 #row-brakes .config-label::before{background:transparent;border:.16em solid currentColor;border-right-width:.38em;border-radius:50%}
 #row-assists .config-label::before{clip-path:polygon(50% 0,94% 18%,88% 68%,50% 100%,12% 68%,6% 18%)}
-.assist-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:7px 16px;font-size:.87rem;font-weight:750;border-radius:6px;white-space:nowrap;min-width:112px;cursor:pointer;transition:background 120ms ease,border-color 120ms ease,box-shadow 120ms ease}
-.assist-toggle[aria-checked=true]{background:linear-gradient(180deg,#2b6be6,#1d4ed8);border:1px solid #60a5fa;color:#fff;box-shadow:0 0 0 1px rgba(96,165,250,.4),0 4px 12px rgba(37,99,235,.35)}
-.assist-toggle[aria-checked=true]::before{content:"✓";font-weight:900;font-size:.88em}
-.assist-toggle[aria-checked=false]{background:linear-gradient(180deg,#5b2128,#3c1419);border:1px solid #f87171;color:#fecaca;box-shadow:0 0 0 1px rgba(248,113,113,.35),0 4px 12px rgba(220,38,38,.28)}
-.assist-toggle[aria-checked=false]::before{content:"✕";font-weight:900;font-size:.86em}
+.assist-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:33px;padding:5px 12px;font-size:.8rem;font-weight:750;border-radius:6px;white-space:nowrap;min-width:96px;cursor:pointer;transition:background 120ms ease,border-color 120ms ease,box-shadow 120ms ease}
+.assist-toggle[aria-checked=true]{background:linear-gradient(180deg,#2b6be6,#1d4ed8);border:1px solid #60a5fa;color:#fff;box-shadow:0 0 0 1px rgba(96,165,250,.4),0 3px 10px rgba(37,99,235,.32)}
+.assist-toggle[aria-checked=true]::before{content:"✓";font-weight:900;font-size:.86em}
+.assist-toggle[aria-checked=false]{background:linear-gradient(180deg,#5b2128,#3c1419);border:1px solid #f87171;color:#fecaca;box-shadow:0 0 0 1px rgba(248,113,113,.35),0 3px 10px rgba(220,38,38,.28)}
+.assist-toggle[aria-checked=false]::before{content:"✕";font-weight:900;font-size:.84em}
 .assist-toggle:hover{filter:brightness(1.1)}
 .hud-assist-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
 .hud-assist-badges[hidden]{display:none}
@@ -330,35 +378,50 @@ main:has(#challenge-game:is([data-state=countdown],[data-state=driving])) #masth
 .hud-assist-chip[data-kind=bias]{background:rgba(217,119,6,.24);border-color:rgba(251,191,36,.68);color:#fde68a}
 .config-bias output[data-zone=oversteer]{color:#fbbf24}
 .config-bias output[data-zone=understeer]{color:#7dd3fc}
-.config-options{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.config-options .part-cards{display:flex;flex-wrap:wrap;gap:8px;margin:0}
-.config-options .part-card{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 16px;font-size:.87rem;font-weight:650;border-radius:6px;white-space:nowrap;width:auto;min-width:98px;background:linear-gradient(180deg,#1f2b39,#16202c);border:1px solid rgba(148,163,184,.3);color:#e2e8f0;transition:background 120ms ease,border-color 120ms ease,box-shadow 120ms ease}
+.config-options{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.config-options .part-cards{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.config-options .part-card{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:33px;padding:5px 11px;font-size:.8rem;font-weight:650;border-radius:6px;white-space:nowrap;width:auto;min-width:0;background:linear-gradient(180deg,#1f2b39,#16202c);border:1px solid rgba(148,163,184,.3);color:#e2e8f0;transition:background 120ms ease,border-color 120ms ease,box-shadow 120ms ease}
 .config-options .part-card:hover{border-color:#60a5fa;background:linear-gradient(180deg,#263649,#1b2736)}
-.config-options .part-card[aria-pressed=true]{background:linear-gradient(180deg,#2b6be6,#1d4ed8);border-color:#60a5fa;color:#fff;font-weight:750;box-shadow:0 0 0 1px rgba(96,165,250,.4),0 4px 12px rgba(37,99,235,.35)}
-.config-options .part-card[aria-pressed=true]::before{content:"✓";font-weight:900;font-size:.88em}
+.config-options .part-card[aria-pressed=true]{background:linear-gradient(180deg,#2b6be6,#1d4ed8);border-color:#60a5fa;color:#fff;font-weight:750;box-shadow:0 0 0 1px rgba(96,165,250,.4),0 3px 10px rgba(37,99,235,.32)}
+.config-options .part-card[aria-pressed=true]::before{content:"✓";font-weight:900;font-size:.86em}
 .config-options .part-card:disabled,.assist-toggle:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.35)}
 .course-lock-tag{display:inline-block;margin-top:3px;padding:1px 6px;border-radius:4px;font-size:.66rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;background:rgba(217,119,6,.22);border:1px solid rgba(251,191,36,.52);color:#fde68a;width:fit-content}
 .hud-assist-chip[data-kind=lock]{background:rgba(217,119,6,.26);border-color:rgba(251,191,36,.74);color:#fef08a}
-.config-help{margin:0;font-size:.8rem;color:#94a3b8;line-height:1.35}
-.config-bias{display:grid;grid-template-columns:156px minmax(0,1fr) auto;align-items:center;gap:10px 16px;padding:12px 18px;border-top:1px solid rgba(148,163,184,.12);background:rgba(9,14,21,.35)}
-.config-bias label{margin:0;font-size:.9rem;color:#e2e8f0;font-weight:750}
-.config-bias output{font-size:.86rem;font-family:ui-monospace,monospace;color:#f1f5f9;font-weight:700;white-space:nowrap}
-.config-bias input[type=range]{-webkit-appearance:none;appearance:none;margin:0!important;width:100%;height:7px;border-radius:999px;background:linear-gradient(90deg,#2563eb 0%,#3b82f6 var(--bias-pct,49%),#cbd5e1 var(--bias-pct,49%),#cbd5e1 100%);outline:none;cursor:pointer}
-.config-bias input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:#2563eb;border:2.5px solid #f8fafc;box-shadow:0 2px 8px rgba(0,0,0,.55);cursor:pointer}
-.config-bias input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#2563eb;border:2.5px solid #f8fafc;box-shadow:0 2px 8px rgba(0,0,0,.55);cursor:pointer}
-.garage-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;background:rgba(8,13,20,.65);border-top:1px solid rgba(148,163,184,.13)}
-.garage-footer-left{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-#recommended-parts{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:6px;background:linear-gradient(180deg,#1f2b39,#16202c);border:1px solid rgba(148,163,184,.34);color:#e2e8f0;font-weight:700;font-size:.88rem}
+.config-help{margin:0;font-size:.7rem;color:#94a3b8;line-height:1.22}
+.config-bias{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 10px;padding:6px 12px;border-top:1px solid rgba(148,163,184,.12);background:rgba(9,14,21,.4)}
+.config-bias label{margin:0;font-size:.8rem;color:#cbd5e1;font-weight:750;text-transform:uppercase;letter-spacing:.03em}
+.config-bias output{justify-self:end;font-size:.76rem;font-family:ui-monospace,monospace;color:#f1f5f9;font-weight:700;white-space:nowrap}
+.config-bias input[type=range]{grid-column:1 / -1;-webkit-appearance:none;appearance:none;margin:2px 0 0!important;width:100%;height:6px;border-radius:999px;background:linear-gradient(90deg,#2563eb 0%,#3b82f6 var(--bias-pct,49%),#cbd5e1 var(--bias-pct,49%),#cbd5e1 100%);outline:none;cursor:pointer}
+.config-bias input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:#2563eb;border:2px solid #f8fafc;box-shadow:0 2px 8px rgba(0,0,0,.55);cursor:pointer}
+.config-bias input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#2563eb;border:2px solid #f8fafc;box-shadow:0 2px 8px rgba(0,0,0,.55);cursor:pointer}
+.garage-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px;background:rgba(8,13,20,.72);border-top:1px solid rgba(148,163,184,.13);border-radius:0 0 10px 10px}
+.garage-footer:has(.guide-pointer){padding-top:26px}
+.garage-footer-left{display:contents}
+#recommended-parts{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:6px;background:linear-gradient(180deg,#1f2b39,#16202c);border:1px solid rgba(148,163,184,.34);color:#e2e8f0;font-weight:700;font-size:.76rem}
 #recommended-parts:hover{border-color:#60a5fa;background:linear-gradient(180deg,#263649,#1b2736)}
-#confirm-garage-setup{display:inline-flex;align-items:center;gap:7px;padding:9px 20px;border-radius:6px;background:linear-gradient(180deg,#2b6be6,#1d4ed8);border:1px solid #60a5fa;color:#fff;font-weight:800;font-size:.9rem;cursor:pointer;box-shadow:0 4px 14px rgba(37,99,235,.4);transition:filter 120ms ease}
+#confirm-garage-setup{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:6px;background:linear-gradient(180deg,#2b6be6,#1d4ed8);border:1px solid #60a5fa;color:#fff;font-weight:800;font-size:.78rem;cursor:pointer;box-shadow:0 4px 14px rgba(37,99,235,.4);transition:filter 120ms ease}
 #confirm-garage-setup:hover{filter:brightness(1.1)}
-.garage-footer #build-summary{margin:0;font-size:.82rem;color:#94a3b8}
-@media(max-width:860px){
-  .config-row{grid-template-columns:1fr;gap:8px;padding:11px 13px}
-  .config-bias{grid-template-columns:1fr;gap:8px;padding:11px 13px}
-  .garage-bench-chart{position:static;width:auto;border-radius:0;border-left:0;border-right:0;border-bottom:0;box-shadow:none}
-  .garage-3d-readout{padding-left:0;border-left:0;padding-top:8px;border-top:1px solid rgba(148,163,184,.18);width:100%}
+.garage-footer #build-summary{order:3;margin:0;font-size:.7rem;color:#94a3b8;width:100%}
+@media(max-width:959px){
+  #garage-screen{display:flex;flex-direction:column;overflow:hidden}
+  .garage-head{top:8px;left:8px;right:8px;gap:6px}
+  .garage-title-group{padding:5px 10px;gap:6px}
+  #garage-title{font-size:1rem}
+  .garage-goal-pill{font-size:.68rem;padding:2px 7px}
+  #garage-screen .garage-actions button{transform:none;padding:6px 10px;font-size:.75rem;min-height:34px}
+  #garage-screen .garage-actions button>*{transform:none}
+  #garage-screen #inspect-suv{display:none}
+  .garage-3d-bay{position:relative;inset:auto;flex:0 0 38dvh;min-height:200px;width:100%;border-bottom:1px solid var(--hud-border)}
+  .garage-3d-hud{display:none}
+  .orbit-hint{bottom:8px;left:8px;font-size:.68rem;padding:4px 8px}
+  .garage-bench-chart{top:48px;right:8px;left:auto;width:min(210px,52vw);padding:7px 9px}
+  .bench-strip{position:relative;bottom:auto;left:auto;max-width:none;border-radius:0;border-left:0;border-right:0;border-top:0;padding:7px 10px;gap:6px;flex:none}
+  .bench-strip-title{display:none}
+  .garage-3d-actions button{min-height:32px;padding:4px 9px;font-size:.74rem}
+  .garage-3d-readout{padding-left:0;border-left:0;font-size:.72rem;width:100%}
   .bench-kpi{padding-left:0;border-left:0}
+  .garage-drawer{position:relative;inset:auto;width:100%;flex:1;min-height:0;padding:8px 10px 18px;box-sizing:border-box}
+  .config-options .part-card{padding:5px 9px;font-size:.75rem}
 }
 #finish-distance{font:900 clamp(1.25rem,4vw,2.3rem)/1.1 ui-monospace,monospace}
 #replay-panel{z-index:3;bottom:var(--hud-y);right:var(--hud-x);background:var(--hud-panel);border:0;
@@ -367,14 +430,14 @@ main:has(#challenge-game:is([data-state=countdown],[data-state=driving])) #masth
 #replay-panel summary{cursor:pointer}
 #replay-panel:not([open]){top:auto;bottom:calc(var(--hud-y) + 18px);height:auto}
 #challenge-game[data-state=finish] #replay-panel:not([open]),#challenge-game[data-state=fault] #replay-panel:not([open]){top:auto;bottom:calc(var(--hud-y) + 18px);height:auto}
-#challenge-game:has(#replay-panel[open]) .run-dock,#challenge-game:has(#replay-panel[open]) #finish-card{visibility:hidden}
+#challenge-game:has(#replay-panel[open]) .run-dock,#challenge-game:has(#replay-panel[open]) #finish-card,#challenge-game:has(#replay-panel[open]) #countdown-goal{visibility:hidden}
 #replay-progress{display:block;width:100%;height:6px;accent-color:var(--orange);margin:6px 0 10px}
-#campaign-screen,#garage-screen{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#57717b transparent;
+#campaign-screen{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#57717b transparent;
   margin:0;width:100%;border:0;border-radius:0;padding:clamp(16px,4vw,48px) var(--hud-x);
   background:radial-gradient(ellipse at top right,#202e43,var(--steel-deep) 64%)}
 #campaign-screen[hidden]{display:none}
 .campaign-heading,#campaign-screen .courses,#campaign-progress{max-width:1080px;margin-inline:auto}
-.campaign-heading h2,#garage-title{margin:0;font-size:clamp(1.6rem,4vw,2.8rem);letter-spacing:-.035em}
+.campaign-heading h2{margin:0;font-size:clamp(1.6rem,4vw,2.8rem);letter-spacing:-.035em}
 .campaign-heading p{margin:4px 0 18px;color:#bdcadd}
 #campaign-meter{display:block;width:min(100%,360px);accent-color:var(--teal);margin:0 0 18px}
 #campaign-screen .courses{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(100%,182px),1fr));overflow:visible;gap:12px}
@@ -401,10 +464,6 @@ main:has(#challenge-game:is([data-state=countdown],[data-state=driving])) #masth
 #replay-progress{cursor:pointer}
 #campaign-screen .courses button[data-passed=true]::after{clip-path:polygon(0 50%,14% 36%,38% 62%,84% 11%,100% 24%,38% 91%);background:#53a495;opacity:1}
 #campaign-progress{margin-block:16px}
-#qualification-round:not(:disabled){border-color:var(--teal);color:var(--teal)}
-#garage-screen>section,#garage-screen>.cols{max-width:1200px;margin-inline:auto}
-#garage-screen>section{padding:0;background:transparent;border:0;margin-top:0}
-#garage-screen .garage-actions{margin:-43px 0 18px}
 #garage .rig-layout{display:grid;align-content:start;align-items:start;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
   column-gap:clamp(12px,3vw,32px);background:var(--panel);padding:clamp(10px,2vw,22px);border-radius:10px}
 #garage .rig-layout>:not(canvas){grid-column:2}
@@ -429,7 +488,8 @@ main:has(#challenge-game:is([data-state=countdown],[data-state=driving])) #masth
   #masthead h1{font-size:1.15rem}
   .objective{max-width:51%;padding:6px 8px}
   #track-hud{gap:3px}.instrument{min-width:0;padding:6px}.hud-label{font-size:.6rem}
-  #driver-reaction{bottom:calc(var(--hud-y) + 140px);max-width:40%}
+  #driver-reaction{bottom:calc(var(--hud-y) + 140px);width:100px;padding:5px;font-size:.72rem}
+  #driver-portrait{width:90px;height:120px}
   #garage .rig-layout{display:block}
   #garage details canvas{width:100%;margin:0 0 8px}
   #garage-screen .garage-actions{margin:3px 0 8px}
@@ -491,7 +551,7 @@ main #app-navigation button[aria-pressed=true]{
 #challenge-game[data-finish=dry] .hud-label{color:#9ab6d1;font-size:.64rem;letter-spacing:.12em}
 #challenge-game[data-finish=dry] #course-title{font-size:clamp(.95rem,1.65vw,1.25rem);color:#fff;margin:2px 0 0;line-height:1.15}
 #challenge-game[data-finish=dry] #track-hud{
-  top:var(--hud-y);right:calc(var(--hud-x) + 158px);gap:10px;align-items:stretch
+  top:var(--hud-y);right:var(--hud-x);gap:10px;align-items:stretch
 }
 #challenge-game[data-finish=dry] .instrument{
   background:var(--hud-panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
@@ -504,25 +564,6 @@ main #app-navigation button[aria-pressed=true]{
   font:800 clamp(1rem,1.8vw,1.38rem)/1.12 ui-monospace,monospace;color:#fff
 }
 #challenge-game[data-finish=dry] .track-tools{display:contents}
-#challenge-game[data-finish=dry] .sound-toggle{
-  position:absolute;top:calc(var(--hud-y) + 4px);right:var(--hud-x);margin:0;
-  background:var(--hud-panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  border:1px solid var(--hud-border);border-radius:999px;padding:7px 10px 7px 12px;min-height:44px;box-sizing:border-box;
-  display:inline-flex;align-items:center;gap:8px;color:#e8eff7;font-size:.82rem;font-weight:700;
-  box-shadow:0 8px 22px rgba(5,10,18,.38);cursor:pointer;z-index:2
-}
-#challenge-game[data-finish=dry] #brake-sound{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-#challenge-game[data-finish=dry] .toggle-pill{
-  display:inline-flex;align-items:center;width:36px;height:20px;border-radius:999px;
-  background:#344354;padding:2px;box-sizing:border-box;transition:background 150ms ease
-}
-#challenge-game[data-finish=dry] .toggle-pill::after{
-  content:"";width:16px;height:16px;border-radius:50%;background:#fff;transform:translateX(0);transition:transform 150ms ease;
-  box-shadow:0 1px 3px rgba(0,0,0,.4)
-}
-#challenge-game[data-finish=dry] #brake-sound:checked ~ .toggle-pill{background:#2185eb}
-#challenge-game[data-finish=dry] #brake-sound:checked ~ .toggle-pill::after{transform:translateX(16px)}
-#challenge-game[data-finish=dry] #brake-sound:focus-visible ~ .toggle-pill{outline:3px solid var(--teal);outline-offset:2px}
 #challenge-game[data-finish=dry] #skip-level,#challenge-game[data-finish=dry] #quit-run{
   position:absolute;bottom:calc(var(--hud-y) + 18px);left:var(--hud-x);z-index:2;
   background:var(--hud-panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
@@ -555,7 +596,6 @@ main #app-navigation button[aria-pressed=true]{
   #challenge-game[data-finish=dry] .objective{max-width:min(44%,290px);padding:6px 10px}
   #challenge-game[data-finish=dry] #track-hud{right:var(--hud-x)}
   #challenge-game[data-finish=dry] .instrument{min-width:86px;padding:6px 10px}
-  #challenge-game[data-finish=dry] .sound-toggle{top:calc(var(--hud-y) + 56px);right:var(--hud-x)}
 }
 @media(max-width:700px){
   main{width:100%;max-width:100vw;box-sizing:border-box}
@@ -573,7 +613,6 @@ main #app-navigation button[aria-pressed=true]{
   #challenge-game[data-finish=dry] .objective{left:50%;translate:-50%;max-width:34%;padding:5px 10px}
   #challenge-game[data-finish=dry] #course-title{font-size:.88rem}
   #challenge-game[data-finish=dry] #track-hud{right:var(--hud-x)}
-  #challenge-game[data-finish=dry] .sound-toggle{top:calc(var(--hud-y) + 48px)}
   #challenge-game[data-finish=dry] #driver-reaction{bottom:calc(var(--hud-y) + 64px)}
 }
 @media(orientation:portrait){
@@ -583,7 +622,6 @@ main #app-navigation button[aria-pressed=true]{
   #challenge-game[data-finish=dry] .instrument>*{transform:none}
   #challenge-game[data-finish=dry] .instrument .hud-icon{display:none}
   #challenge-game[data-finish=dry] #speed-hud,#challenge-game[data-finish=dry] #distance-hud{font-size:.92rem}
-  #challenge-game[data-finish=dry] .sound-toggle{top:calc(var(--hud-y) + 60px);right:var(--hud-x);padding:6px 8px;gap:6px;font-size:.72rem;min-height:40px}
   #challenge-game[data-finish=dry] .run-dock{width:min(86%,320px)!important}
   #challenge-game[data-finish=dry] #timing-help{font-size:.74rem;padding:3px 10px}
   #challenge-game[data-finish=dry] #skip-level{bottom:calc(var(--hud-y) + 114px);left:var(--hud-x);padding:7px 12px;font-size:.78rem;transform:none}
@@ -591,7 +629,8 @@ main #app-navigation button[aria-pressed=true]{
   #challenge-game[data-finish=dry] #quit-run{bottom:calc(var(--hud-y) + 160px);transform:none}
   #challenge-game[data-finish=dry] #replay-panel:not([open]){bottom:calc(var(--hud-y) + 114px);right:var(--hud-x);padding:0 10px;transform:none}
   #challenge-game[data-finish=dry] #replay-panel:not([open]) summary{transform:none;font-size:.78rem;min-height:38px}
-  #challenge-game[data-finish=dry] #driver-reaction{bottom:calc(var(--hud-y) + 162px)}
+  #challenge-game[data-finish=dry] #driver-reaction{bottom:calc(var(--hud-y) + 166px);width:100px;padding:5px;font-size:.72rem}
+  #challenge-game[data-finish=dry] #driver-portrait{width:90px;height:120px}
 }
 #suv-studio{width:min(660px,90vw);max-height:88dvh;box-sizing:border-box;background:#171c24;color:#e9edf2;border:1px solid #657786;border-radius:8px;padding:16px}
 #suv-studio::backdrop{background:#101820bb}
@@ -634,16 +673,35 @@ main #app-navigation button[aria-pressed=true]{
 #campaign-meter::-webkit-progress-value{background:linear-gradient(90deg,#2563eb,#60a5fa);border-radius:999px}
 #campaign-meter::-moz-progress-bar{background:linear-gradient(90deg,#2563eb,#60a5fa);border-radius:999px}
 #campaign-progress{display:flex;align-items:center;margin:0;padding-left:24px;border-left:1px solid rgba(148,163,184,.25)}
-#qualification-round{display:inline-flex;align-items:center;gap:12px;padding:8px 14px;border-radius:8px;text-align:left;background:transparent;border:1px solid transparent;color:#cbd5e1;cursor:pointer;transition:background 140ms ease,border-color 140ms ease,box-shadow 140ms ease}
-#qualification-round:disabled{opacity:.78;cursor:default;color:#94a3b8}
-#qualification-round:enabled{background:linear-gradient(180deg,#2563eb,#1d4ed8);border-color:#60a5fa;color:#fff;box-shadow:0 4px 16px rgba(37,99,235,.4)}
-#qualification-round:enabled:hover{filter:brightness(1.08)}
-.qual-icon{flex:none;width:26px;height:26px;display:grid;place-items:center;color:#94a3b8}
-#qualification-round:enabled .qual-icon{color:#fde047}
-.qual-copy{display:flex;flex-direction:column;gap:2px}
-.qual-title{font-size:1rem;font-weight:800;line-height:1.15;color:inherit}
-.qual-sub{font-size:.82rem;font-weight:500;color:#94a3b8}
-#qualification-round:enabled .qual-sub{color:#dbeafe}
+#suv-unlock-card{display:inline-flex;align-items:center;gap:12px;padding:8px 14px;border-radius:8px;text-align:left;background:rgba(15,23,36,.85);border:1px solid rgba(148,163,184,.3);color:#cbd5e1;cursor:pointer;transition:background 140ms ease,border-color 140ms ease,box-shadow 140ms ease}
+#suv-unlock-card:hover{border-color:rgba(251,191,36,.65);background:rgba(25,36,52,.92)}
+#suv-unlock-card[data-unlocked=true]{background:linear-gradient(180deg,#2563eb,#1d4ed8);border-color:#60a5fa;color:#fff;box-shadow:0 4px 16px rgba(37,99,235,.4)}
+#suv-unlock-card[data-unlocked=true]:hover{filter:brightness(1.08)}
+.suv-unlock-icon{flex:none;width:30px;height:30px;border-radius:7px;display:grid;place-items:center;background:rgba(245,158,11,.16);border:1px solid rgba(251,191,36,.45);color:#fbbf24}
+#suv-unlock-card[data-unlocked=true] .suv-unlock-icon{background:rgba(52,211,153,.22);border-color:rgba(110,231,183,.65);color:#6ee7b7}
+.suv-unlock-copy{display:flex;flex-direction:column;gap:2px}
+.suv-unlock-title{font-size:.96rem;font-weight:800;line-height:1.15;color:inherit}
+.suv-unlock-sub{font-size:.8rem;font-weight:550;color:#94a3b8}
+#suv-unlock-card[data-unlocked=true] .suv-unlock-sub{color:#dbeafe}
+/* Locked Trail SUV visual overlay in 3D Garage */
+.part-card[data-locked=true]{opacity:.78;border-style:dashed;border-color:rgba(251,191,36,.5);color:#cbd5e1}
+.part-card[data-locked=true]:hover{opacity:1;border-color:#fbbf24}
+.veh-lock-svg{width:13px;height:13px;flex:none;color:#fbbf24}
+#vehicle-lock-overlay{position:absolute;top:50%;left:33%;translate:-50% -50%;z-index:3;width:min(86%,310px);padding:18px 20px;border-radius:14px;box-sizing:border-box;
+  background:rgba(11,18,28,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(251,191,36,.55);border-top:3px solid #f59e0b;text-align:center;color:#f1f5f9;
+  box-shadow:0 18px 48px rgba(0,0,0,.58),0 0 28px rgba(245,158,11,.18)}
+#vehicle-lock-overlay[hidden]{display:none}
+.vlo-badge{width:60px;height:60px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle,rgba(245,158,11,.24),rgba(15,23,36,.92));border:2px solid rgba(251,191,36,.72);color:#fbbf24;
+  box-shadow:0 0 22px rgba(245,158,11,.28)}
+#vehicle-lock-overlay h3{margin:0 0 4px;font-size:1.05rem;font-weight:850;letter-spacing:.02em;color:#fff}
+#vehicle-lock-overlay p{margin:0 0 10px;font-size:.82rem;color:#cbd5e1;line-height:1.35}
+.vlo-meter{height:8px;border-radius:999px;background:rgba(148,163,184,.24);overflow:hidden;margin:0 0 12px}
+.vlo-meter-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#fbbf24);transition:width 220ms ease}
+#vlo-back-van{padding:7px 14px;border-radius:6px;background:linear-gradient(180deg,#2b6be6,#1d4ed8);border:1px solid #60a5fa;color:#fff;font-size:.8rem;font-weight:750;cursor:pointer}
+#vlo-back-van:hover{filter:brightness(1.1)}
+@media(max-width:959px){#vehicle-lock-overlay{left:50%;padding:12px 14px;width:min(88%,260px)}.vlo-badge{width:44px;height:44px;margin-bottom:6px}}
 .campaign-chapters{display:flex;flex-direction:column;gap:12px}
 .campaign-chapters>div{padding:12px 14px 14px;background:linear-gradient(180deg,rgba(23,33,47,.94),rgba(15,23,34,.96));border:1px solid rgba(148,163,184,.2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .campaign-chapters h3{font-size:1.06rem;font-weight:800;margin:0 0 10px;letter-spacing:-.01em;color:#f8fafc}
@@ -674,7 +732,18 @@ main #app-navigation button[aria-pressed=true]{
 @media(max-width:560px){
   #campaign-screen .courses{grid-template-columns:1fr}
 }
-</style><main>
+</style><div id="entry-screen" role="dialog" aria-modal="true" aria-label="Rollamatic">
+<button id="studio-splash" type="button" aria-label="Tangibiliti Studio. Skip introduction" autofocus><span>TANGIBILITI<small>STUDIO</small></span></button>
+<div id="title-page" hidden>
+<h1 id="entry-title">ROLLA<span>MATIC</span></h1>
+<img src="assets/title-van.webp" width="1536" height="960" alt="White and blue test van with a red stripe">
+<button id="entry-play" type="button"><svg width="17" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M1 1L16 10 1 19Z"/></svg>PLAY</button>
+<small id="entry-version">v0.1.0</small>
+<button id="entry-sound" type="button" aria-label="Game sound" aria-pressed="true">
+<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path class="waves" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/><path class="muted" d="M16 9L22 15M22 9L16 15"/></svg>
+</button>
+</div>
+</div><main inert>
 <header id="masthead">
 <div class="brand-lockup">
 <svg class="brand-mark" viewBox="0 0 36 28" aria-hidden="true"><circle cx="14" cy="14" r="10.5" fill="none" stroke="#60a5fa" stroke-width="3"/><circle cx="14" cy="14" r="4" fill="#e2e8f0"/><path d="M18 6h8l7 8-7 8h-8l6-8z" fill="#d8232a"/></svg>
@@ -694,9 +763,9 @@ main #app-navigation button[aria-pressed=true]{
 <progress id="campaign-meter" aria-label="Courses passed" max="17" value="0"></progress>
 </div>
 <div id="campaign-progress">
-<button id="qualification-round" type="button" disabled>
-<span class="qual-icon" id="qual-lock-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-3a2 2 0 1 1 4 0v3h-4V7zm3 9.73V18h-2v-1.27a1.5 1.5 0 1 1 2 0z"/></svg></span>
-<span class="qual-copy"><span class="qual-title">Two-road qualifier</span><span class="qual-sub" id="qual-sub">Pass Wet and Snow to unlock</span></span>
+<button id="suv-unlock-card" type="button" data-unlocked="false">
+<span class="suv-unlock-icon" id="suv-unlock-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-3a2 2 0 1 1 4 0v3h-4V7zm3 9.73V18h-2v-1.27a1.5 1.5 0 1 1 2 0z"/></svg></span>
+<span class="suv-unlock-copy"><span class="suv-unlock-title">Trail SUV</span><span class="suv-unlock-sub" id="suv-unlock-sub">Pass 3 courses to unlock · 0/3</span></span>
 </button>
 </div>
 </div>
@@ -730,20 +799,21 @@ main #app-navigation button[aria-pressed=true]{
 <div class="track-tools">
 <button id="skip-level" type="button"><span>&raquo; Skip level</span></button>
 <button id="quit-run" type="button" hidden>Exit run</button>
-<label class="sound-toggle"><input id="brake-sound" type="checkbox" checked><span>Tire squeal</span><span class="toggle-pill" aria-hidden="true"></span></label>
 </div>
-<div id="driver-reaction" hidden><canvas id="driver-portrait" width="128" height="128" aria-hidden="true"></canvas><span id="driver-caption"></span></div>
-<div id="exp-banner" role="region" aria-label="Wet asphalt tire experiment" hidden><span id="exp-badge"></span><span id="exp-question"></span><button id="exp-dismiss" type="button" aria-label="Exit experiment">&times;</button></div>
+<div id="driver-reaction" role="region" aria-label="Driver reaction"><canvas id="driver-portrait" width="300" height="400" role="img" aria-label="Driver reaction: Ready"></canvas><span id="driver-caption">Ready</span></div>
 <div id="launch-countdown" hidden aria-hidden="true"></div>
 <div id="countdown-goal" role="status" aria-live="polite" hidden></div>
 <div class="run-dock">
 <p id="timing-status" role="status">Ready on the launch platform.</p>
 <div id="driver-controls">
 <button id="start-challenge" type="button">Start run</button>
-<button id="repeat-exp-run" type="button" hidden>Repeat my brake input</button>
 <div id="pedal-control" hidden>
 <button id="brake-pedal" type="button" aria-describedby="timing-help" disabled>Brake</button>
 <button id="steer-button" type="button" aria-describedby="timing-help" hidden>Steer Left</button>
+<div id="steer-pair" class="steer-pair" hidden>
+<button id="steer-left" type="button" aria-describedby="timing-help" aria-pressed="false">&#9664; Steer Left</button>
+<button id="steer-right" type="button" aria-describedby="timing-help" aria-pressed="true">Steer Right &#9654;</button>
+</div>
 </div>
 </div>
 <p id="timing-help" class="field-help">Tap Brake once the front wheels cross the amber line.</p>
@@ -755,8 +825,6 @@ main #app-navigation button[aria-pressed=true]{
 <p id="finish-coach" class="coach-tip" role="status" hidden></p>
 <div class="finish-actions">
 <button id="advance-campaign" type="button" hidden>Next round</button>
-<button id="start-tire-exp" type="button" hidden>Start tire experiment</button>
-<button id="exp-try-tire" type="button" hidden>Try another tire</button>
 <button id="retry-challenge" type="button">Retry</button>
 <button id="tune-challenge" type="button">Tune car</button>
 <button id="view-replay" type="button">View replay</button>
@@ -787,7 +855,7 @@ main #app-navigation button[aria-pressed=true]{
 <span id="garage-goal-pill" class="garage-goal-pill" hidden></span>
 </div>
 <div class="garage-actions">
-<button id="inspect-suv" type="button"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>Inspect SUV</span></button>
+<button id="inspect-suv" type="button"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>Inspect vehicle</span></button>
 <button id="back-to-course" type="button"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>Return to course</span></button>
 </div>
 </div>
@@ -801,6 +869,13 @@ main #app-navigation button[aria-pressed=true]{
 <h3 id="bench-chart-title">Bench metrics</h3>
 <div id="bench-bars" class="bench-bars"></div>
 </aside>
+<div id="vehicle-lock-overlay" role="status" aria-live="polite" hidden>
+<div class="vlo-badge" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-3a2 2 0 1 1 4 0v3h-4V7zm3 9.73V18h-2v-1.27a1.5 1.5 0 1 1 2 0z"/></svg></div>
+<h3 id="vlo-title">Trail SUV Locked</h3>
+<p id="vlo-copy">Pass 3 courses to unlock the high-clearance Trail SUV (0 / 3).</p>
+<div class="vlo-meter" aria-hidden="true"><div id="vlo-meter-fill" class="vlo-meter-fill" style="width:0%"></div></div>
+<button id="vlo-back-van" type="button">Back to Test Van</button>
+</div>
 </div>
 <div id="bench-strip" class="bench-strip" role="region" aria-label="Bench tests">
 <div class="bench-strip-left">
@@ -820,16 +895,21 @@ main #app-navigation button[aria-pressed=true]{
 <label>View angle <output id="suv-degrees">45°</output><input id="suv-angle" type="range" min="0" max="360" value="45"></label>
 <button id="suv-side" type="button">Side view</button> <button id="suv-spin" type="button" aria-pressed="false">Spin wheels</button> <button id="suv-close" type="button">Close</button>
 </dialog>
+<div id="garage-drawer" class="garage-drawer">
 <div id="garage" class="garage-config" role="region" aria-label="Hardware configuration">
-<div id="garage-exp-banner" role="region" aria-label="Wet asphalt tire experiment" hidden>
+<div id="garage-exp-banner" role="region" aria-label="Wet tire guidance" hidden>
 <div class="garage-exp-copy">
-<strong id="garage-exp-step">Step 2 of 3 · Change one thing</strong>
-<p id="garage-exp-text" role="status">Can a tire change help you stop sooner on wet asphalt? Pick the tire compound you think will help.</p>
+<strong id="garage-exp-step">Wet Tire Guidance · Step 1 of 2</strong>
+<p id="garage-exp-text" role="status">Select All-season tires below for stronger wet braking grip, then try Wet Asphalt again.</p>
 </div>
 <div class="garage-exp-actions">
-<button id="exp-repeat-input" type="button" hidden>Repeat my brake input</button>
-<button id="garage-exp-dismiss" type="button">Exit</button>
+<button id="garage-exp-dismiss" type="button">Dismiss</button>
 </div>
+</div>
+<div class="config-row" id="row-vehicle" role="group" aria-labelledby="label-vehicle">
+<span id="label-vehicle" class="config-label">Vehicle</span>
+<div class="config-options"><div class="part-cards" id="vehicle-cards"></div></div>
+<p id="vehicle-help" class="config-help"></p>
 </div>
 <div class="config-row" id="row-tires" role="group" aria-labelledby="label-tires">
 <span id="label-tires" class="config-label">Tires</span>
@@ -872,7 +952,7 @@ main #app-navigation button[aria-pressed=true]{
 <button id="confirm-garage-setup" type="button">&#10003; Confirm setup</button>
 </div>
 </div>
-</section><div class="cols"><section aria-labelledby="calibration-title"><h2 id="calibration-title" tabindex="-1">Controller calibration</h2>
+<div class="cols"><section aria-labelledby="calibration-title"><h2 id="calibration-title" tabindex="-1">Controller calibration</h2>
 <div id="guided-wet-card" role="region" aria-label="Guided Wet Asphalt comparison" hidden>
 <h3 id="guided-wet-step">Guided Wet Experiment · Step 1 of 3</h3>
 <p id="guided-wet-copy" role="status"></p>
@@ -927,7 +1007,7 @@ main #app-navigation button[aria-pressed=true]{
 <li>Compare stopping distances. Higher apply gain builds pressure faster when slip is below target. Higher release gain drops pressure faster above target. Large gains can make pressure and slip swing. Try an ABS-off run to see the difference.</li>
 </ol>
 </details></section>
-<p><small>Fictional game simulation with simplified longitudinal, steering, and body roll models.</small></p></div></main><script src="vendor/three.min.js"></script><script src="data/levels.js?v=20261207r"></script><script src="js/proving3d.js?v=20261207r"></script><script src="js/audio.js?v=20261207r"></script><script>
+<p><small>Fictional game simulation with simplified longitudinal, steering, and body roll models.</small></p></div></section></div></main><script src="vendor/three.min.js"></script><script src="data/levels.js?v=20261213b"></script><script src="js/proving3d.js?v=20261213e"></script><script src="js/audio.js?v=20261212a"></script><script src="js/capybara-driver.js?v=20261213c"></script><script>
 const $=id=>document.getElementById(id), roads={dry:[1,.16,.72],wet:[.65,.12,.64],snow:[.28,.1,.79],ice:[.12,.07,.65],sand:[.36,.20,.8]};
 const levelList = window.ROLLAMATIC_LEVELS || [];
 const levelById = new Map(levelList.map(l => [l.id, l]));
@@ -1459,6 +1539,15 @@ function createManeuverRun(road, build, calibration, demand, options = {}) {
             record();
             return targetLane;
         },
+        setLane(dir) {
+            if (!setup.twoLane) return targetLane;
+            const next = dir < 0 ? -1 : 1;
+            if (targetLane !== next) {
+                targetLane = next;
+                record();
+            }
+            return targetLane;
+        },
         read() {
             const passed = !offCourse && !hitObstacle && !unstable && !rolledOver && peakRoll <= setup.rollLimit &&
                 (setup.braking ? stopped() && x >= 22 && (!setup.stopTarget || x <= setup.stopTarget) && brakeInTurn : finished());
@@ -1496,8 +1585,12 @@ function gripAtSlip(points, slip) {
 const parts = {
     tire: {
         summer: {name: 'Summer', grip: {}, rim: '#8398a1', help: 'The reference compound for these tests.'},
-        winter: {name: 'Winter', grip: {dry: .94, wet: 1.09, snow: 1.20, ice: 1.12}, rim: '#7ea3cd',
-            help: 'Extra grip on wet pavement, snow, and ice in this model.'},
+        allSeason: {name: 'All-season', grip: {dry: .98, wet: 1.34, snow: 1.06, ice: 1.02, sand: 1.02}, rim: '#9bb2c2',
+            help: 'Deep rain channels deliver the strongest wet-asphalt braking while keeping balanced dry and light-snow grip.'},
+        winter: {name: 'Winter', grip: {dry: .94, wet: 1.20, snow: 1.32, ice: 1.12}, rim: '#7ea3cd',
+            help: 'Strongest grip on packed snow and ice, plus better wet braking than Summer.'},
+        snowChains: {name: 'Snow Chains', grip: {dry: .80, wet: .90, snow: 1.40, ice: 1.30}, rim: '#7ea3cd',
+            help: 'Winter tires with metal chains. Strongest on snow and ice, weaker on pavement.'},
         offRoad: {name: 'Off-road', grip: {dry: .90, wet: .88, snow: 1.12, ice: .88, sand: 1.24}, rim: '#9a896b',
             help: 'Extra grip on packed snow, with less grip on the paved test surfaces.'},
         sport: {name: 'Sport', grip: {dry: 1.10, wet: .92, snow: .87, ice: .87}, rim: '#d2a464',
@@ -1522,6 +1615,117 @@ const parts = {
 const recommended = {tire: 'summer', brake: 'composite', suspension: 'balanced', swayBar: 'medium'};
 const partSlots = Object.keys(recommended);
 const selectedParts = {...recommended};
+const vehicleKey = 'closed-loop-vehicle';
+const vehicles = {
+    van: {
+        name: 'Test Van',
+        unlockNeed: 0,
+        help: 'Default low-clearance test van with roof equipment rack and balanced baseline handling.'
+    },
+    suv: {
+        name: 'Trail SUV',
+        unlockNeed: 3,
+        help: 'High-clearance off-road SUV — unlocked after passing 3 courses.'
+    }
+};
+let selectedVehicle = 'van';
+let previewVehicle = null; // Allows inspecting a locked vehicle on the 3D turntable without equipping it
+try {
+    const savedVeh = localStorage.getItem(vehicleKey);
+    if (savedVeh === 'suv') selectedVehicle = 'suv';
+} catch {}
+
+const LOCK_ICON_SVG = '<svg class="veh-lock-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-3a2 2 0 1 1 4 0v3h-4V7zm3 9.73V18h-2v-1.27a1.5 1.5 0 1 1 2 0z"/></svg>';
+const UNLOCK_ICON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+const CARD_LOCK_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-3a2 2 0 1 1 4 0v3h-4V7zm3 9.73V18h-2v-1.27a1.5 1.5 0 1 1 2 0z"/></svg>';
+
+function passedCourseCount() {
+    return typeof campaignRoads !== 'undefined' && typeof coursePassed === 'function'
+        ? campaignRoads.filter(coursePassed).length : 0;
+}
+function isVehicleUnlocked(key) {
+    if (key === 'van') return true;
+    const need = vehicles[key]?.unlockNeed ?? 0;
+    return passedCourseCount() >= need;
+}
+function syncVehicleUI() {
+    if (!isVehicleUnlocked(selectedVehicle)) selectedVehicle = 'van';
+    if (previewVehicle && isVehicleUnlocked(previewVehicle)) previewVehicle = null;
+    const shownVehicle = previewVehicle || selectedVehicle;
+    const wrap = $('vehicle-cards');
+    const passed = passedCourseCount();
+    const suvNeed = vehicles.suv.unlockNeed;
+    const suvUnlocked = isVehicleUnlocked('suv');
+    if (wrap) {
+        for (const btn of wrap.children) {
+            const key = btn.dataset.vehicle;
+            const info = vehicles[key];
+            const unlocked = isVehicleUnlocked(key);
+            btn.dataset.locked = String(!unlocked);
+            btn.setAttribute('aria-pressed', String(key === selectedVehicle && !previewVehicle));
+            if (unlocked) {
+                btn.textContent = info.name;
+            } else {
+                btn.innerHTML = `${LOCK_ICON_SVG}<span>${info.name} (${Math.min(passed, info.unlockNeed)}/${info.unlockNeed})</span>`;
+            }
+            btn.title = unlocked ? info.help : `Pass ${info.unlockNeed} courses to unlock ${info.name} (click to preview)`;
+        }
+    }
+    const overlay = $('vehicle-lock-overlay');
+    if (overlay) {
+        const showLock = Boolean(previewVehicle && !isVehicleUnlocked(previewVehicle));
+        overlay.hidden = !showLock;
+        if (showLock) {
+            const info = vehicles[previewVehicle];
+            const clamped = Math.min(passed, info.unlockNeed);
+            if ($('vlo-title')) $('vlo-title').textContent = `${info.name} Locked`;
+            if ($('vlo-copy')) $('vlo-copy').textContent = `Pass ${info.unlockNeed} courses to unlock the ${info.name} (${clamped} / ${info.unlockNeed} passed).`;
+            if ($('vlo-meter-fill')) $('vlo-meter-fill').style.width = `${Math.round((clamped / Math.max(1, info.unlockNeed)) * 100)}%`;
+        }
+    }
+    const unlockCard = $('suv-unlock-card');
+    if (unlockCard) {
+        unlockCard.dataset.unlocked = String(suvUnlocked);
+        if ($('suv-unlock-icon')) $('suv-unlock-icon').innerHTML = suvUnlocked ? UNLOCK_ICON_SVG : CARD_LOCK_SVG;
+        if ($('suv-unlock-sub')) {
+            $('suv-unlock-sub').textContent = suvUnlocked
+                ? 'Unlocked · Equip in Garage'
+                : `Pass ${suvNeed} courses to unlock · ${Math.min(passed, suvNeed)}/${suvNeed}`;
+        }
+    }
+    const help = $('vehicle-help');
+    if (help) {
+        help.textContent = selectedVehicle === 'van' && !suvUnlocked
+            ? `${vehicles.van.help} Pass ${suvNeed - passed} more course${suvNeed - passed === 1 ? '' : 's'} to unlock Trail SUV.`
+            : vehicles[shownVehicle].help;
+    }
+    if ($('suv-title')) $('suv-title').textContent = vehicles[shownVehicle].name;
+}
+function previewLockedVehicle(key) {
+    if (!vehicles[key] || isVehicleUnlocked(key)) return;
+    previewVehicle = key;
+    syncVehicleUI();
+    syncGarage3D();
+}
+function clearVehiclePreview() {
+    if (!previewVehicle) return;
+    previewVehicle = null;
+    syncVehicleUI();
+    syncGarage3D();
+}
+function selectVehicle(key) {
+    if (!vehicles[key] || !isVehicleUnlocked(key)) return false;
+    previewVehicle = null;
+    selectedVehicle = key;
+    try { localStorage.setItem(vehicleKey, key); } catch {}
+    syncVehicleUI();
+    syncGarage3D();
+    if (proving3D && !$('challenge-game').hidden) {
+        if (approach.attempt) renderApproach(performance.now(), approach.attempt);
+        else renderTrack(false);
+    }
+    return true;
+}
 
 function readBuild() {
     return {...selectedParts};
@@ -1533,13 +1737,15 @@ function buildName(build) {
 
 let garage3D = null;
 function syncGarage3D(build = readBuild()) {
+    const shownVehicle = previewVehicle || selectedVehicle;
     const specs = $('garage-3d-specs');
     if (specs) {
         const biasPct = Math.round(readBrakeBias() * 100);
         const absOff = $('abs') && !$('abs').checked;
         const escOff = $('esc') && !$('esc').checked;
         const assistTag = `${absOff ? ' · ABS OFF' : ''}${escOff ? ' · ESC OFF' : ''}`;
-        specs.textContent = `${buildName(build)} · Bias ${biasPct}% F / ${100 - biasPct}% R${assistTag}`;
+        const lockTag = previewVehicle ? ' (Locked Preview)' : '';
+        specs.textContent = `${vehicles[shownVehicle].name}${lockTag} · ${buildName(build)} · Bias ${biasPct}% F / ${100 - biasPct}% R${assistTag}`;
     }
     if (!garage3D) return;
     const susp = parts.suspension[build.suspension];
@@ -1547,6 +1753,7 @@ function syncGarage3D(build = readBuild()) {
     garage3D.syncBuild({
         tireType: build.tire,
         rimColor: parts.tire[build.tire].rim,
+        vehicleType: shownVehicle,
         stiffness: susp.stiffness,
         damping: susp.damping,
         swayScale: sway.stiffnessScale
@@ -2079,20 +2286,17 @@ const missionTargets = new Map(levelList.filter(l => l.labTargetMeters !== undef
 const timedMissionTargets = new Map(levelList.filter(l => l.targetMeters !== undefined).map(l => [l.id, l.targetMeters]));
 const campaignKey = 'closed-loop.campaign.v1';
 const campaignRoads = levelList.map(l => l.id);
-const qualifierRoads = ['wet', 'snow'];
 let nextRoundTimer = null;
 const campaign = readCampaign();
-let qualification = null;
 
 function readCampaign() {
-    const progress = {best: {}, qualified: false};
+    const progress = {best: {}};
     try {
         const saved = JSON.parse(localStorage.getItem(campaignKey) ?? 'null');
         for (const road of campaignRoads) {
             const distance = saved?.best?.[road];
             if (Number.isFinite(distance) && distance > 0) progress.best[road] = distance;
         }
-        progress.qualified = saved?.qualified === true;
     } catch {
         // Keep progress in memory if local storage is unavailable.
     }
@@ -2163,22 +2367,16 @@ function renderCampaign() {
     const passed = campaignRoads.filter(coursePassed).length;
     $('campaign-meter').max = campaignRoads.length;
     $('campaign-meter').value = passed;
-    const qualifierReady = qualifierRoads.every(coursePassed);
-    $('qualification-round').disabled = !qualifierReady;
-    const qualSub = $('qual-sub');
-    if (qualSub) {
-        qualSub.textContent = campaign.qualified ? 'Qualifier complete!' :
-            qualifierReady ? 'Unlocked · Click to start' : 'Pass Wet and Snow to unlock';
-    }
-    $('campaign-status').textContent = campaign.qualified ? `Qualifier complete · ${passed} of ${campaignRoads.length} courses passed` :
-        qualifierReady ? `${passed} of ${campaignRoads.length} courses passed · Qualifier unlocked` :
-            `${passed} of ${campaignRoads.length} courses passed`;
+    $('campaign-status').textContent = passed >= campaignRoads.length
+        ? `Campaign complete · ${passed} of ${campaignRoads.length} courses passed`
+        : `${passed} of ${campaignRoads.length} courses passed`;
+    if (typeof syncVehicleUI === 'function') syncVehicleUI();
 }
 
 function recordCampaignStop(attempt, run) {
     const road = attempt.road;
     if (run?.maneuver ? !run.passed :
-        (!run?.stopped || (attempt.road === 'airtime' && run.brakedInAir) || attempt.practice || qualification?.debug || !timedMissionTargets.has(road))) return;
+        (!run?.stopped || (attempt.road === 'airtime' && run.brakedInAir) || attempt.practice || !timedMissionTargets.has(road))) return;
     campaign.best[road] = Math.min(campaign.best[road] ?? Infinity, run.x);
     saveCampaign();
     renderCampaign();
@@ -2317,7 +2515,6 @@ function draw(recordRun = false, timedRun = null) {
     syncAssistUI();
     endApproach();
     if (!timedRun) {
-        qualification = null;
         setChallengeState('lab');
     }
     cancelPreview();
@@ -3489,21 +3686,6 @@ function drawStopMarker(ctx, road, trackLength, impactAge = 0) {
             row * 9 * (1 - scatter) + flight * (9 + i * 5),
             i % 2 ? '#c89252' : '#d4a162', pilot);
     }
-    if (road === 'wet' && typeof tireExp !== 'undefined' && tireExp.baselineDistance !== null) {
-        const rx = tireExp.baselineDistance * trackTravel / trackLength + frontAxle;
-        polygon(ctx, [project(rx - 1.5, -53), project(rx + 1.5, -53),
-            project(rx + 1.5, 53), project(rx - 1.5, 53)], '#38bdf8');
-        const [px, py] = project(rx, -60);
-        ctx.save();
-        ctx.fillStyle = '#38bdf8'; ctx.fillRect(px - 1.5, py - 42, 3, 42);
-        ctx.fillStyle = '#0c1624'; ctx.fillRect(px - 34, py - 66, 68, 26);
-        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5; ctx.strokeRect(px - 34, py - 66, 68, 26);
-        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
-        ctx.fillText('RUN 1', px, py - 54);
-        ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 10px ui-monospace, monospace';
-        ctx.fillText(`${tireExp.baselineDistance.toFixed(1)} m`, px, py - 43);
-        ctx.restore();
-    }
 }
 
 function drawBarrierBox(ctx, x, y, z, color, pilot = false) {
@@ -3517,273 +3699,145 @@ function drawBarrierBox(ctx, x, y, z, color, pilot = false) {
         corner(barrierHalfDepth, 1.3, 0), corner(barrierHalfDepth, -1.3, 0)], '#6d431b');
 }
 
-const driverAnim = {
-    expression: '',
+// 60 fps layered 2D Capybara driver physics rig driven by live braking, steering, roll, slip & bump telemetry.
+// Uses exact layers and configurable thresholds from js/capybara-driver.js (assets/capybara_rig/rig.json).
+const driverRig = window.CapybaraDriver?.createRig ? window.CapybaraDriver.createRig() : null;
+const driverPanel = {
+    image: null,
+    rigLayers: null,
+    frame: '',
+    visible: false,
+    caption: '',
     raf: null,
-    t: 0,
-    lastTs: 0,
-    // Smoothly interpolated facial rig parameters
-    rig: {bob: 0, tilt: 0, brow: 0, eyeOpen: 1, eyeHappy: 0, mouthOpen: 0, smile: 0, shake: 0, lookX: 0}
+    lastTs: 0
+};
+const driverFrameLabels = {
+    ready: 'Ready',
+    rolling: 'Rolling',
+    descent: 'Descent',
+    panicBraking: 'Panic braking',
+    relief: 'Relief',
+    annoyed: 'Annoyed'
+};
+const driverDefaultCaptions = {
+    ready: 'Ready',
+    rolling: 'Rolling…',
+    descent: 'Full speed!',
+    panicBraking: 'Brake!',
+    relief: 'Phew!',
+    annoyed: 'Faulted!'
 };
 
-function renderDriverAvatar(now = performance.now()) {
+function drawCapybaraPortrait(frame = driverPanel.frame) {
     const canvas = $('driver-portrait');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-
-    const dt = driverAnim.lastTs ? Math.min(0.05, (now - driverAnim.lastTs) / 1000) : 0.016;
-    driverAnim.lastTs = now;
-    driverAnim.t += dt;
-    const t = driverAnim.t;
-    const expr = driverAnim.expression || 'excited';
-
-    // Target pose for each expression
-    const targets = {
-        excited: {bob: Math.sin(t * 7.5) * 3.5, tilt: Math.sin(t * 3.8) * 0.07, brow: -5, eyeOpen: 1.05, eyeHappy: 0, mouthOpen: 0.72, smile: 1.0, shake: 0.4, lookX: Math.sin(t * 2.1) * 1.6},
-        panic:   {bob: Math.sin(t * 24) * 2.8, tilt: Math.sin(t * 19) * 0.10, brow: -7, eyeOpen: 1.28, eyeHappy: 0, mouthOpen: 0.92, smile: -0.75, shake: 2.8, lookX: Math.sin(t * 14) * 3.2},
-        relief:  {bob: Math.sin(t * 3.2) * 2.4, tilt: -0.06 + Math.sin(t * 2.0) * 0.04, brow: -2, eyeOpen: 0.15, eyeHappy: 1.0, mouthOpen: 0.25, smile: 0.95, shake: 0, lookX: 0},
-        sad:     {bob: 5.5 + Math.sin(t * 2.2) * 1.4, tilt: Math.sin(t * 3.4) * 0.12, brow: 6, eyeOpen: 0.72, eyeHappy: 0, mouthOpen: 0.15, smile: -0.95, shake: 0, lookX: Math.sin(t * 1.6) * 1.2}
-    };
-    const tgt = targets[expr] || targets.excited;
-    const k = Math.min(1, dt * 11);
-    const r = driverAnim.rig;
-    for (const key of Object.keys(r)) r[key] += (tgt[key] - r[key]) * k;
-
-    // Periodic natural blink (every ~2.6 s) when not in happy-squint relief
-    const blinkPhase = t % 2.6;
-    const blink = (expr !== 'relief' && blinkPhase > 2.46) ? Math.sin(((blinkPhase - 2.46) / 0.14) * Math.PI) : 0;
-    const eyeScaleY = Math.max(0.08, r.eyeOpen * (1 - blink * 0.92));
-
-    const W = canvas.width, H = canvas.height;
-    ctx.clearRect(0, 0, W, H);
-
-    // 1. Animated cockpit backdrop
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-    if (expr === 'panic') {
-        bgGrad.addColorStop(0, '#3b1518'); bgGrad.addColorStop(1, '#1a0d12');
-    } else if (expr === 'relief') {
-        bgGrad.addColorStop(0, '#0f2e2b'); bgGrad.addColorStop(1, '#0b181d');
-    } else if (expr === 'sad') {
-        bgGrad.addColorStop(0, '#182230'); bgGrad.addColorStop(1, '#0d131c');
-    } else {
-        bgGrad.addColorStop(0, '#132a46'); bgGrad.addColorStop(1, '#0c1624');
-    }
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, H);
-
-    // Ambient motion lines / sparkles / rain behind the driver
-    ctx.save();
-    if (expr === 'excited') {
-        ctx.strokeStyle = 'rgba(96,165,250,0.34)';
-        ctx.lineWidth = 2.5;
-        for (let i = 0; i < 6; i++) {
-            const sx = ((t * 180 + i * 27) % (W + 40)) - 20;
-            const sy = 16 + i * 18;
-            ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 24, sy); ctx.stroke();
-        }
-    } else if (expr === 'panic') {
-        const pulse = 0.16 + 0.16 * Math.abs(Math.sin(t * 16));
-        ctx.fillStyle = `rgba(245,158,11,${pulse})`;
-        ctx.fillRect(0, 0, W, H);
-    } else if (expr === 'relief') {
-        ctx.fillStyle = 'rgba(52,211,153,0.75)';
-        for (let i = 0; i < 5; i++) {
-            const sp = (t * 0.9 + i * 0.23) % 1;
-            const sx = 16 + ((i * 29) % 96);
-            const sy = H - sp * H;
-            const sr = (1 - Math.abs(sp - 0.5) * 2) * 3.8;
-            ctx.beginPath(); ctx.arc(sx, sy, Math.max(0.5, sr), 0, Math.PI * 2); ctx.fill();
-        }
-    } else if (expr === 'sad') {
-        ctx.strokeStyle = 'rgba(148,163,184,0.32)';
-        ctx.lineWidth = 1.8;
-        for (let i = 0; i < 7; i++) {
-            const rx = 12 + i * 18;
-            const ry = ((t * 95 + i * 31) % (H + 24)) - 12;
-            ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 13); ctx.stroke();
-        }
-    }
-    ctx.restore();
-
-    // 2. Driver shoulders + Rollamatic blue racing suit & harness
-    const jx = (Math.sin(t * 47) * r.shake);
-    const jy = r.bob + (Math.cos(t * 39) * r.shake * 0.6);
-
-    ctx.save();
-    ctx.translate(W / 2 + jx * 0.4, H + jy * 0.35);
-    ctx.fillStyle = '#1e3a5f';
-    ctx.beginPath(); ctx.ellipse(0, -4, 46, 26, 0, Math.PI, 0); ctx.fill();
-    // Red racing harness straps
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(-24, -22, 8, 24);
-    ctx.fillRect(16, -22, 8, 24);
-    ctx.restore();
-
-    // 3. Head + Helmet group (smoothly tilted & bobbing)
-    ctx.save();
-    ctx.translate(W / 2 + jx, 66 + jy);
-    ctx.rotate(r.tilt);
-
-    // White open-face racing helmet shell
-    ctx.fillStyle = '#f1f5f9';
-    ctx.beginPath();
-    ctx.arc(0, -6, 38, Math.PI * 0.88, Math.PI * 2.12);
-    ctx.lineTo(34, 18);
-    ctx.quadraticCurveTo(0, 28, -34, 18);
-    ctx.closePath();
-    ctx.fill();
-
-    // Rollamatic blue & red helmet racing stripe
-    ctx.fillStyle = '#2563eb';
-    ctx.fillRect(-7, -44, 14, 19);
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(-2, -44, 4, 19);
-
-    // Helmet cheek padding & chin rim
-    ctx.fillStyle = '#1e293b';
-    ctx.beginPath();
-    ctx.ellipse(0, 4, 30, 27, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Warm animated face
-    ctx.fillStyle = '#f6c79c';
-    ctx.beginPath();
-    ctx.ellipse(0, 5, 25, 24, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Rosy cheeks on relief / excited
-    if (r.smile > 0.3) {
-        ctx.fillStyle = `rgba(244,114,182,${0.26 * r.smile})`;
-        ctx.beginPath(); ctx.ellipse(-15, 11, 5.5, 3.2, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(15, 11, 5.5, 3.2, 0, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // Glossy helmet visor brim across forehead
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.moveTo(-34, -14);
-    ctx.quadraticCurveTo(0, -24, 34, -14);
-    ctx.lineTo(31, -8);
-    ctx.quadraticCurveTo(0, -16, -31, -8);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(148,163,184,0.45)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    // Eyes (happy curved arcs in relief, expressive pupils otherwise)
-    for (const side of [-1, 1]) {
-        const ex = side * 10.5;
-        const ey = 1.5;
-        if (r.eyeHappy > 0.55) {
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 3.2;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.arc(ex, ey + 2, 5.5, Math.PI * 1.12, Math.PI * 1.88);
-            ctx.stroke();
-        } else {
-            ctx.save();
-            ctx.translate(ex, ey);
-            ctx.scale(1, eyeScaleY);
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.ellipse(0, 0, 5.8, 6.2, 0, 0, Math.PI * 2); ctx.fill();
-            // Pupil + catchlight
-            ctx.fillStyle = '#0f172a';
-            const pr = expr === 'panic' ? 2.1 : 3.2;
-            ctx.beginPath(); ctx.arc(r.lookX * 0.55, expr === 'sad' ? 1.2 : 0, pr, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.arc(r.lookX * 0.55 - 1.2, -1.5, 1.3, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
-        }
-
-        // Eyebrows
-        ctx.strokeStyle = '#33241c';
-        ctx.lineWidth = 2.8;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        const bTilt = expr === 'sad' ? -side * 3.2 : expr === 'panic' ? -side * 2.5 : side * 1.4;
-        ctx.moveTo(ex - 6, ey - 8.5 + r.brow * 0.35 - bTilt * 0.5);
-        ctx.lineTo(ex + 6, ey - 8.5 + r.brow * 0.35 + bTilt * 0.5);
-        ctx.stroke();
-    }
-
-    // Mouth (morphs smoothly between big grin, panic O/grit, relieved smile, sad quiver)
-    ctx.save();
-    ctx.translate(0, 15.5);
-    if (expr === 'panic') {
-        ctx.fillStyle = '#7f1d1d';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 8.5, 5.5 + Math.sin(t * 28) * 1.4, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(-5.5, -4, 11, 2.5);
-    } else if (r.smile >= 0) {
-        ctx.fillStyle = '#7f1d1d';
-        ctx.beginPath();
-        ctx.arc(0, -2, 8.5, 0.08 * Math.PI, 0.92 * Math.PI);
-        ctx.closePath();
-        if (r.mouthOpen > 0.35) ctx.fill();
-        ctx.strokeStyle = '#33241c';
-        ctx.lineWidth = 2.6;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(0, -2, 8.5, 0.12 * Math.PI, 0.88 * Math.PI);
-        ctx.stroke();
-    } else {
-        ctx.strokeStyle = '#33241c';
-        ctx.lineWidth = 2.6;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(0, 7 + Math.sin(t * 10) * 0.6, 8, Math.PI * 1.18, Math.PI * 1.82);
-        ctx.stroke();
-    }
-    ctx.restore();
-
-    // Animated sweat drops (panic) or exhale puff (relief)
-    if (expr === 'panic') {
-        const sp = (t * 2.6) % 1;
-        ctx.fillStyle = `rgba(125,211,252,${1 - sp})`;
-        ctx.beginPath();
-        ctx.ellipse(24 + sp * 10, -14 + sp * 14, 2.6, 4.2, -0.35, 0, Math.PI * 2);
-        ctx.fill();
-    } else if (expr === 'relief') {
-        const ep = (t * 1.2) % 1;
-        ctx.fillStyle = `rgba(226,232,240,${(1 - ep) * 0.65})`;
-        ctx.beginPath();
-        ctx.arc(10 + ep * 18, 16 - ep * 8, 2.5 + ep * 4.5, 0, Math.PI * 2);
-        ctx.fill();
-    }
-
-    ctx.restore();
-}
-
-function stepDriverAvatar(now) {
-    if (!driverAnim.expression) {
-        driverAnim.raf = null;
+    if (driverRig) {
+        driverRig.render(ctx, canvas.width, canvas.height);
         return;
     }
-    renderDriverAvatar(now);
-    driverAnim.raf = requestAnimationFrame(stepDriverAvatar);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (driverPanel.image && window.CapybaraDriver) {
+        window.CapybaraDriver.drawDriver(ctx, driverPanel.image, frame, 0, 0, canvas.width, canvas.height);
+    }
 }
 
-function showDriverReaction(expression = '') {
-    const popUp = $('driver-reaction');
-    if (expression === (popUp.dataset.expression ?? '')) return;
-    const captions = {excited: 'Here we go!', panic: 'Whoa!', relief: 'Phew!', sad: 'Aw, shucks!'};
-    popUp.dataset.expression = expression;
-    popUp.hidden = !expression;
-    $('driver-caption').textContent = captions[expression] ?? '';
-    driverAnim.expression = expression;
-    if (expression) {
-        driverAnim.lastTs = 0;
-        renderDriverAvatar(performance.now());
-        if (!driverAnim.raf) driverAnim.raf = requestAnimationFrame(stepDriverAvatar);
-    } else if (driverAnim.raf) {
-        cancelAnimationFrame(driverAnim.raf);
-        driverAnim.raf = null;
+function stepDriverRigLoop(now) {
+    if (!driverPanel.visible || !driverRig) {
+        driverPanel.raf = null;
+        driverPanel.lastTs = 0;
+        return;
     }
+    const dt = driverPanel.lastTs ? Math.min(0.05, (now - driverPanel.lastTs) / 1000) : 0.016;
+    driverPanel.lastTs = now;
+    driverRig.step(dt);
+    drawCapybaraPortrait();
+    driverPanel.raf = requestAnimationFrame(stepDriverRigLoop);
+}
+
+window.driverSpritesReady = window.CapybaraDriver
+    ? Promise.all([
+        window.CapybaraDriver.loadDriverSprites('assets/capybara_sprites.png?v=20261212c').then(img => {
+            driverPanel.image = img;
+            if (driverRig) driverRig.fallbackSheet = img;
+            return img;
+        }).catch(() => null),
+        window.CapybaraDriver.loadRigLayers().then(layers => {
+            driverPanel.rigLayers = layers;
+            if (driverRig) driverRig.layers = layers;
+            return layers;
+        }).catch(() => null)
+    ]).then(([sheetImg]) => {
+        if (driverPanel.visible) drawCapybaraPortrait(driverPanel.frame);
+        return sheetImg;
+    })
+    : Promise.resolve(null);
+
+function updateDriverReaction(signal = null, customThresholds = null) {
+    const popUp = $('driver-reaction');
+    if (!popUp) return;
+    if (!signal) {
+        driverPanel.visible = false;
+        driverPanel.frame = '';
+        driverPanel.caption = '';
+        popUp.hidden = true;
+        popUp.dataset.expression = '';
+        popUp.dataset.frame = '';
+        $('driver-caption').textContent = '';
+        if (driverPanel.raf) {
+            cancelAnimationFrame(driverPanel.raf);
+            driverPanel.raf = null;
+            driverPanel.lastTs = 0;
+        }
+        return;
+    }
+    const frame = driverRig
+        ? driverRig.setSignal(signal, customThresholds)
+        : (window.CapybaraDriver ? window.CapybaraDriver.selectDriverFrame(signal, customThresholds) : 'ready');
+    const caption = signal.caption ?? driverDefaultCaptions[frame] ?? '';
+    const stateChanged = !driverPanel.visible || driverPanel.frame !== frame || driverPanel.caption !== caption;
+    driverPanel.visible = true;
+    driverPanel.frame = frame;
+    driverPanel.caption = caption;
+    popUp.hidden = false;
+    popUp.dataset.expression = frame;
+    popUp.dataset.frame = frame;
+    $('driver-caption').textContent = caption;
+    const canvas = $('driver-portrait');
+    if (canvas) canvas.setAttribute('aria-label', `Driver reaction: ${driverFrameLabels[frame] ?? frame}`);
+    if (stateChanged) {
+        if (driverRig) driverRig.step(0.016);
+        drawCapybaraPortrait(frame);
+    }
+    if (driverRig && !driverPanel.raf) {
+        driverPanel.lastTs = 0;
+        driverPanel.raf = requestAnimationFrame(stepDriverRigLoop);
+    }
+}
+
+// Legacy helper alias kept for compatibility with callers passing explicit states or clearing
+function showDriverReaction(expression = '', caption = null) {
+    if (!expression) {
+        updateDriverReaction(null);
+        return;
+    }
+    const map = {
+        ready:        {phase: 'ready',   speed: 0,  brake: 0, emergencyBrake: false},
+        rolling:      {phase: 'running', speed: 2,  brake: 0, emergencyBrake: false},
+        descent:      {phase: 'running', speed: 25, brake: 0, emergencyBrake: false},
+        excited:      {phase: 'running', speed: 2,  brake: 0, emergencyBrake: false},
+        panicBraking: {phase: 'running', speed: 20, brake: 1, emergencyBrake: true},
+        panic:        {phase: 'running', speed: 20, brake: 1, emergencyBrake: true},
+        relief:       {phase: 'success', speed: 0,  brake: 0, emergencyBrake: false},
+        annoyed:      {phase: 'fault',   speed: 0,  brake: 0, emergencyBrake: false, caption: caption ?? 'Faulted!'},
+        miss:         {phase: 'fault',   speed: 0,  brake: 0, emergencyBrake: false, caption: caption ?? 'Missed!'},
+        fault:        {phase: 'fault',   speed: 0,  brake: 0, emergencyBrake: false, caption: caption ?? 'Faulted!'},
+        sad:          {phase: 'fault',   speed: 0,  brake: 0, emergencyBrake: false, caption: caption ?? 'Faulted!'}
+    };
+    const sig = map[expression] ? {...map[expression]} : {phase: 'ready', speed: 0, brake: 0, emergencyBrake: false};
+    if (caption !== null) sig.caption = caption;
+    updateDriverReaction(sig);
 }
 
 let proving3D = null;
@@ -3806,8 +3860,8 @@ function syncProving3D(opts) {
         ...opts,
         tireType: opts.tireType || activeTire,
         rimColor: opts.rimColor || parts.tire[activeTire]?.rim,
-        run1Marker: (opts.road === 'wet' && typeof tireExp !== 'undefined' && tireExp.baselineDistance !== null)
-            ? tireExp.baselineDistance : null
+        vehicleType: opts.vehicleType || selectedVehicle,
+        run1Marker: null
     });
 }
 
@@ -3879,9 +3933,48 @@ function renderTrack(withSound = false, impactAge = null) {
     }
     if (playback.timed) {
         const result = elapsed >= brakingDuration ? playback.driverResult : null;
-        showDriverReaction(impactAge !== null ? 'panic' : result ?? (state.pedal > 0 ? 'panic' : 'excited'));
+        const bumpVal = road === 'bumpy' ? bumpHeight(state.distance) : road === 'wavy' ? wavyHeight(state.distance) * 0.55 : 0;
+        const activeMoose = maneuvers[road]?.twoLane && playback.mooseList
+            ? playback.mooseList.find(m => m.x + 2.5 >= state.distance && (m.x - state.distance) < (m.revealDist ?? 38))
+            : null;
+        const mooseTargetY = maneuvers[road]?.twoLane && approach.attempt?.targetLane !== undefined
+            ? approach.attempt.targetLane * 2.2 : state.lateral;
+        const rawSteer = maneuvers[road]?.twoLane
+            ? ((mooseTargetY - state.lateral) * 0.42 + (state.yaw || 0) * 2.4)
+            : maneuvers[road]?.splitMu
+                ? ((approach.attempt?.manualSteer || 0) * 0.95 + (state.yaw || 0) * 1.8)
+                : maneuvers[road]?.fishhook
+                    ? ((approach.attempt?.countered ? -0.95 : 0.75) + (state.yaw || 0) * 1.6)
+                    : (maneuvers[road]?.turnArc ? turnArcKappa(maneuvers[road].turnArc, state.distance) * 32 : 0) +
+                      (state.yaw || 0) * 1.6 - (state.sideslip || 0) * 0.35;
+        const steerSig = Math.max(-1, Math.min(1, rawSteer));
+        if (result === 'relief' && impactAge === null) {
+            updateDriverReaction({
+                phase: 'success', speed: 0, brake: state.pedal, emergencyBrake: false,
+                pressure: 0, pitch: state.pitch, roll: state.roll, steer: steerSig * 0.25, slip: 0, bump: 0
+            });
+        } else if (result === 'miss') {
+            updateDriverReaction({
+                phase: 'fault', speed: 0,
+                brake: 0, emergencyBrake: false,
+                pressure: 0, pitch: state.pitch, roll: state.roll, steer: steerSig * 0.2,
+                slip: 0, bump: 0, absActive: false,
+                caption: playback.mooseHitIndex >= 0 ? 'Moose hit!' : 'Missed!'
+            });
+        } else {
+            const panicThresh = window.CapybaraDriver?.thresholds.panicBrake ?? 0.65;
+            const brakeLevel = Math.max(state.pedal, state.pressure);
+            const moosePanic = Boolean(activeMoose) || playback.mooseHitIndex >= 0;
+            updateDriverReaction({
+                phase: 'running', speed: state.speed / 3.6, brake: brakeLevel,
+                emergencyBrake: impactAge !== null || moosePanic || state.pedal >= panicThresh,
+                pressure: state.pressure, pitch: state.pitch, roll: state.roll, steer: steerSig,
+                slip: state.slip, bump: bumpVal, absActive: $('abs').checked && state.pressure > 0.1,
+                caption: moosePanic ? 'Moose!' : undefined
+            });
+        }
     } else {
-        showDriverReaction();
+        updateDriverReaction(null);
     }
     if (telemetryCache && $('replay-panel')?.open) {
         drawTelemetry(telemetryCache.run, telemetryCache.speedScale, elapsed);
@@ -3897,8 +3990,9 @@ function stopSqueal() {
     sfx?.silenceContinuous();
 }
 
+const soundEnabled = () => $('entry-sound').getAttribute('aria-pressed') === 'true';
 function updateSqueal(state, road, time) {
-    const soundOn = !document.hidden && $('brake-sound').checked;
+    const soundOn = !document.hidden && soundEnabled();
     const surface = surfaceAt(road, state.distance);
     const airborne = isAirborne(road, time);
     if (soundOn) {
@@ -3920,12 +4014,6 @@ function updateSqueal(state, road, time) {
     }
 }
 
-$('brake-sound').onchange = () => {
-    const on = $('brake-sound').checked;
-    sfx?.setEnabled(on);
-    if (on) sfx?.unlock();
-    else stopSqueal();
-};
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopSqueal(); });
 window.addEventListener('pagehide', stopSqueal);
 function pausePlayback() {
@@ -3946,7 +4034,7 @@ function setPlayback(run, road, build, timedRun, live = false) {
     playback.road = road;
     playback.timed = Boolean(timedRun);
     const target = timedMissionTargets.get(road) ?? Infinity;
-    playback.driverResult = timedRun && !live ? ((run.maneuver ? run.passed : run.stopped && run.x <= target && (road !== 'airtime' || !run.brakedInAir)) ? 'relief' : 'sad') : null;
+    playback.driverResult = timedRun && !live ? ((run.maneuver ? run.passed : run.stopped && !run.oversteerSpin && run.x <= target && (road !== 'airtime' || !run.brakedInAir)) ? 'relief' : 'miss') : null;
     playback.mooseList = run.mooseList ?? (maneuvers[road]?.twoLane ? createMooseSpawns(false) : null);
     playback.mooseHitIndex = run.hitMooseIndex ?? -1;
     playback.mooseHitAge = 0;
@@ -4073,7 +4161,7 @@ function cancelPreview() {
 }
 
 function schedulePreview() {
-    if (qualification || approach.attempt || !$('live-preview').checked || previewFrame !== null) return;
+    if (approach.attempt || !$('live-preview').checked || previewFrame !== null) return;
     previewFrame = requestAnimationFrame(() => {
         previewFrame = null;
         draw();
@@ -4114,6 +4202,28 @@ function selectPart(slot, key) {
     }
 }
 
+if ($('vehicle-cards')) {
+    for (const [key, info] of Object.entries(vehicles)) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'part-card';
+        card.dataset.vehicle = key;
+        card.textContent = info.name;
+        card.onclick = () => {
+            sfx?.unlock();
+            sfx?.playPartClick();
+            if (!isVehicleUnlocked(key)) {
+                previewLockedVehicle(key);
+                return;
+            }
+            selectVehicle(key);
+            garage3D?.triggerBounce(-0.8);
+        };
+        $('vehicle-cards').append(card);
+    }
+    syncVehicleUI();
+}
+
 for (const slot of partSlots) {
     for (const [key, part] of Object.entries(parts[slot])) {
         const card = document.createElement('button');
@@ -4138,22 +4248,22 @@ function setChallengeState(state) {
     const busy = driving || state === 'countdown';
     $('challenge-game').dataset.state = state;
     $('launch-countdown').hidden = true;
-    if ($('countdown-goal')) $('countdown-goal').hidden = state !== 'countdown';
+    const showGoal = state === 'ready' || state === 'countdown';
+    if ($('countdown-goal')) {
+        if (showGoal) renderCountdownGoal($('road').value);
+        $('countdown-goal').hidden = !showGoal;
+    }
     $('quit-run').hidden = !busy;
     const maneuver = maneuvers[$('road').value];
     $('brake-pedal').hidden = driving && maneuver && !maneuver.braking;
-    $('steer-button').hidden = !(driving && (maneuver?.twoLane || maneuver?.fishhook || maneuver?.splitMu));
+    $('steer-button').hidden = !(driving && (maneuver?.fishhook || maneuver?.splitMu));
+    if ($('steer-pair')) $('steer-pair').hidden = !(driving && maneuver?.twoLane);
     for (const section of document.querySelectorAll('main > :not(#challenge-game)')) section.inert = busy;
-    $('start-challenge').hidden = (state !== 'ready' && state !== 'lab') || (typeof tireExp !== 'undefined' && tireExp.phase === 'readyRepeat' && $('road').value === 'wet');
-    if ($('repeat-exp-run')) $('repeat-exp-run').hidden = !(state === 'ready' && typeof tireExp !== 'undefined' && tireExp.phase === 'readyRepeat' && $('road').value === 'wet');
+    $('start-challenge').hidden = state !== 'ready' && state !== 'lab';
     $('pedal-control').hidden = state !== 'driving';
     $('finish-card').hidden = state !== 'finish' && state !== 'fault';
     $('timing-help').hidden = state === 'finish' || state === 'fault';
-    $('timing-help').textContent = (typeof tireExp !== 'undefined' && tireExp.phase === 'baseline' && $('road').value === 'wet') ?
-        'Brake when the front wheels cross the amber line.' :
-        (typeof tireExp !== 'undefined' && (tireExp.phase === 'readyRepeat' || tireExp.phase === 'repeating') && $('road').value === 'wet') ?
-        `Repeating your exact brake timing (+${(tireExp.baselineBrakeAt ?? 0).toFixed(2)} s) — watch the Run 1 marker.` :
-        maneuver ?
+    $('timing-help').textContent = maneuver ?
         maneuver.hint :
         $('road').value === 'airtime' ?
             'Launch off the ramp, wait for front wheels to touch down past the green line, then tap Brake!' :
@@ -4197,9 +4307,7 @@ function coursePassCriteria(road) {
             ? 'Summer tires are locked — beat 70 m using ABS calibration, Ceramic brakes & sharp timing!'
             : road === 'dryNoAbs'
                 ? 'ABS is locked OFF — avoid lockup with brake hardware & bias balance to stop under 52 m!'
-                : (typeof tireExp !== 'undefined' && tireExp.phase === 'baseline' && road === 'wet')
-                    ? 'Brake when the front wheels cross the amber line.'
-                    : 'Tap Brake once the front wheels cross the amber 0 m line.'
+                : 'Tap Brake once the front wheels cross the amber 0 m line.'
     };
 }
 
@@ -4210,7 +4318,9 @@ function renderCountdownGoal(road) {
     el.innerHTML = '';
     const eye = document.createElement('span');
     eye.className = 'cg-eyebrow';
-    eye.textContent = qualification ? `Qualifier ${qualification.leg + 1}/2 · Pass criteria` : 'Pass criteria';
+    const isCountdown = $('challenge-game')?.dataset.state === 'countdown';
+    const label = isCountdown ? 'Pass criteria' : 'Level target';
+    eye.textContent = label;
     const title = document.createElement('span');
     title.className = 'cg-title';
     title.textContent = c.name;
@@ -4238,8 +4348,9 @@ function setCourseHeading(road) {
         : m ? course
         : road === 'airtime' ? 'Airborne Braking · Brake on landing · 100 m'
         : targets.has(road) ? `${course} · Stop within ${targets.get(road)} m` : course;
-    $('course-title').textContent = qualification ? `Qualifier ${qualification.leg + 1}/2 · ${title}` : title;
+    $('course-title').textContent = title;
     for (const courseId of campaignRoads) $(`${courseId}-round`).setAttribute('aria-pressed', road === courseId);
+    if ($('challenge-game')?.dataset.state === 'ready') renderCountdownGoal(road);
 }
 
 function showChallengeFinish(attempt, run, message) {
@@ -4285,76 +4396,21 @@ function showChallengeFinish(attempt, run, message) {
     const next = $('advance-campaign');
     next.hidden = true;
     next.onclick = null;
-    const startExpBtn = $('start-tire-exp');
-    const tryTireBtn = $('exp-try-tire');
-    if (startExpBtn) startExpBtn.hidden = true;
-    if (tryTireBtn) tryTireBtn.hidden = true;
     let expCoachOverride = null;
-    if (!qualification && attempt.road === 'wet' && tireExp.phase === 'baseline') {
-        if (run?.stopped && attempt.firstPedal !== undefined) {
-            tireExp.baselineDistance = run.x;
-            tireExp.baselineBrakeAt = attempt.firstPedal;
-            tireExp.phase = 'chooseTire';
-            syncTireExpUI();
-            renderTrack(false);
-            $('finish-title').textContent = 'Run 1 recorded';
-            $('finish-distance').textContent = `${run.x.toFixed(1)} m`;
-            detail = `Summer tires on Wet Asphalt · braked ${attempt.firstPedal.toFixed(2)} s after the amber line. Run 1 is marked at your front axle.`;
-            expCoachOverride = 'Can a tire change help you stop sooner on wet asphalt? Try another tire in the Garage, then repeat your exact brake input.';
-            if (tryTireBtn) tryTireBtn.hidden = false;
-        } else {
-            expCoachOverride = 'Wait until the front wheels cross the amber line, then tap Brake to record Run 1.';
-        }
-    } else if (!qualification && attempt.road === 'wet' && tireExp.phase === 'repeating' && run?.stopped) {
-        const baseX = tireExp.baselineDistance;
-        const delta = run.x - baseX;
-        const chosenName = parts.tire[attempt.build.tire].name;
-        const dirText = delta < -0.05 ? `${Math.abs(delta).toFixed(1)} m shorter` :
-            delta > 0.05 ? `${delta.toFixed(1)} m farther` : 'same distance';
-        tireExp.completed = true;
-        tireExp.phase = 'done';
-        syncTireExpUI();
-        renderTrack(false);
-        $('finish-title').textContent = passed ? 'Mission passed · Experiment complete' : 'Experiment complete';
-        $('finish-distance').textContent = `${run.x.toFixed(1)} m (${dirText})`;
-        detail = `Run 1 (Summer): ${baseX.toFixed(1)} m → Run 2 (${chosenName}): ${run.x.toFixed(1)} m with your exact same brake input (+${(tireExp.baselineBrakeAt ?? 0).toFixed(2)} s).`;
-        expCoachOverride = delta < -0.05
-            ? `${chosenName} tires stopped ${Math.abs(delta).toFixed(2)} m shorter than Run 1 on wet asphalt with identical braking. Your tire choice helped!`
-            : delta > 0.05
-                ? `${chosenName} tires stopped ${delta.toFixed(2)} m farther than Run 1 on wet asphalt with identical braking — lower wet grip takes more room to stop. Try another tire or retry!`
-                : `${chosenName} tires matched Run 1’s stopping distance with identical braking.`;
-    } else if (!qualification && attempt.road === 'wet' && !passed && !tireExp.completed && tireExp.phase === 'idle') {
-        if (startExpBtn) startExpBtn.hidden = false;
-        expCoachOverride = 'Can a tire change help you stop sooner on wet asphalt? Try a quick 3-step experiment using your own brake timing.';
+    if (attempt.road === 'wet' && !passed && selectedParts.tire === 'summer') {
+        wetGuide.step = 'tune';
+        expCoachOverride = 'Summer tires struggle on wet asphalt. Tap Tune car to fit All-season tires and try again!';
+    } else if (attempt.road === 'wet' && passed) {
+        wetGuide.step = 'idle';
     }
-    $('retry-challenge').textContent = qualification ? 'Restart qualifier' : 'Retry';
-    if (qualification) {
-        if (passed && qualification.leg === 0) {
-            next.hidden = false;
-            next.textContent = 'Continue to snow';
-            next.onclick = () => {
-                qualification.leg = 1;
-                prepareChallenge('snow');
-            };
-        } else if (passed && qualification.debug) {
-            $('finish-title').textContent = 'Debug run complete';
-            detail += ' The qualifier was skipped, so this run does not count toward campaign progress.';
-        } else if (passed) {
-            campaign.qualified = true;
-            saveCampaign();
-            renderCampaign();
-            $('finish-title').textContent = campaignRoads.every(coursePassed) ? 'Campaign complete' : 'Qualifier complete';
-            detail += ' Both roads qualified with one setup.';
-        }
-    } else if (passed) {
-        next.hidden = false;
+    syncWetGuidePointers();
+    $('retry-challenge').textContent = 'Retry';
+    if (passed) {
         const nextRoad = campaignRoads[campaignRoads.indexOf(attempt.road) + 1];
         if (nextRoad) {
+            next.hidden = false;
             next.textContent = `Next: ${courseNames[nextRoad]}`;
             next.onclick = () => chooseCourse(nextRoad);
-        } else if (qualifierRoads.every(coursePassed)) {
-            next.textContent = 'Start qualifier';
-            next.onclick = () => beginQualification();
         } else {
             next.hidden = true;
         }
@@ -4371,7 +4427,7 @@ function showChallengeFinish(attempt, run, message) {
         coachEl.textContent = tip;
         coachEl.hidden = !tip;
     }
-    $('tune-challenge').hidden = Boolean(qualification);
+    $('tune-challenge').hidden = false;
     $('view-replay').hidden = fault;
     $('finish-title').focus({preventScroll: true});
 }
@@ -4415,7 +4471,11 @@ function renderApproach(now, attempt = approach.attempt) {
     if (attempt.road === 'snow') drawSnowbanks(ctx, trackTravel);
     if (attempt.road === 'bumpy') drawBumps(ctx, attempt.trackLength);
     drawStopMarker(ctx, attempt.road, attempt.trackLength);
-    showDriverReaction(attempt.startedAt === null ? '' : 'excited');
+    if (attempt.startedAt === null) {
+        updateDriverReaction({phase: 'ready', speed: 0, brake: 0, emergencyBrake: false, pitch: 0, roll: 0, steer: 0, slip: 0, bump: 0});
+    } else {
+        updateDriverReaction({phase: 'running', speed: pose.speed / 3.6, brake: 0, emergencyBrake: false, pitch: pose.pitch * 0.45, roll: 0, steer: 0, slip: 0, bump: 0});
+    }
     const camera = (x, y, z) => {
         const [along, lane, up] = pitchAbout(x, y, z, pose.pitch, 0, launchTireRadius);
         return project(pose.position + along, lane, pose.height + up);
@@ -4432,7 +4492,7 @@ function renderApproach(now, attempt = approach.attempt) {
     });
     $('speed-hud').textContent = $('playback-readout').textContent = `${Math.round(pose.speed)} km/h`;
     if (attempt.startedAt === null) return;
-    if ($('brake-sound').checked) {
+    if (soundEnabled()) {
         sfx?.updateDrive({
             speedKph: pose.speed, slip: 0, pressure: 0, absActive: false,
             surface: surfaceAt(attempt.road, 0), airborne: false, bumpHeight: 0,
@@ -4452,22 +4512,12 @@ function faultApproach(message) {
     $('timing-status').textContent = message;
     $('mission').textContent = 'Attempt faulted';
     showChallengeFinish(attempt, null, message);
-    showDriverReaction('sad');
+    updateDriverReaction({phase: 'fault', speed: 0, brake: 0, emergencyBrake: false, caption: 'Faulted!'});
 }
 
 function updateTimedBraking(attempt, seconds, demand) {
-    const maxWait = attempt.road === 'airtime' ? flightSeconds + reactionLimit : reactionLimit;
-    if (attempt.autoBrakeAt !== undefined && !attempt.applied && seconds >= attempt.autoBrakeAt) {
-        attempt.engine.advanceTo(attempt.autoBrakeAt);
-        attempt.engine.setDemand(1);
-        attempt.applied = true;
-        attempt.firstPedal = attempt.autoBrakeAt;
-        attempt.firstPedalDistance = attempt.engine.read().x;
-        $('brake-pedal').textContent = 'Braking (synced)';
-        $('brake-pedal').disabled = true;
-        sfx?.playBrakePedal();
-    }
-    if (!attempt.maneuver && !attempt.applied && seconds > maxWait) {
+    const target = timedMissionTargets.get(attempt.road);
+    if (!attempt.maneuver && !attempt.applied && target === undefined && seconds > 12) {
         faultApproach('Missed the braking zone. Start the challenge again.');
         return;
     }
@@ -4484,13 +4534,16 @@ function updateTimedBraking(attempt, seconds, demand) {
     }
     const run = attempt.engine.read();
     if (!attempt.maneuver) attempt.trackLength = Math.max(attempt.trackLength, Math.ceil((run.x + 5) / 25) * 25);
-    const target = timedMissionTargets.get(attempt.road);
     if (target !== undefined && run.x > target && attempt.impact === undefined) {
         attempt.impact = seconds;
+        if (!attempt.applied) {
+            attempt.noBrakeImpact = true;
+            attempt.engine.setDemand(1); // post-impact crash deceleration
+        }
         const hitSpeed = run.a.find(sample => sample[5] > target)?.[1] ?? run.a.at(-1)?.[1] ?? 50;
         sfx?.playImpact(hitSpeed);
         $('brake-pedal').disabled = true;
-        $('timing-status').textContent = 'Boxes hit! Continuing to stop…';
+        $('timing-status').textContent = attempt.noBrakeImpact ? 'No brake applied — boxes hit!' : 'Boxes hit! Continuing to stop…';
     }
     const impactAge = attempt.impact !== undefined ? Math.max(0, seconds - attempt.impact) : null;
     if (attempt.impact !== undefined) {
@@ -4498,15 +4551,10 @@ function updateTimedBraking(attempt, seconds, demand) {
         playback.elapsed = run.t;
         renderTrack(!attempt.engine.done(), impactAge);
         drawTelemetry(run, attempt.maneuver?.speed ?? challengeKph);
-        if (attempt.engine.done() && impactAge >= barrierScatterSeconds) {
-            if (attempt.isExpRun && run.stopped) {
-                draw(false, {...attempt, run});
-                playback.elapsed = run.t;
-                renderTrack(false, impactAge);
-                showChallengeFinish(attempt, run);
-            } else {
-                faultApproach('The car hit the boxes beyond the stopping line.');
-            }
+        if (impactAge >= barrierScatterSeconds && (attempt.engine.done() || attempt.noBrakeImpact)) {
+            faultApproach(attempt.noBrakeImpact
+                ? 'No brake applied — the car hit the boxes!'
+                : 'The car hit the boxes beyond the stopping line.');
         }
         return;
     }
@@ -4537,7 +4585,7 @@ function updateTimedBraking(attempt, seconds, demand) {
             return;
         }
         const finalRunout = run.stopped ? 0 : ((run.a.at(-1)?.[1] ?? attempt.maneuver?.speed ?? 60) / 3.6) * 1.0;
-        draw(!qualification?.debug, {...attempt, run});
+        draw(true, {...attempt, run});
         playback.elapsed = run.stopped ? Math.min(playback.duration, run.t + 1.0) : run.t;
         playback.finishRunout = finalRunout;
         renderTrack();
@@ -4599,9 +4647,13 @@ function updateTimedBraking(attempt, seconds, demand) {
     }
     if (run.hitObstacle && attempt.maneuver?.stopTarget && attempt.impact === undefined) {
         attempt.impact = seconds;
+        if (!attempt.applied) {
+            attempt.noBrakeImpact = true;
+            attempt.engine.setDemand(1);
+        }
         sfx?.playImpact(run.a.at(-1)?.[1] ?? 50);
         $('brake-pedal').disabled = true;
-        $('timing-status').textContent = 'Boxes hit! Continuing to stop…';
+        $('timing-status').textContent = attempt.noBrakeImpact ? 'No brake applied — boxes hit!' : 'Boxes hit! Continuing to stop…';
     }
     if (attempt.maneuver?.stopTarget && attempt.impact !== undefined) {
         const impactAge = Math.max(0, seconds - attempt.impact);
@@ -4609,11 +4661,13 @@ function updateTimedBraking(attempt, seconds, demand) {
         playback.elapsed = run.t;
         renderTrack(!attempt.engine.done(), impactAge);
         drawTelemetry(run, attempt.maneuver.speed);
-        if (attempt.engine.done() && impactAge >= barrierScatterSeconds) {
+        if (impactAge >= barrierScatterSeconds && (attempt.engine.done() || attempt.noBrakeImpact)) {
             draw(false, {...attempt, run});
             playback.elapsed = run.t;
             renderTrack(false, barrierScatterSeconds);
-            showChallengeFinish(attempt, run, 'The car hit the wooden boxes in the turn!');
+            showChallengeFinish(attempt, run, attempt.noBrakeImpact
+                ? 'No brake applied — the car hit the wooden boxes!'
+                : 'The car hit the wooden boxes in the turn!');
         }
         return;
     }
@@ -4704,10 +4758,16 @@ function pressBrake(event) {
         sfx?.playTimingLine();
         const nextLane = attempt.engine.steerToggle();
         if (attempt.maneuver.fishhook) {
+            attempt.countered = true;
             $('steer-button').textContent = 'Counter-Steered';
             $('steer-button').disabled = true;
+            updateDriverReaction({
+                phase: 'running', speed: (attempt.maneuver.speed ?? 65) / 3.6,
+                brake: 0, emergencyBrake: true, steer: -1, caption: 'Counter-steer!'
+            });
         } else {
-            $('steer-button').textContent = nextLane > 0 ? 'Steer Left' : 'Steer Right';
+            attempt.targetLane = nextLane;
+            syncMooseSteerButtons(nextLane);
         }
         updateTimedBraking(attempt, seconds);
         return;
@@ -4731,6 +4791,17 @@ function pressBrake(event) {
     }
     sfx?.unlock();
     sfx?.playBrakePedal();
+    // Immediately interrupt rolling/descent expression on player brake input with forward braking G-lunge
+    updateDriverReaction({
+        phase: 'running',
+        speed: (attempt.maneuver?.speed ?? challengeKph) / 3.6,
+        brake: 1,
+        emergencyBrake: true,
+        pressure: 1,
+        pitch: 0.14,
+        slip: 0.25,
+        absActive: $('abs').checked
+    });
     updateTimedBraking(attempt, seconds, 1);
 }
 
@@ -4753,15 +4824,7 @@ function prepareChallenge(road, start = false) {
     $('pressure-hud').value = 0;
     $('replay-progress').value = 0;
     $('replay-panel').open = false;
-    let setup;
-    if (qualification) {
-        const args = [road, ...qualification.inputs];
-        const estimate = createBrakingRun(...args, 1, null, readBrakeBias(), $('esc').checked);
-        estimate.advanceTo(Infinity);
-        setup = {road, args, build: args[5], run: estimate.read(), practice: false};
-    } else {
-        setup = readBrakingSetup(challengeKph);
-    }
+    const setup = readBrakingSetup(challengeKph);
     const attempt = {...setup, startedAt: start ? performance.now() : null,
         trackLength: setup.maneuver?.length ?? Math.ceil(Math.max(timedMissionTargets.get(road) ?? 0, setup.run.x + entrySpeed * reactionLimit) / 25) * 25};
     for (const id of ['comparison', 'body-result', 'build-comparison']) $(id).textContent = '';
@@ -4771,42 +4834,71 @@ function prepareChallenge(road, start = false) {
     $('playback').disabled = true;
     if (start) {
         attempt.engine = setup.maneuver ? createManeuverRun(road, setup.build, setup.calibration, 0, {interactive: Boolean(setup.maneuver.twoLane || setup.maneuver.fishhook || setup.maneuver.splitMu)}) :
-            createBrakingRun(...setup.args, 0, qualification ? null : undefined, readBrakeBias(), $('esc').checked);
+            createBrakingRun(...setup.args, 0, undefined, readBrakeBias(), $('esc').checked);
         attempt.mooseList = setup.maneuver?.twoLane ? attempt.engine.read().mooseList : null;
-        if (road === 'wet' && (tireExp.phase === 'baseline' || tireExp.phase === 'repeating')) {
-            attempt.isExpRun = true;
-            if (tireExp.phase === 'repeating' && tireExp.baselineBrakeAt !== null) {
-                attempt.isExpRepeat = true;
-                attempt.autoBrakeAt = tireExp.baselineBrakeAt;
-            }
-        }
+        attempt.targetLane = 1;
+        attempt.manualSteer = 0;
+        attempt.countered = false;
         approach.attempt = attempt;
         $('start-challenge').disabled = true;
-        $('brake-pedal').disabled = Boolean(attempt.isExpRepeat);
-        $('brake-pedal').textContent = attempt.isExpRepeat ? 'Auto-brake synced' : 'Brake';
+        $('brake-pedal').disabled = false;
+        $('brake-pedal').textContent = 'Brake';
         $('steer-button').disabled = false;
         $('steer-button').textContent = setup.maneuver?.fishhook ? 'Counter-Steer Left' :
             setup.maneuver?.splitMu ? 'Hold: Counter-Steer Right' : 'Steer Left';
-        $(attempt.isExpRepeat ? 'quit-run' : (setup.maneuver?.twoLane || setup.maneuver?.fishhook ? 'steer-button' : (setup.maneuver && !setup.maneuver.braking ? 'quit-run' : 'brake-pedal')))
+        syncMooseSteerButtons(1, false);
+        $(setup.maneuver?.twoLane ? 'steer-left' : setup.maneuver?.fishhook ? 'steer-button' : (setup.maneuver && !setup.maneuver.braking ? 'quit-run' : 'brake-pedal'))
             .focus({preventScroll: true});
     } else {
-        if (tireExp.phase === 'done' || road !== 'wet') {
-            if (road !== 'wet' && tireExp.phase !== 'idle' && tireExp.phase !== 'done') {
-                tireExp.phase = 'idle';
-            }
-            tireExp.baselineDistance = null;
-            syncTireExpUI();
-        }
-        $('timing-status').textContent = (road === 'wet' && tireExp.phase === 'baseline')
-            ? 'Run 1 (Summer tires) · Press Start run when ready.'
-            : (road === 'wet' && tireExp.phase === 'readyRepeat')
-            ? `${parts.tire[selectedParts.tire].name} tires fitted · Repeat your exact brake input to compare with Run 1.`
-            : 'Ready on the launch platform. Press Start when ready.';
-        $(road === 'wet' && tireExp.phase === 'readyRepeat' ? 'repeat-exp-run' : 'start-challenge').focus();
+        $('timing-status').textContent = 'Ready on the launch platform. Press Start when ready.';
+        $('start-challenge').focus();
     }
     renderApproach(attempt.startedAt, attempt);
+    syncWetGuidePointers();
 }
 
+function syncMooseSteerButtons(lane = 1, disabled = false) {
+    const leftBtn = $('steer-left');
+    const rightBtn = $('steer-right');
+    if (leftBtn) {
+        leftBtn.disabled = disabled;
+        leftBtn.setAttribute('aria-pressed', String(lane < 0));
+    }
+    if (rightBtn) {
+        rightBtn.disabled = disabled;
+        rightBtn.setAttribute('aria-pressed', String(lane > 0));
+    }
+}
+function steerMooseDirection(dir, event) {
+    const attempt = approach.attempt;
+    if (!attempt?.maneuver?.twoLane || !attempt.engine || attempt.engine.done()) return;
+    const nowTs = event?.timeStamp ?? performance.now();
+    const seconds = (nowTs - attempt.startedAt) / 1000 - launchSeconds;
+    if (seconds < 0) return;
+    sfx?.unlock();
+    sfx?.playTimingLine();
+    const nextLane = attempt.engine.setLane(dir);
+    attempt.targetLane = nextLane;
+    syncMooseSteerButtons(nextLane, false);
+    // Immediate responsive steering wheel & head-lean feedback on the Capybara rig
+    updateDriverReaction({
+        phase: 'running',
+        speed: (attempt.maneuver.speed ?? 65) / 3.6,
+        brake: 0,
+        emergencyBrake: true,
+        steer: dir < 0 ? -1 : 1,
+        caption: dir < 0 ? 'Left!' : 'Right!'
+    });
+    updateTimedBraking(attempt, seconds);
+}
+if ($('steer-left')) {
+    $('steer-left').onpointerdown = e => { e.preventDefault(); steerMooseDirection(-1, e); };
+    $('steer-left').onclick = e => { if (e.detail === 0) steerMooseDirection(-1, e); };
+}
+if ($('steer-right')) {
+    $('steer-right').onpointerdown = e => { e.preventDefault(); steerMooseDirection(1, e); };
+    $('steer-right').onclick = e => { if (e.detail === 0) steerMooseDirection(1, e); };
+}
 $('brake-pedal').onpointerdown = event => {
     if (event.isPrimary && event.button === 0) pressBrake(event);
 };
@@ -4815,6 +4907,7 @@ $('steer-button').onpointerdown = event => {
     event.preventDefault();
     const attempt = approach.attempt;
     if (attempt?.maneuver?.splitMu) {
+        attempt.manualSteer = 1;
         attempt.engine?.setManualSteer?.(1);
         $('steer-button').style.filter = 'brightness(1.25)';
         return;
@@ -4824,6 +4917,7 @@ $('steer-button').onpointerdown = event => {
 const releaseSplitSteer = () => {
     const attempt = approach.attempt;
     if (attempt?.maneuver?.splitMu) {
+        attempt.manualSteer = 0;
         attempt.engine?.setManualSteer?.(0);
         $('steer-button').style.filter = '';
     }
@@ -4835,62 +4929,59 @@ $('steer-button').onclick = event => {
     if (event.detail === 0 && !approach.attempt?.maneuver?.splitMu) pressBrake(event);
 };
 window.addEventListener('keydown', e => {
+    if (!$('entry-screen').hidden) {
+        if (e.key === 'Escape') revealTitle();
+        return;
+    }
+    if (approach.attempt?.maneuver?.twoLane) {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+            e.preventDefault();
+            steerMooseDirection(-1, {timeStamp: performance.now()});
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+            e.preventDefault();
+            steerMooseDirection(1, {timeStamp: performance.now()});
+        }
+        return;
+    }
     if ((e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') && approach.attempt?.maneuver?.splitMu) {
+        approach.attempt.manualSteer = 1;
         approach.attempt.engine?.setManualSteer?.(1);
     }
 });
 window.addEventListener('keyup', e => {
     if ((e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') && approach.attempt?.maneuver?.splitMu) {
+        approach.attempt.manualSteer = 0;
         approach.attempt.engine?.setManualSteer?.(0);
     }
 });
 function chooseCourse(road) {
-    qualification = null;
     prepareChallenge(road);
 }
 
-function beginQualification(debug = false) {
-    if (!debug && !qualifierRoads.every(coursePassed)) return;
-    showGameScreen('ground');
-    const args = ['wet', +$('target').value / 100, +$('gain').value, +$('release').value, $('abs').checked, readBuild(), challengeKph];
-    qualification = {inputs: args.slice(1), leg: 0, debug};
-    prepareChallenge('wet');
-    $('timing-status').textContent = 'Setup locked for both roads. Press Start run when ready.';
-}
-
 function skipLevel() {
-    if (qualification) {
-        if (qualification.leg === 0) {
-            qualification.leg = 1;
-            qualification.debug = true;
-            prepareChallenge(qualifierRoads[1]);
-            $('timing-status').textContent = 'Wet qualifier leg skipped. Start when ready.';
-        } else {
-            chooseCourse(campaignRoads[0]);
-            $('timing-status').textContent = 'Last level skipped. Back on Dry Asphalt.';
-        }
-        return;
-    }
     const next = campaignRoads[campaignRoads.indexOf($('road').value) + 1];
     if (next) {
         chooseCourse(next);
         $('timing-status').textContent = 'Level skipped. Start when ready.';
     } else {
-        beginQualification(true);
-        $('timing-status').textContent = 'Debug qualifier. Start when ready.';
+        chooseCourse(campaignRoads[0]);
+        $('timing-status').textContent = 'Last level skipped. Back on Dry Asphalt.';
     }
 }
 
 $('skip-level').onclick = skipLevel;
-$('qualification-round').onclick = () => beginQualification();
+if ($('suv-unlock-card')) $('suv-unlock-card').onclick = () => {
+    openTuning(false);
+    if (isVehicleUnlocked('suv')) selectVehicle('suv');
+    else previewLockedVehicle('suv');
+};
+if ($('vlo-back-van')) $('vlo-back-van').onclick = () => {
+    sfx?.unlock();
+    sfx?.playPartClick();
+    clearVehiclePreview();
+};
 $('retry-challenge').onclick = () => {
-    if (qualification) {
-        qualification.leg = 0;
-        qualification.debug = !qualifierRoads.every(coursePassed);
-        prepareChallenge('wet');
-    } else {
-        prepareChallenge($('road').value);
-    }
+    prepareChallenge($('road').value);
 };
 function goToControl(id) {
     const control = $(id);
@@ -4898,7 +4989,40 @@ function goToControl(id) {
     control.focus({preventScroll: true});
 }
 
+function revealTitle() {
+    if ($('entry-screen').hidden || $('studio-splash').hidden) return;
+    $('studio-splash').hidden = true;
+    $('title-page').hidden = false;
+    $('entry-play').focus({preventScroll:true});
+}
+$('studio-splash').onclick = revealTitle;
+let splashTimer;
+requestAnimationFrame(() => {
+    if ($('studio-splash').hidden || $('entry-screen').hidden) return;
+    $('studio-splash').querySelector('span').style.animationPlayState = 'running';
+    splashTimer = setTimeout(revealTitle, 2000);
+});
+$('entry-sound').onclick = () => {
+    const on = !soundEnabled();
+    $('entry-sound').setAttribute('aria-pressed', String(on));
+    sfx?.setEnabled(on);
+    if (on) sfx?.unlock();
+    else stopSqueal();
+};
+function dismissEntryScreen() {
+    clearTimeout(splashTimer);
+    $('entry-screen').hidden = true;
+    document.querySelector('main').inert = false;
+}
+$('entry-play').onclick = () => {
+    sfx?.unlock();
+    sfx?.playPartClick();
+    showGameScreen('ground');
+    $('start-challenge').focus({preventScroll:true});
+};
+
 function showGameScreen(screen) {
+    dismissEntryScreen();
     const screens = {garage: ['garage-screen', 'garage-link'], campaign: ['campaign-screen', 'campaign-link'],
         ground: ['challenge-game', 'play-link']};
     for (const [name, [panel, button]] of Object.entries(screens)) {
@@ -4916,9 +5040,12 @@ function showGameScreen(screen) {
         } else if ($('garage-3d-bay')) {
             $('garage-3d-bay').hidden = true;
         }
-    } else if (garage3D) {
-        garage3D.setActive(false);
-        sfx?.stopBenchAudio?.();
+    } else {
+        clearVehiclePreview();
+        if (garage3D) {
+            garage3D.setActive(false);
+            sfx?.stopBenchAudio?.();
+        }
     }
 }
 
@@ -4945,7 +5072,16 @@ function openTuning(fromChallenge = false) {
     garageGoalRoad = $('road')?.value || 'dry';
     syncGarageGoalHeading();
     showGameScreen('garage');
+    if (fromChallenge && garageGoalRoad === 'wet' && wetGuide.step === 'tune') {
+        wetGuide.step = selectedParts.tire === 'allSeason' ? 'confirm' : 'pickAllSeason';
+    }
+    syncTireExpUI();
+    if ($('garage-drawer')) $('garage-drawer').scrollTop = 0;
     goToControl('garage-title');
+    if (wetGuide.step === 'pickAllSeason') {
+        const row = $('row-tires');
+        if (row) row.scrollIntoView({block: 'nearest', behavior: 'instant'});
+    }
 }
 
 $('tune-challenge').onclick = () => openTuning(true);
@@ -4955,8 +5091,10 @@ if ($('confirm-garage-setup')) {
         sfx?.unlock();
         sfx?.playPartClick();
         const targetRoad = garageGoalRoad || $('road')?.value || 'dry';
+        if (targetRoad === 'wet' && wetGuide.step === 'confirm') wetGuide.step = 'retry';
         showGameScreen('ground');
         chooseCourse(targetRoad);
+        syncWetGuidePointers();
         goToControl('start-challenge');
     };
 }
@@ -5004,8 +5142,10 @@ $('esc-course').onclick = () => {
     goToControl('start-challenge');
 };
 $('back-to-course').onclick = () => {
+    if ($('road').value === 'wet' && wetGuide.step === 'confirm') wetGuide.step = 'retry';
     showGameScreen('ground');
     chooseCourse($('road').value);
+    syncWetGuidePointers();
     goToControl('start-challenge');
 };
 $('lab-replay').onclick = () => {
@@ -5019,125 +5159,87 @@ $('view-replay').onclick = () => {
     $('playback').click();
     $('playback').focus();
 };
-// Playable 3-step Wet Asphalt Tire Experiment (triggered when failing Round 2: Wet Asphalt)
-const tireExp = {
-    phase: 'idle', // 'idle' | 'baseline' | 'chooseTire' | 'readyRepeat' | 'repeating' | 'done'
-    baselineTire: 'summer',
-    baselineDistance: null,
-    baselineBrakeAt: null,
-    chosenTire: null,
-    completed: false
+// Direct Wet Asphalt tire guidance (triggered when failing Round 2: Wet Asphalt on Summer tires)
+const wetGuide = {
+    step: 'idle' // 'idle' | 'tune' | 'pickAllSeason' | 'confirm' | 'retry'
 };
+function setGuidePointer(el, tip) {
+    for (const prev of document.querySelectorAll('.guide-pointer')) {
+        prev.classList.remove('guide-pointer');
+        prev.removeAttribute('data-guide-tip');
+    }
+    if (el && tip) {
+        el.classList.add('guide-pointer');
+        el.setAttribute('data-guide-tip', tip);
+    }
+}
+function syncWetGuidePointers() {
+    const road = $('road')?.value;
+    const inGarage = !$('garage-screen').hidden;
+    const inGround = !$('challenge-game').hidden;
+    const finishOpen = !$('finish-card').hidden;
+    const allSeasonBtn = $('tire-cards')?.querySelector('[data-part="allSeason"]');
+    if (road !== 'wet') {
+        wetGuide.step = 'idle';
+        setGuidePointer(null);
+        return;
+    }
+    if (wetGuide.step === 'tune' && inGround && finishOpen) {
+        setGuidePointer($('tune-challenge'), 'Tap Tune car ↓');
+    } else if (wetGuide.step === 'pickAllSeason' && inGarage) {
+        setGuidePointer(allSeasonBtn, 'Select All-season ↓');
+    } else if (wetGuide.step === 'confirm' && inGarage) {
+        setGuidePointer($('confirm-garage-setup'), 'Try Wet Asphalt again ↓');
+    } else if (wetGuide.step === 'retry' && inGround && !finishOpen && $('challenge-game').dataset.state === 'ready') {
+        setGuidePointer($('start-challenge'), 'Tap Start run ↓');
+    } else {
+        setGuidePointer(null);
+    }
+}
 
 function syncTireExpUI() {
-    const expBanner = $('exp-banner');
     const gBanner = $('garage-exp-banner');
     const tireRow = $('row-tires');
-    const repeatBtn = $('exp-repeat-input');
-    const active = tireExp.phase === 'baseline' || tireExp.phase === 'chooseTire' ||
-        tireExp.phase === 'readyRepeat' || tireExp.phase === 'repeating';
-    if (expBanner) {
-        expBanner.hidden = !active;
-        if (active) {
-            const stepLabels = {
-                baseline: 'Step 1 of 3',
-                chooseTire: 'Step 2 of 3',
-                readyRepeat: 'Step 3 of 3',
-                repeating: 'Step 3 of 3'
-            };
-            $('exp-badge').textContent = stepLabels[tireExp.phase];
-            $('exp-question').textContent = 'Can a tire change help you stop sooner on wet asphalt?';
-        }
-    }
     if (gBanner) {
-        const inGarageStep = tireExp.phase === 'chooseTire' || tireExp.phase === 'readyRepeat';
-        gBanner.hidden = !inGarageStep;
-        if (tireRow) tireRow.classList.toggle('exp-focus', inGarageStep);
-        if (tireExp.phase === 'chooseTire') {
-            $('garage-exp-step').textContent = 'Step 2 of 3 · Change one thing';
-            $('garage-exp-text').textContent = 'Can a tire change help you stop sooner on wet asphalt? Pick the tire compound you think will help.';
-            if (repeatBtn) repeatBtn.hidden = true;
-        } else if (tireExp.phase === 'readyRepeat') {
+        const inWetGuide = wetGuide.step === 'pickAllSeason' || wetGuide.step === 'confirm';
+        gBanner.hidden = !inWetGuide;
+        if (tireRow) tireRow.classList.toggle('exp-focus', inWetGuide);
+        if (wetGuide.step === 'pickAllSeason') {
+            $('garage-exp-step').textContent = 'Wet Tire Guidance · Step 1 of 2';
+            $('garage-exp-text').textContent = 'Select All-season tires below for stronger wet braking grip, then try Wet Asphalt again.';
+        } else if (wetGuide.step === 'confirm') {
             const name = parts.tire[selectedParts.tire]?.name ?? selectedParts.tire;
-            $('garage-exp-step').textContent = 'Step 3 of 3 · See what changed';
-            $('garage-exp-text').textContent = `${name} tires fitted. Repeat your exact brake input to see whether your stop changed compared to Run 1 (${tireExp.baselineDistance.toFixed(1)} m).`;
-            if (repeatBtn) repeatBtn.hidden = false;
+            $('garage-exp-step').textContent = 'Wet Tire Guidance · Step 2 of 2';
+            $('garage-exp-text').textContent = `${name} tires fitted! Tap Confirm & drive Wet Asphalt below to try again.`;
         }
     }
-}
-
-function startTireExperiment() {
-    tireExp.phase = 'baseline';
-    tireExp.baselineTire = 'summer';
-    tireExp.baselineDistance = null;
-    tireExp.baselineBrakeAt = null;
-    tireExp.chosenTire = null;
-    selectPart('tire', 'summer');
-    describeBuild(readBuild());
-    syncTireExpUI();
-    showGameScreen('ground');
-    chooseCourse('wet');
-}
-
-function openTireExperimentGarage() {
-    if (tireExp.phase !== 'chooseTire' && tireExp.phase !== 'readyRepeat') return;
-    openTuning();
-    syncTireExpUI();
-    const row = $('row-tires');
-    if (row) row.scrollIntoView({block: 'center', behavior: 'smooth'});
-    const firstAlt = $('tire-cards')?.querySelector('[data-part="winter"]') || $('tire-cards')?.firstElementChild;
-    if (firstAlt) firstAlt.focus({preventScroll: true});
+    syncWetGuidePointers();
 }
 
 function onExperimentTireChanged(key) {
-    if (tireExp.phase !== 'chooseTire' && tireExp.phase !== 'readyRepeat') return;
-    if (key !== tireExp.baselineTire) {
-        tireExp.chosenTire = key;
-        tireExp.phase = 'readyRepeat';
-    } else {
-        tireExp.chosenTire = null;
-        tireExp.phase = 'chooseTire';
-    }
-    syncTireExpUI();
-}
-
-function startTireExperimentRepeat() {
-    if (tireExp.baselineDistance === null || tireExp.baselineBrakeAt === null) return;
-    tireExp.phase = 'repeating';
-    syncTireExpUI();
-    showGameScreen('ground');
-    sfx?.setEnabled($('brake-sound').checked);
-    sfx?.unlock();
-    prepareChallenge('wet', true);
-}
-
-function exitTireExperiment() {
-    tireExp.phase = 'idle';
-    tireExp.baselineDistance = null;
-    tireExp.baselineBrakeAt = null;
-    tireExp.chosenTire = null;
-    syncTireExpUI();
-    if (!$('challenge-game').hidden && $('road').value === 'wet' && !approach.attempt) {
-        prepareChallenge('wet');
+    if (wetGuide.step === 'pickAllSeason' || wetGuide.step === 'confirm') {
+        wetGuide.step = key === 'allSeason' ? 'confirm' : 'pickAllSeason';
+        syncTireExpUI();
     }
 }
 
-if ($('start-tire-exp')) $('start-tire-exp').onclick = startTireExperiment;
-if ($('exp-try-tire')) $('exp-try-tire').onclick = openTireExperimentGarage;
-if ($('exp-repeat-input')) $('exp-repeat-input').onclick = startTireExperimentRepeat;
-if ($('repeat-exp-run')) $('repeat-exp-run').onclick = startTireExperimentRepeat;
-if ($('exp-dismiss')) $('exp-dismiss').onclick = exitTireExperiment;
-if ($('garage-exp-dismiss')) $('garage-exp-dismiss').onclick = exitTireExperiment;
+function dismissWetGuide() {
+    wetGuide.step = 'idle';
+    syncTireExpUI();
+}
+
+if ($('garage-exp-dismiss')) $('garage-exp-dismiss').onclick = dismissWetGuide;
 
 function renderLaunchCountdown(now) {
     if (approach.launchAt === null) return;
     const secondsLeft = Math.ceil((approach.launchAt - now) / 1000);
     if (secondsLeft <= 0) {
         sfx?.playCountdown(0);
-        prepareChallenge(qualification ? qualifierRoads[qualification.leg] : $('road').value, true);
+        prepareChallenge($('road').value, true);
         return;
     }
     const status = `Launching in ${secondsLeft}`;
+    updateDriverReaction({phase: 'ready', speed: 0, brake: 0, emergencyBrake: false});
     if ($('timing-status').textContent !== status) {
         $('timing-status').textContent = status;
         $('launch-countdown').textContent = secondsLeft;
@@ -5148,7 +5250,8 @@ function renderLaunchCountdown(now) {
 
 $('start-challenge').onclick = () => {
     if (approach.launchAt !== null || approach.attempt) return;
-    sfx?.setEnabled($('brake-sound').checked);
+    if (wetGuide.step === 'retry') { wetGuide.step = 'idle'; syncWetGuidePointers(); }
+    sfx?.setEnabled(soundEnabled());
     sfx?.unlock();
     sfx?.resetCountdown();
     cancelNextRound();
@@ -5156,7 +5259,7 @@ $('start-challenge').onclick = () => {
     $('replay-panel').open = false;
     setChallengeState('countdown');
     $('launch-countdown').hidden = false;
-    renderCountdownGoal(qualification ? qualifierRoads[qualification.leg] : $('road').value);
+    renderCountdownGoal($('road').value);
     if ($('countdown-goal')) $('countdown-goal').hidden = false;
     $('quit-run').focus({preventScroll: true});
     const now = performance.now();
@@ -5256,10 +5359,10 @@ function simulateBenchBrakeCheck(brakeKey, bias = readBrakeBias()) {
     const brake = parts.brake[brakeKey];
     const torqueKNm = brake.torque / 1000;
     const biasPct = Math.round(bias * 100);
-    // Equal-inertia roller dyno: front/rear wheel stop time scales inversely with each axle's brake torque
-    const stopTime = 0.72 * (1600 / brake.torque);
-    const frontStop = Math.max(0.24, Math.min(1.65, stopTime * (0.50 / Math.max(0.35, bias))));
-    const rearStop = Math.max(0.24, Math.min(1.65, stopTime * (0.50 / Math.max(0.20, 1 - bias))));
+    // Equal-inertia roller dyno: front/rear wheel stop time scales inversely with each axle's brake torque (symmetric 20..85% bias)
+    const stopTime = 0.85 * (1600 / brake.torque);
+    const frontStop = Math.max(0.24, Math.min(2.0, stopTime * (0.50 / Math.max(0.20, bias))));
+    const rearStop = Math.max(0.24, Math.min(2.0, stopTime * (0.50 / Math.max(0.20, 1 - bias))));
     return {brakeName: brake.name, torqueKNm, biasPct, stopTime, frontStop, rearStop};
 }
 
@@ -5347,7 +5450,7 @@ function hideBenchChart(hintText = null) {
 let gameAudio;
 let landingGain;
 function soundLanding(setup, height) {
-    if (!$('brake-sound')?.checked || height <= 0) return;
+    if (!soundEnabled() || height <= 0) return;
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
     try {
@@ -5437,7 +5540,7 @@ function runBenchRoll() {
     if ($('garage-bench-chart')) $('garage-bench-chart').hidden = true;
     setBenchActive('g3d-roll');
     setBenchReadout('Running roll test…', `${sway.name} sway bar · shaking platform`);
-    sfx?.setEnabled?.($('brake-sound')?.checked ?? true);
+    sfx?.setEnabled?.(soundEnabled());
     sfx?.playBenchRoll?.(res.peakDeg, res.peakTimes);
     if (garage3D) garage3D.triggerRoll(res, showResult);
     else showResult();
@@ -5468,7 +5571,7 @@ function runBenchBurnout() {
     setBenchReadout('Running tire burnout…', `${res.tireName} on ${res.surfaceLabel} · measuring traction`);
     const intensity = Math.max(0.6, Math.min(1.4, res.mu));
     const duration = 3.70;
-    sfx?.setEnabled?.($('brake-sound')?.checked ?? true);
+    sfx?.setEnabled?.(soundEnabled());
     sfx?.playBenchBurnout?.(intensity, duration);
     if (garage3D) garage3D.triggerBurnout({intensity, duration, onComplete: showResult});
     else showResult();
@@ -5495,15 +5598,15 @@ function runBenchBrakeCheck() {
             {value: `${res.torqueKNm.toFixed(2)} kN·m`, label: 'Max brake torque'}
         ]);
         renderBenchChart('Brake check metrics', [
-            {label: `Front wheel stop (${res.biasPct}%)`, value: res.frontStop, max: 1.65, text: frontTxt, color: '#38bdf8', prev: prev?.frontStop, prevText: prev?.frontTxt},
-            {label: `Rear wheel stop (${100 - res.biasPct}%)`, value: res.rearStop, max: 1.65, text: rearTxt, color: '#fb7185', prev: prev?.rearStop, prevText: prev?.rearTxt},
+            {label: `Front wheel stop (${res.biasPct}%)`, value: res.frontStop, max: 2.0, text: frontTxt, color: '#38bdf8', prev: prev?.frontStop, prevText: prev?.frontTxt},
+            {label: `Rear wheel stop (${100 - res.biasPct}%)`, value: res.rearStop, max: 2.0, text: rearTxt, color: '#fb7185', prev: prev?.rearStop, prevText: prev?.rearTxt},
             {label: 'Max brake torque', value: res.torqueKNm, max: 2.2, text: `${res.torqueKNm.toFixed(2)} kN·m`, color: '#f59e0b', prev: prev?.torqueKNm}
         ]);
     };
     if ($('garage-bench-chart')) $('garage-bench-chart').hidden = true;
     setBenchActive('g3d-brake-check');
     setBenchReadout('Running brake check…', `${res.brakeName} · spinning wheels on rollers`);
-    sfx?.setEnabled?.($('brake-sound')?.checked ?? true);
+    sfx?.setEnabled?.(soundEnabled());
     sfx?.playBenchBrakeCheck?.(1.85, Math.max(res.frontStop, res.rearStop));
     if (garage3D) garage3D.triggerBrakeCheck({frontStop: res.frontStop, rearStop: res.rearStop, spinDuration: 1.85, onComplete: showResult});
     else showResult();
