@@ -5,9 +5,9 @@ order,id,chapter,name,kind,entryKph,surface,elevation,target_or_length,intendedF
 4,ice,uniform,Ice,braking,100,ice,flat,<= 360 m,Low ABS target (~7%) + gentle release + Winter tires,locked
 5,mixed,combination,Dry → Wet,braking,100,dry,flat,<= 78 m,Balanced ABS release gain across the 30 m grip drop,locked
 6,patches,combination,Grip Patches,braking,100,dry,flat,<= 78 m,Responsive ABS apply/release gains across alternating μ,locked
-7,bumpy,terrain,Bumpy Asphalt,braking,100,dry,bumps,<= 90 m,Softer suspension maintains tire contact over washboard bumps,locked
-8,airtime,terrain,Airborne Braking,braking,100,dry,jumpKicker,<= 100 m,"Wait until front wheels touch down past green line, then brake",locked
-9,sand,terrain,Loose Sand,braking,100,sand,flat,<= 150 m,Off-road tires + sand plowing drag,locked
+7,bumpy,terrain,Bumpy Asphalt,braking,100,dry,bumps,<= 90 m & <= 1.0 g,Comfort (soft) suspension + non-Sport tire to keep vibration <= 1.0 g,locked
+8,airtime,terrain,Airborne Braking,braking,100,dry,jumpKicker+landingRamp,<= 110 m & <= 1.8 g,"Comfort (soft) suspension + non-Sport tire to keep landing shock <= 1.8 g; hold Brake after touchdown on 36 m landing ramp",locked
+9,sand,terrain,Loose Sand,braking,100,sand,flat,<= 130 m,Off-road tires + sand plowing drag,locked
 10,brakeLeft,stability,Brake in a Left Turn,maneuver,68,dry,flat,<= 50 m (len 68 m),ABS + ESC enabled · brake at 13 m peak-G line (~0.91 g) inside bend,locked
 11,brakeRight,stability,Brake in a Right Turn,maneuver,68,dry,flat,<= 50 m (len 68 m),ABS + ESC enabled · brake at 13 m peak-G line (~0.91 g) inside bend,locked
 12,brakeWet,stability,Wet Brake in Turn,maneuver,64,wet,flat,<= 62 m (len 84 m),ABS (~12% slip) + ESC + Winter tires · brake at 14 m peak-G line (~0.63 g),locked

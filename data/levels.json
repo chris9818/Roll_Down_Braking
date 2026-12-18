@@ -114,7 +114,7 @@
       "id": "bumpy",
       "name": "Bumpy Asphalt",
       "chapter": "terrain",
-      "subtitle": "100–0 km/h · 90 m",
+      "subtitle": "Stop ≤ 90 m · Vibration ≤ 1.0 g",
       "labLabel": "bumpy asphalt",
       "kind": "braking",
       "entryKph": 100,
@@ -122,40 +122,44 @@
       "seams": [],
       "elevation": {
         "type": "bumps",
-        "start": 8,
-        "end": 64,
+        "start": 6,
+        "end": 90,
         "amp": 0.16,
-        "spacing": 7
+        "spacing": 5
       },
       "targetMeters": 90,
-      "intendedFix": "Softer suspension maintains tire contact over washboard bumps",
+      "intendedFix": "Fit Comfort (soft) suspension and a non-Sport tire to keep vertical vibration ≤ 1.0 g",
       "status": "locked"
     },
     {
       "id": "airtime",
       "name": "Airborne Braking",
       "chapter": "terrain",
-      "subtitle": "Brake on landing · 100 m",
+      "subtitle": "Stop ≤ 110 m · Vibration ≤ 1.8 g",
       "labLabel": "airborne braking",
-      "heading": "Airborne Braking · Brake on landing · 100 m",
+      "heading": "Airborne Braking · Stop ≤ 110 m · Vibration ≤ 1.8 g",
       "kind": "braking",
       "entryKph": 100,
       "surface": "dry",
       "seams": [],
       "elevation": {
         "type": "jumpKicker",
-        "rampMeters": 8,
-        "touchdownSeconds": 1.05
+        "rampMeters": 11,
+        "lipHeight": 2.65,
+        "touchdownSeconds": 1.296,
+        "landStart": 36,
+        "landEnd": 46,
+        "landHeight": 1.85
       },
-      "targetMeters": 100,
-      "intendedFix": "Wait until front wheels touch down past green line, then brake",
+      "targetMeters": 110,
+      "intendedFix": "Fit Comfort (soft) suspension and a non-Sport tire for ≤ 1.8 g landing shock; wait until touchdown on the 36 m landing ramp before holding Brake!",
       "status": "locked"
     },
     {
       "id": "sand",
       "name": "Loose Sand",
       "chapter": "terrain",
-      "subtitle": "100–0 km/h · 150 m",
+      "subtitle": "100–0 km/h · 130 m",
       "labLabel": "loose sand",
       "kind": "braking",
       "entryKph": 100,
@@ -164,7 +168,7 @@
       "elevation": {
         "type": "flat"
       },
-      "targetMeters": 150,
+      "targetMeters": 130,
       "intendedFix": "Off-road tires + sand plowing drag",
       "status": "locked"
     },
@@ -204,7 +208,7 @@
             -11
           ]
         ],
-        "hint": "Steering ramps to constant left hold (~0.86 g). Tap Brake at the 13 m amber peak-G line while holding the curve!"
+        "hint": "Steering ramps to constant left hold (~0.86 g). Hold Brake at the 13 m amber peak-G line while holding the curve!"
       },
       "intendedFix": "ABS + ESC enabled · brake at 13 m peak-G line (~0.91 g) inside bend",
       "status": "locked"
@@ -245,7 +249,7 @@
             11
           ]
         ],
-        "hint": "Steering ramps to constant right hold (~0.86 g). Tap Brake at the 13 m amber peak-G line while holding the curve!"
+        "hint": "Steering ramps to constant right hold (~0.86 g). Hold Brake at the 13 m amber peak-G line while holding the curve!"
       },
       "intendedFix": "ABS + ESC enabled · brake at 13 m peak-G line (~0.91 g) inside bend",
       "status": "locked"
@@ -286,7 +290,7 @@
             -13.4
           ]
         ],
-        "hint": "Steering ramps to constant wet left hold (~0.56 g). Tap Brake at the 14 m peak-G line; watch for understeer or oversteer!"
+        "hint": "Steering ramps to constant wet left hold (~0.56 g). Hold Brake at the 14 m peak-G line; watch for understeer or oversteer!"
       },
       "intendedFix": "ABS (~12% slip) + ESC + Winter tires · brake at 14 m peak-G line (~0.63 g)",
       "status": "locked"
@@ -368,7 +372,7 @@
             -9
           ]
         ],
-        "hint": "Steering ramps to constant ice left hold (~0.12 g at 52 km/h). Tap Brake at 16 m; Winter tires + low ABS target + ESC prevent washout!"
+        "hint": "Steering ramps to constant ice left hold (~0.12 g at 52 km/h). Hold Brake at 16 m; Winter tires + low ABS target + ESC prevent washout!"
       },
       "intendedFix": "Winter tires + low ABS target (~7%) + ESC · brake at 16 m peak-G line (~0.14 g)",
       "status": "locked"
@@ -555,7 +559,7 @@
         "limit": 2.4,
         "rollLimit": 0.26,
         "changes": [],
-        "hint": "Left = Dry, Right = Wet! Tap Brake after 0 m and hold Counter-Steer Right to fight the left pull!"
+        "hint": "Left = Dry, Right = Wet! Hold Brake after 0 m and hold Counter-Steer Right to fight the left pull!"
       },
       "intendedFix": "Brake after 0 m + hold Counter-Steer Right by judgment + ESC",
       "status": "locked"
@@ -620,7 +624,7 @@
         "abs": false,
         "label": "ABS locked OFF"
       },
-      "intendedFix": "ABS locked OFF · avoid lockup with Rubber brakes (or Sport tires + balanced front bias)",
+      "intendedFix": "ABS locked OFF · pulse Hold Brake to threshold-brake, or fit Rubber brakes (or Sport tires + balanced bias)",
       "status": "locked"
     },
     {

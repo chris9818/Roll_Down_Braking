@@ -1950,7 +1950,7 @@
             }
             if (road === 'bumpy') {
                 const bumpMat = new THREE.MeshStandardMaterial({color: 0xc2a87a, roughness: 0.85});
-                for (let d = 11.5; d < 64; d += 7) {
+                for (let d = 8.5; d < 90; d += 5) {
                     const b = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, TRACK_HALF_W * 1.92), bumpMat);
                     b.position.set(toX(d), 0.22, 0);
                     b.castShadow = true;
@@ -1985,49 +1985,89 @@
                 }
             }
             if (road === 'airtime') {
-                // 3D curved jump kicker ramp on the road (0..8 m, climbing smoothly to ~1.85 units lip)
-                const kickerLen = 8 * METERS_TO_3D;
-                const lipH = 1.15 * 1.45;
+                // 1. Tall curved 3D jump takeoff ramp (0..11 m, climbing smoothly to 2.65*1.45 ≈ 3.84 units lip!)
+                const kickerLen = 11 * METERS_TO_3D;
+                const lipH = 2.65 * 1.45;
                 const kShape = new THREE.Shape();
                 kShape.moveTo(RAMP_END_X, FLOOR_Y);
-                for (let i = 1; i <= 16; i++) {
-                    const u = i / 16;
+                for (let i = 1; i <= 20; i++) {
+                    const u = i / 20;
                     kShape.lineTo(RAMP_END_X + u * kickerLen, FLOOR_Y + lipH * u * u);
                 }
                 kShape.lineTo(RAMP_END_X + kickerLen, FLOOR_Y);
                 kShape.closePath();
-                const kExt = new THREE.ExtrudeGeometry(kShape, {depth: TRACK_HALF_W * 1.92, bevelEnabled: false});
-                kExt.translate(0, 0, -TRACK_HALF_W * 0.96);
+                const kExt = new THREE.ExtrudeGeometry(kShape, {depth: TRACK_HALF_W * 1.94, bevelEnabled: false});
+                kExt.translate(0, 0, -TRACK_HALF_W * 0.97);
                 const kickerMat = new THREE.MeshStandardMaterial({color: 0x3b444f, roughness: 0.72, metalness: 0.25});
                 const kickerMesh = new THREE.Mesh(kExt, kickerMat);
                 kickerMesh.castShadow = true; kickerMesh.receiveShadow = true;
                 overlayGroup.add(kickerMesh);
 
-                // Yellow/amber caution edge rails along both sides of the kicker ramp
-                const hazardMat = new THREE.MeshStandardMaterial({color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.35, roughness: 0.45});
-                for (const sz of [-TRACK_HALF_W * 0.96, TRACK_HALF_W * 0.96]) {
-                    const lipPost = new THREE.Mesh(new THREE.BoxGeometry(0.28, lipH + 0.12, 0.24), hazardMat);
-                    lipPost.position.set(RAMP_END_X + kickerLen - 0.14, FLOOR_Y + (lipH + 0.12) / 2, sz);
+                // Amber glowing takeoff lip strip + twin side curb pillars (flush with lip)
+                const hazardMat = new THREE.MeshStandardMaterial({color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.45, roughness: 0.42});
+                const lipStrip = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.08, TRACK_HALF_W * 1.98), hazardMat);
+                lipStrip.position.set(RAMP_END_X + kickerLen - 0.16, FLOOR_Y + lipH - 0.10, 0);
+                lipStrip.rotation.z = 0.72;
+                overlayGroup.add(lipStrip);
+                for (const sz of [-(TRACK_HALF_W + 0.14), TRACK_HALF_W + 0.14]) {
+                    const lipPost = new THREE.Mesh(new THREE.BoxGeometry(0.28, lipH + 0.04, 0.24), hazardMat);
+                    lipPost.position.set(RAMP_END_X + kickerLen - 0.14, FLOOR_Y + (lipH + 0.04) / 2, sz);
                     overlayGroup.add(lipPost);
                 }
 
-                // Landing Zone & Brake-Allowed Line at touchdown (~29.2 m)
-                const landStartX = toX(29.2);
-                const landLen = 8.0 * METERS_TO_3D;
-                const landPad = new THREE.Mesh(
-                    new THREE.PlaneGeometry(landLen, TRACK_HALF_W * 1.94),
-                    new THREE.MeshBasicMaterial({color: 0x10b981, transparent: true, opacity: 0.22})
-                );
-                landPad.rotation.x = -Math.PI / 2;
-                landPad.position.set(landStartX + landLen / 2, FLOOR_Y + 0.015, 0);
-                overlayGroup.add(landPad);
+                // 2. Matching sloped 3D Landing Ramp (36..46 m, descending smoothly from 1.85*1.45 ≈ 2.68 units to flat tarmac)
+                const landStartX = toX(36);
+                const landEndX = toX(46);
+                const landLen3D = landEndX - landStartX;
+                const landH = 1.85 * 1.45;
+                const lShape = new THREE.Shape();
+                lShape.moveTo(landStartX, FLOOR_Y);
+                lShape.lineTo(landStartX, FLOOR_Y + landH);
+                for (let i = 1; i <= 20; i++) {
+                    const frac = i / 20;
+                    const u = 1 - frac;
+                    lShape.lineTo(landStartX + frac * landLen3D, FLOOR_Y + landH * u * u);
+                }
+                lShape.lineTo(landEndX, FLOOR_Y);
+                lShape.closePath();
+                const lExt = new THREE.ExtrudeGeometry(lShape, {depth: TRACK_HALF_W * 1.94, bevelEnabled: false});
+                lExt.translate(0, 0, -TRACK_HALF_W * 0.97);
+                const landRampMat = new THREE.MeshStandardMaterial({color: 0x374151, roughness: 0.74, metalness: 0.22});
+                const landRampMesh = new THREE.Mesh(lExt, landRampMat);
+                landRampMesh.castShadow = true; landRampMesh.receiveShadow = true;
+                overlayGroup.add(landRampMesh);
 
-                const brakeAllowedLine = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.36, 0.045, TRACK_HALF_W * 2 + 0.12),
-                    new THREE.MeshStandardMaterial({color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 0.75, roughness: 0.3})
-                );
-                brakeAllowedLine.position.set(landStartX, FLOOR_Y + 0.025, 0);
-                overlayGroup.add(brakeAllowedLine);
+                // Glowing emerald-green touchdown strip & curb beacon pillars flush with the 36 m landing crest
+                const greenGlowMat = new THREE.MeshStandardMaterial({color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 0.78, roughness: 0.3});
+                const crestStrip = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, TRACK_HALF_W * 2.00), greenGlowMat);
+                crestStrip.position.set(landStartX + 0.22, FLOOR_Y + landH - 0.12, 0);
+                crestStrip.rotation.z = -0.60;
+                overlayGroup.add(crestStrip);
+                for (const sz of [-(TRACK_HALF_W + 0.14), TRACK_HALF_W + 0.14]) {
+                    const landPost = new THREE.Mesh(new THREE.BoxGeometry(0.28, landH + 0.04, 0.24), greenGlowMat);
+                    landPost.position.set(landStartX + 0.14, FLOOR_Y + (landH + 0.04) / 2, sz);
+                    overlayGroup.add(landPost);
+                }
+                // Green landing zone overlay down the sloped landing deck (36..46 m)
+                for (let i = 0; i < 6; i++) {
+                    const f0 = i / 6, f1 = (i + 1) / 6;
+                    const x0 = landStartX + f0 * landLen3D, x1 = landStartX + f1 * landLen3D;
+                    const y0 = FLOOR_Y + landH * (1 - f0) * (1 - f0), y1 = FLOOR_Y + landH * (1 - f1) * (1 - f1);
+                    const segLen = Math.hypot(x1 - x0, y1 - y0);
+                    const segAng = Math.atan2(y1 - y0, x1 - x0);
+                    const pad = new THREE.Mesh(
+                        new THREE.PlaneGeometry(segLen + 0.05, TRACK_HALF_W * 1.88),
+                        new THREE.MeshBasicMaterial({color: 0x10b981, transparent: true, opacity: 0.22})
+                    );
+                    pad.rotation.order = 'YXZ';
+                    pad.rotation.x = -Math.PI / 2;
+                    pad.rotation.y = 0;
+                    const segHolder = new THREE.Group();
+                    segHolder.position.set((x0 + x1) * 0.5, (y0 + y1) * 0.5 + 0.025, 0);
+                    segHolder.rotation.z = segAng;
+                    segHolder.add(pad);
+                    overlayGroup.add(segHolder);
+                }
             }
             if (road === 'snow') {
                 const bankMat = new THREE.MeshStandardMaterial({color: 0xedf4fa, roughness: 0.9, flatShading: true});
@@ -2200,8 +2240,53 @@
                     vx = solvedW.midX - TIRE_R * Math.sin(solvedW.pitch);
                     vy = solvedW.midY - TIRE_R * Math.cos(solvedW.pitch);
                     airPitch = -solvedW.pitch;
-                } else if (road === 'airtime' && (distance || 0) < 30 && (simHeight || 0) > 0.01) {
-                    airPitch = (distance || 0) <= 8.2 ? 0.26 * Math.min(1, (distance || 0) / 8) : Math.max(-0.08, 0.22 - ((distance || 0) - 8.2) * 0.015);
+                } else if (road === 'airtime' && (distance || 0) < 50.5) {
+                    const d = distance || 0;
+                    const fx = RAMP_END_X + d * METERS_TO_3D;
+                    const rx = fx - 2 * AXLE_HALF;
+                    const kickerLen = 11 * METERS_TO_3D;
+                    const lipH = 2.65 * 1.45;
+                    const landStartX = RAMP_END_X + 36 * METERS_TO_3D;
+                    const landEndX = RAMP_END_X + 46 * METERS_TO_3D;
+                    const landLen3D = landEndX - landStartX;
+                    const landH = 1.85 * 1.45;
+                    const takeoffY3D = x => {
+                        if (x <= RAMP_END_X) return FLOOR_Y;
+                        const u = Math.min(1, (x - RAMP_END_X) / kickerLen);
+                        return FLOOR_Y + lipH * u * u;
+                    };
+                    const landY3D = x => {
+                        if (x >= landEndX) return FLOOR_Y;
+                        if (x < landStartX) {
+                            // Extend crest tangent slightly backward so rear wheels clear the crest cleanly on touchdown
+                            const crestSlope = -(2 * landH) / landLen3D;
+                            return FLOOR_Y + landH + crestSlope * (x - landStartX);
+                        }
+                        const u = (landEndX - x) / landLen3D;
+                        return FLOOR_Y + landH * u * u;
+                    };
+                    if (d <= 11.0) {
+                        // Exact 2-axle contact climbing the curved takeoff kicker ramp
+                        const fy = takeoffY3D(fx);
+                        const ry = takeoffY3D(rx);
+                        airPitch = Math.atan2(fy - ry, 2 * AXLE_HALF);
+                        vx = fx - AXLE_HALF * Math.cos(airPitch);
+                        vy = fy - AXLE_HALF * Math.sin(airPitch);
+                    } else if (d < 36.0) {
+                        // Big-air parabolic arc: nose-up launch -> level soaring apex -> nose-down matching landing ramp slope
+                        const frac = (d - 11.0) / 25.0;
+                        airPitch = 0.62 * (1 - frac) + (-0.60) * frac;
+                        const fy = FLOOR_Y + ((simHeight || 0) / 52) * 1.45;
+                        vx = fx - AXLE_HALF * Math.cos(airPitch);
+                        vy = fy - AXLE_HALF * Math.sin(airPitch);
+                    } else {
+                        // Exact 2-axle contact descending the sloped landing ramp onto flat tarmac (36..50 m)
+                        const fy = landY3D(fx);
+                        const ry = landY3D(rx);
+                        airPitch = Math.atan2(fy - ry, 2 * AXLE_HALF);
+                        vx = fx - AXLE_HALF * Math.cos(airPitch);
+                        vy = fy - AXLE_HALF * Math.sin(airPitch);
+                    }
                 }
                 const rolloverAge = opts.rolloverAge || 0;
                 if (rolloverAge > 0) {
@@ -2224,7 +2309,7 @@
                     suv.bodyGroup.rotation.set(bodyRoll, 0, -dive);
                 }
                 focusX = vx - ((speed || 0) / 100) * 1.6;
-                focusY = 0;
+                focusY = isAirJump ? Math.max(0, (vy - FLOOR_Y) * 0.52) : 0;
                 if (maneuverSetup && (maneuverSetup.fishhook || maneuverSetup.turnArc)) {
                     focusX = vx;
                     vzCam = vzPose;
@@ -2382,7 +2467,7 @@
         }
 
         window.addEventListener('resize', () => resize(true));
-        return {renderState, resize};
+        return {renderState, resize, active: true};
     }
 
     function createGarage3D(canvas) {

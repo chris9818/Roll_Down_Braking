@@ -10,6 +10,22 @@
         let noiseBuffer = null;
         let continuous = null;
         let enabled = true;
+        let musicEnabled = true;
+        let musicState = 'menu';
+        let musicMaster = null;
+        let musicDuck = null;
+        let musicFilter = null;
+        let musicEchoIn = null;
+        let musicDelayL = null;
+        let musicDelayR = null;
+        let musicTimer = null;
+        let musicStep = 0;
+        let musicCycle = 0;
+        let musicNextTime = 0;
+        let openingBgm = null;
+        let openingFadeTimer = null;
+        let openingTargetVol = 0.44;
+        let duckUntil = 0;
         let lastCountdownBeep = null;
         let wasAirborne = false;
         let lastBumpTime = -1;
@@ -46,6 +62,54 @@
                     master.connect(ctx.destination);
                     ctx._bus = comp;
                     noiseBuffer = makeNoiseBuffer(ctx);
+                    musicFilter = ctx.createBiquadFilter();
+                    musicFilter.type = 'lowpass';
+                    musicFilter.frequency.value = musicState === 'driving' ? 6400 : musicState === 'ground' ? 4400 : musicState === 'garage' ? 3400 : 2800;
+                    musicFilter.Q.value = 0.65;
+                    musicDuck = ctx.createGain();
+                    musicDuck.gain.value = 1.0;
+                    musicMaster = ctx.createGain();
+                    musicMaster.gain.value = (enabled && musicEnabled && !document.hidden) ? 0.30 : 0;
+                    musicFilter.connect(musicDuck);
+                    musicDuck.connect(musicMaster);
+                    musicMaster.connect(comp);
+
+                    // Atmospheric dotted-eighth ping-pong echo send (engineering precision + cinematic space)
+                    musicEchoIn = ctx.createGain();
+                    musicEchoIn.gain.value = 0.34;
+                    musicDelayL = ctx.createDelay(1.0);
+                    musicDelayR = ctx.createDelay(1.0);
+                    musicDelayL.delayTime.value = 0.375;
+                    musicDelayR.delayTime.value = 0.50;
+                    const echoTone = ctx.createBiquadFilter();
+                    echoTone.type = 'lowpass';
+                    echoTone.frequency.value = 2300;
+                    const echoFbL = ctx.createGain();
+                    const echoFbR = ctx.createGain();
+                    echoFbL.gain.value = 0.28;
+                    echoFbR.gain.value = 0.26;
+                    const echoWet = ctx.createGain();
+                    echoWet.gain.value = 0.72;
+                    musicEchoIn.connect(echoTone);
+                    echoTone.connect(musicDelayL);
+                    musicDelayL.connect(echoFbL);
+                    echoFbL.connect(musicDelayR);
+                    musicDelayR.connect(echoFbR);
+                    echoFbR.connect(musicDelayL);
+                    if (typeof ctx.createStereoPanner === 'function') {
+                        const panL = ctx.createStereoPanner();
+                        const panR = ctx.createStereoPanner();
+                        panL.pan.value = -0.52;
+                        panR.pan.value = 0.52;
+                        musicDelayL.connect(panL);
+                        musicDelayR.connect(panR);
+                        panL.connect(echoWet);
+                        panR.connect(echoWet);
+                    } else {
+                        musicDelayL.connect(echoWet);
+                        musicDelayR.connect(echoWet);
+                    }
+                    echoWet.connect(musicFilter);
                 } catch {
                     return null;
                 }
@@ -247,12 +311,505 @@
             if (master && ctx) {
                 master.gain.setTargetAtTime(enabled ? 0.85 : 0, ctx.currentTime, 0.03);
             }
+            syncMusicGain();
             if (!enabled) silenceContinuous();
+            else if (musicEnabled && ctx) startMusicScheduler();
         }
 
         function unlock() {
             if (!enabled) return;
-            ensureContext();
+            const c = ensureContext();
+            if (c) {
+                syncMusicGain();
+                if (musicEnabled) startMusicScheduler();
+            }
+        }
+
+        // ── "Closed Loop" — Original Adaptive Soundtrack (D Lydian / B Minor 9) ──
+        // Emotional balance:
+        //   40% Engineering & Technology (precision 16th modular arpeggio + micro-clock percussion)
+        //   25% Curiosity & Experimentation (Lydian #4 marimba/kalimba discovery motifs + alternating cycles)
+        //   20% Speed & Momentum (rolling analog sub-bass pulse + tight motorik groove)
+        //   15% Cinematic & Epic (wide detuned string/brass horizon pads blooming across the 8-bar arc)
+        // Designed for the same musicFilter -> musicDuck -> musicMaster bus so .mp3/.ogg loops can drop in later.
+        const MUSIC_PROGRESSION = [
+            // Bar 1: Dmaj9 — Clean Blueprint (D2 bass | D3-A3-E4-F#4 pad | precision D-Lydian arp)
+            {
+                bass: 73.42, bassAlt: 110.00,
+                pad: [146.83, 220.00, 329.63, 369.99],
+                arp: [293.66, 440.00, 554.37, 659.25, 587.33, 440.00, 369.99, 440.00],
+                bellA: [0, 0, 739.99, 0, 0, 659.25, 0, 587.33],
+                bellB: [0, 587.33, 0, 880.00, 0, 739.99, 0, 659.25]
+            },
+            // Bar 2: Aadd9/C# — Measured Precision
+            {
+                bass: 69.30, bassAlt: 110.00,
+                pad: [138.59, 220.00, 246.94, 329.63],
+                arp: [277.18, 440.00, 493.88, 659.25, 554.37, 440.00, 329.63, 440.00],
+                bellA: [0, 0, 659.25, 0, 554.37, 0, 0, 493.88],
+                bellB: [0, 0, 830.61, 0, 659.25, 0, 554.37, 0]
+            },
+            // Bar 3: Bm9 — Curiosity & Exploration
+            {
+                bass: 61.74, bassAlt: 92.50,
+                pad: [123.47, 185.00, 277.18, 293.66],
+                arp: [246.94, 369.99, 493.88, 554.37, 587.33, 493.88, 369.99, 440.00],
+                bellA: [0, 587.33, 0, 739.99, 0, 830.61, 739.99, 0],
+                bellB: [0, 0, 739.99, 880.00, 0, 739.99, 0, 587.33]
+            },
+            // Bar 4: Gmaj7#11 — Lydian #4 Discovery Lift (G# shimmer!)
+            {
+                bass: 98.00, bassAlt: 146.83,
+                pad: [196.00, 246.94, 369.99, 415.30],
+                arp: [392.00, 493.88, 587.33, 739.99, 830.61, 739.99, 587.33, 493.88],
+                bellA: [0, 0, 830.61, 0, 739.99, 0, 659.25, 0],
+                bellB: [830.61, 0, 739.99, 0, 880.00, 0, 739.99, 0]
+            },
+            // Bar 5: Em9 — Building & Assembly Momentum
+            {
+                bass: 82.41, bassAlt: 123.47,
+                pad: [164.81, 246.94, 293.66, 369.99],
+                arp: [329.63, 493.88, 587.33, 659.25, 739.99, 659.25, 587.33, 493.88],
+                bellA: [0, 659.25, 0, 739.99, 0, 880.00, 0, 739.99],
+                bellB: [0, 0, 659.25, 587.33, 659.25, 0, 739.99, 0]
+            },
+            // Bar 6: Dmaj9/F# — Testing in Motion
+            {
+                bass: 92.50, bassAlt: 146.83,
+                pad: [185.00, 220.00, 293.66, 329.63],
+                arp: [369.99, 440.00, 587.33, 659.25, 739.99, 587.33, 440.00, 554.37],
+                bellA: [0, 0, 880.00, 0, 739.99, 659.25, 0, 587.33],
+                bellB: [0, 739.99, 0, 880.00, 987.77, 0, 880.00, 0]
+            },
+            // Bar 7: Gmaj9 — Cinematic Horizon Swell
+            {
+                bass: 98.00, bassAlt: 146.83,
+                pad: [196.00, 293.66, 369.99, 440.00],
+                arp: [392.00, 493.88, 659.25, 739.99, 880.00, 739.99, 659.25, 587.33],
+                bellA: [880.00, 0, 0, 987.77, 0, 880.00, 739.99, 0],
+                bellB: [0, 880.00, 987.77, 0, 1108.73, 0, 880.00, 0]
+            },
+            // Bar 8: A13sus4 -> A7 — Satisfying Resolution Back to Dmaj9
+            {
+                bass: 110.00, bassAlt: 164.81,
+                pad: [220.00, 293.66, 329.63, 440.00],
+                arp: [440.00, 554.37, 659.25, 739.99, 880.00, 739.99, 659.25, 554.37],
+                bellA: [0, 0, 739.99, 0, 659.25, 0, 554.37, 0],
+                bellB: [0, 987.77, 0, 880.00, 0, 739.99, 659.25, 0]
+            }
+        ];
+
+        function musicBpmForState() {
+            return musicState === 'driving' ? 120 : musicState === 'ground' ? 112 : musicState === 'garage' ? 104 : 98;
+        }
+
+        function ensureOpeningBgm() {
+            if (openingBgm || typeof Audio !== 'function') return openingBgm;
+            try {
+                openingBgm = new Audio('assets/music/opening-idle.mp3');
+                openingBgm.loop = true;
+                openingBgm.preload = 'auto';
+                openingBgm.volume = openingTargetVol;
+            } catch {
+                openingBgm = null;
+            }
+            return openingBgm;
+        }
+
+        function fadeStopOpeningBgm(reset = false) {
+            if (!openingBgm) return;
+            if (openingFadeTimer) {
+                clearInterval(openingFadeTimer);
+                openingFadeTimer = null;
+            }
+            if (openingBgm.paused) {
+                if (reset) { try { openingBgm.currentTime = 0; } catch {} }
+                return;
+            }
+            const audioEl = openingBgm;
+            openingFadeTimer = setInterval(() => {
+                const nextVol = Math.max(0, audioEl.volume - 0.08);
+                audioEl.volume = nextVol;
+                if (nextVol <= 0.01) {
+                    clearInterval(openingFadeTimer);
+                    openingFadeTimer = null;
+                    try { audioEl.pause(); } catch {}
+                    if (reset) { try { audioEl.currentTime = 0; } catch {} }
+                    audioEl.volume = openingTargetVol;
+                }
+            }, 30);
+        }
+
+        function syncOpeningBgm() {
+            const shouldPlay = musicState === 'menu' && enabled && musicEnabled && !document.hidden;
+            if (shouldPlay) {
+                const audioEl = ensureOpeningBgm();
+                if (!audioEl) return;
+                if (openingFadeTimer) {
+                    clearInterval(openingFadeTimer);
+                    openingFadeTimer = null;
+                }
+                audioEl.volume = openingTargetVol;
+                if (audioEl.paused) {
+                    const p = audioEl.play();
+                    if (p && typeof p.catch === 'function') p.catch(() => {});
+                }
+            } else {
+                fadeStopOpeningBgm(musicState !== 'menu');
+            }
+        }
+
+        function syncMusicGain() {
+            syncOpeningBgm();
+            if (!ctx || !musicMaster) return;
+            const now = ctx.currentTime;
+            // Procedural "Closed Loop" plays in Garage / Proving Ground / Driving; Opening MP3 owns 'menu'
+            const on = enabled && musicEnabled && !document.hidden && musicState !== 'menu';
+            const targetVol = on ? (musicState === 'driving' ? 0.34 : musicState === 'ground' ? 0.30 : 0.28) : 0;
+            musicMaster.gain.setTargetAtTime(targetVol, now, 0.10);
+            if (musicFilter) {
+                const cutoff = musicState === 'driving' ? 6400 : musicState === 'ground' ? 4400 : musicState === 'garage' ? 3400 : 2800;
+                musicFilter.frequency.setTargetAtTime(cutoff, now, 0.25);
+            }
+            // Keep stereo echo musically locked to dotted-eighth & quarter of the active tempo
+            const beatSec = 60 / musicBpmForState();
+            if (musicDelayL) musicDelayL.delayTime.setTargetAtTime(beatSec * 0.75, now, 0.12);
+            if (musicDelayR) musicDelayR.delayTime.setTargetAtTime(beatSec * 0.50, now, 0.12);
+        }
+
+        function duckMusic(level = 0.36, holdSec = 0.45) {
+            if (!ctx || !musicDuck) return;
+            const now = ctx.currentTime;
+            duckUntil = Math.max(duckUntil, now + holdSec);
+            musicDuck.gain.setTargetAtTime(Math.max(0.15, Math.min(1.0, level)), now, 0.03);
+        }
+
+        function updateMusicDuckRelease() {
+            if (!ctx || !musicDuck) return;
+            const now = ctx.currentTime;
+            if (now >= duckUntil) {
+                musicDuck.gain.setTargetAtTime(1.0, now, 0.24);
+            }
+        }
+
+        // [40% Engineering & Tech] Silky precision modular 16th-note pluck with resonant filter envelope
+        function playTechArp(c, freq, t0, dur, vel, brightness = 1.0) {
+            const oscA = c.createOscillator();
+            const oscB = c.createOscillator();
+            const lp = c.createBiquadFilter();
+            const g = c.createGain();
+            oscA.type = 'triangle';
+            oscB.type = 'sawtooth';
+            oscA.frequency.setValueAtTime(freq, t0);
+            oscB.frequency.setValueAtTime(freq * 1.003, t0);
+            const bGain = c.createGain();
+            bGain.gain.value = 0.28;
+
+            lp.type = 'lowpass';
+            lp.Q.value = 1.8;
+            lp.frequency.setValueAtTime(Math.min(5200, 1850 * brightness), t0);
+            lp.frequency.exponentialRampToValueAtTime(420, t0 + dur);
+
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(vel, t0 + 0.007);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+            oscA.connect(lp);
+            oscB.connect(bGain);
+            bGain.connect(lp);
+            lp.connect(g);
+            g.connect(musicFilter);
+            if (musicEchoIn) g.connect(musicEchoIn);
+
+            oscA.onended = () => {
+                oscA.disconnect(); oscB.disconnect(); bGain.disconnect(); lp.disconnect(); g.disconnect();
+            };
+            oscA.start(t0);
+            oscB.start(t0);
+            oscA.stop(t0 + dur + 0.03);
+            oscB.stop(t0 + dur + 0.03);
+        }
+
+        // [25% Curiosity & Experimentation] Tactile marimba / glass kalimba discovery bell
+        function playCuriosityBell(c, freq, t0, dur, vel) {
+            const fund = c.createOscillator();
+            const over = c.createOscillator();
+            const overG = c.createGain();
+            const g = c.createGain();
+            fund.type = 'sine';
+            fund.frequency.setValueAtTime(freq, t0);
+            // Marimba-like 3.98x / 2x woody-glass partial that fades rapidly
+            over.type = 'sine';
+            over.frequency.setValueAtTime(freq * 2.0, t0);
+            overG.gain.setValueAtTime(vel * 0.34, t0);
+            overG.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.min(0.14, dur * 0.45));
+
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(vel, t0 + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+            fund.connect(g);
+            over.connect(overG);
+            overG.connect(g);
+            g.connect(musicFilter);
+            if (musicEchoIn) g.connect(musicEchoIn);
+
+            fund.onended = () => { fund.disconnect(); over.disconnect(); overG.disconnect(); g.disconnect(); };
+            fund.start(t0);
+            over.start(t0);
+            fund.stop(t0 + dur + 0.03);
+            over.stop(t0 + dur + 0.03);
+        }
+
+        // [20% Speed & Momentum] Tight rolling Moog-style analog bassline
+        function playMomentumBass(c, freq, t0, dur, vel, driveAmt) {
+            const sub = c.createOscillator();
+            const saw = c.createOscillator();
+            const sawG = c.createGain();
+            const lp = c.createBiquadFilter();
+            const g = c.createGain();
+            sub.type = 'sine';
+            saw.type = 'sawtooth';
+            sub.frequency.setValueAtTime(freq, t0);
+            saw.frequency.setValueAtTime(freq * 1.002, t0);
+            sawG.gain.value = 0.25 + 0.35 * driveAmt;
+
+            lp.type = 'lowpass';
+            lp.Q.value = 1.1;
+            lp.frequency.setValueAtTime(260 + 420 * driveAmt, t0);
+            lp.frequency.exponentialRampToValueAtTime(165, t0 + dur);
+
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(vel, t0 + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+            sub.connect(lp);
+            saw.connect(sawG);
+            sawG.connect(lp);
+            lp.connect(g);
+            g.connect(musicFilter);
+
+            sub.onended = () => { sub.disconnect(); saw.disconnect(); sawG.disconnect(); lp.disconnect(); g.disconnect(); };
+            sub.start(t0);
+            saw.start(t0);
+            sub.stop(t0 + dur + 0.02);
+            saw.stop(t0 + dur + 0.02);
+        }
+
+        // [15% Cinematic & Epic] Wide detuned string/brass horizon pad with slow filter bloom
+        function playCinematicPad(c, freqs, t0, dur, vel, bloomPeak = 1450) {
+            const lp = c.createBiquadFilter();
+            const g = c.createGain();
+            lp.type = 'lowpass';
+            lp.Q.value = 0.75;
+            lp.frequency.setValueAtTime(360, t0);
+            lp.frequency.exponentialRampToValueAtTime(bloomPeak, t0 + dur * 0.52);
+            lp.frequency.exponentialRampToValueAtTime(480, t0 + dur);
+
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(vel, t0 + Math.min(0.85, dur * 0.32));
+            g.gain.setValueAtTime(vel * 0.92, t0 + dur * 0.68);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+            lp.connect(g);
+            g.connect(musicFilter);
+
+            const oscs = [];
+            for (let i = 0; i < freqs.length; i++) {
+                const f = freqs[i];
+                for (const det of [-0.0032, 0.0032]) {
+                    const osc = c.createOscillator();
+                    osc.type = i === 0 ? 'triangle' : 'sawtooth';
+                    osc.frequency.setValueAtTime(f * (1 + det), t0);
+                    osc.connect(lp);
+                    osc.start(t0);
+                    osc.stop(t0 + dur + 0.05);
+                    oscs.push(osc);
+                }
+            }
+            oscs[0].onended = () => {
+                for (const o of oscs) { try { o.disconnect(); } catch {} }
+                lp.disconnect();
+                g.disconnect();
+            };
+        }
+
+        function playMusicKick(c, t0, vel) {
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(118, t0);
+            osc.frequency.exponentialRampToValueAtTime(42, t0 + 0.11);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(vel, t0 + 0.005);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.15);
+            osc.connect(g);
+            g.connect(musicFilter);
+            osc.onended = () => { osc.disconnect(); g.disconnect(); };
+            osc.start(t0);
+            osc.stop(t0 + 0.17);
+        }
+
+        function playMusicPerc(c, t0, dur, vel, freq, q) {
+            if (!noiseBuffer) return;
+            const src = c.createBufferSource();
+            src.buffer = noiseBuffer;
+            const flt = c.createBiquadFilter();
+            flt.type = 'bandpass';
+            flt.frequency.setValueAtTime(freq, t0);
+            flt.Q.value = q;
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(vel, t0 + 0.0025);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            src.connect(flt);
+            flt.connect(g);
+            g.connect(musicFilter);
+            src.onended = () => { src.disconnect(); flt.disconnect(); g.disconnect(); };
+            src.start(t0, (t0 * 1.73) % 0.9, dur + 0.02);
+        }
+
+        function scheduleMusicStep(c, stepIdx, t0, stepDur) {
+            const barIdx = Math.floor(stepIdx / 16) % MUSIC_PROGRESSION.length;
+            const s = stepIdx % 16;
+            const bar = MUSIC_PROGRESSION[barIdx];
+            const isDrive = musicState === 'driving';
+            const isGround = musicState === 'ground';
+            const isGarage = musicState === 'garage';
+            const isMenu = musicState === 'menu';
+
+            // 1. [15% Cinematic & Epic] Wide Horizon Pad — blooms every 2 bars, peaking on Bar 7-8
+            if (s === 0 && (barIdx % 2 === 0 || barIdx === 7)) {
+                const isClimax = barIdx === 6 || barIdx === 7;
+                const padDur = stepDur * (barIdx === 7 ? 15.5 : 30.5);
+                const padVel = (isDrive ? 0.15 : isGround ? 0.14 : 0.16) * (isClimax ? 1.22 : 1.0);
+                const bloom = isClimax ? (isDrive ? 2100 : 1650) : (isDrive ? 1550 : 1150);
+                playCinematicPad(c, bar.pad, t0, padDur, padVel, bloom);
+            }
+
+            // 2. [40% Engineering & Tech] Precision interlocking 16th-note arpeggiator
+            // Dense clockwork on driving/garage, spacious crystalline pulses on menu
+            const arpActive = isDrive
+                ? (s % 2 === 0 || s === 3 || s === 7 || s === 11 || s === 15)
+                : isGround
+                    ? (s % 2 === 0 || s === 11)
+                    : isGarage
+                        ? (s % 2 === 0 || s === 7 || s === 15)
+                        : (s === 0 || s === 4 || s === 6 || s === 10 || s === 12);
+            if (arpActive) {
+                const arpNote = bar.arp[Math.floor(s / 2) % bar.arp.length] * ((s % 4 === 3) ? 2 : 1);
+                const accent = s === 0 || s === 6 || s === 12 ? 1.18 : (s % 2 === 1 ? 0.72 : 0.92);
+                const vel = (isDrive ? 0.135 : isGarage ? 0.115 : 0.105) * accent;
+                const bright = isDrive ? 1.35 : isGround ? 1.12 : isGarage ? 0.98 : 0.85;
+                playTechArp(c, arpNote, t0, stepDur * (isDrive ? 2.2 : 3.0), vel, bright);
+            }
+
+            // 3. [25% Curiosity & Experimentation] Lydian marimba/kalimba discovery motifs
+            // Alternates between Question (bellA) and Answer (bellB) every 8-bar cycle
+            if (s % 2 === 0) {
+                const phrase = (musicCycle % 2 === 0) ? bar.bellA : bar.bellB;
+                const bellNote = phrase[s / 2];
+                if (bellNote > 0) {
+                    const bellVel = isGarage ? 0.135 : isMenu ? 0.12 : isDrive ? 0.125 : 0.105;
+                    playCuriosityBell(c, bellNote, t0, stepDur * (isDrive ? 3.4 : 4.8), bellVel);
+                }
+            }
+
+            // 4. [20% Speed & Momentum] Rolling analog bassline
+            if (isDrive) {
+                // Propulsive 8th-note motorik pulse with subtle octave lift on off-beats
+                if (s % 2 === 0) {
+                    const f = (s === 6 || s === 14) ? bar.bassAlt : (s === 10 ? bar.bass * 2 : bar.bass);
+                    const acc = (s === 0 || s === 8) ? 0.30 : 0.21;
+                    playMomentumBass(c, f, t0, stepDur * 1.75, acc, 0.95);
+                }
+            } else if (isGround) {
+                if (s === 0 || s === 6 || s === 8 || s === 12) {
+                    const f = (s === 12) ? bar.bassAlt : bar.bass;
+                    playMomentumBass(c, f, t0, stepDur * 2.8, s === 0 ? 0.27 : 0.20, 0.65);
+                }
+            } else if (isGarage) {
+                if (s === 0 || s === 8 || s === 14) {
+                    const f = s === 14 ? bar.bassAlt : bar.bass;
+                    playMomentumBass(c, f, t0, stepDur * (s === 0 ? 6.0 : 3.2), s === 0 ? 0.23 : 0.16, 0.35);
+                }
+            } else {
+                // Menu: warm deep anchor
+                if (s === 0 || s === 8) {
+                    playMomentumBass(c, s === 0 ? bar.bass : bar.bassAlt, t0, stepDur * 7.2, 0.20, 0.20);
+                }
+            }
+
+            // 5. Mechanical clockwork ticks + kinetic heartbeat percussion
+            if (isDrive) {
+                if (s === 0 || s === 6 || s === 8) playMusicKick(c, t0, 0.36);
+                if (s === 4 || s === 12) playMusicPerc(c, t0, 0.085, 0.18, 2100, 1.2); // crisp tight snap
+                if (s % 2 === 0) playMusicPerc(c, t0, 0.025, s % 4 === 2 ? 0.095 : 0.055, 7600, 2.8); // precision 16th tick
+                if (s === 15) playMusicPerc(c, t0, 0.022, 0.06, 8600, 3.2); // micro encoder double-tick
+            } else if (isGround) {
+                if (s === 0 || s === 8) playMusicKick(c, t0, 0.24);
+                if (s === 4 || s === 12) playMusicPerc(c, t0, 0.055, 0.095, 2500, 2.0);
+                if (s % 4 === 2) playMusicPerc(c, t0, 0.026, 0.065, 7400, 2.8);
+            } else if (isGarage) {
+                // Subtle telemetry stopwatch tick + soft woodblock click
+                if (s === 4 || s === 12) playMusicPerc(c, t0, 0.038, 0.065, 2400, 3.0);
+                if (s % 2 === 0) playMusicPerc(c, t0, 0.018, s % 4 === 0 ? 0.036 : 0.022, 8200, 3.5);
+            } else {
+                // Menu: ultra-light distant clockwork shimmer
+                if (s === 4 || s === 12) playMusicPerc(c, t0, 0.03, 0.04, 2600, 3.2);
+            }
+        }
+
+        function tickMusicScheduler() {
+            if (!ctx || ctx.state !== 'running' || !enabled || !musicEnabled || document.hidden || musicState === 'menu') return;
+            updateMusicDuckRelease();
+            const stepDur = 60 / musicBpmForState() / 4; // 16th note duration
+            const now = ctx.currentTime;
+            if (musicNextTime < now - 0.15) musicNextTime = now + 0.04;
+            while (musicNextTime < now + 0.14) {
+                scheduleMusicStep(ctx, musicStep, musicNextTime, stepDur);
+                musicNextTime += stepDur;
+                musicStep++;
+                if (musicStep >= 128) {
+                    musicStep = 0;
+                    musicCycle++;
+                }
+            }
+        }
+
+        function startMusicScheduler() {
+            if (!musicTimer) {
+                musicTimer = setInterval(tickMusicScheduler, 50);
+            }
+            tickMusicScheduler();
+        }
+
+        function setMusicEnabled(flag) {
+            musicEnabled = Boolean(flag);
+            syncMusicGain();
+            if (musicEnabled && enabled && ctx) startMusicScheduler();
+        }
+
+        function isMusicEnabled() {
+            return musicEnabled;
+        }
+
+        function setMusicState(state) {
+            const valid = state === 'menu' || state === 'garage' || state === 'ground' || state === 'driving' ? state : 'menu';
+            if (musicState === valid) return;
+            musicState = valid;
+            syncMusicGain();
+        }
+
+        function getMusicState() {
+            return musicState;
+        }
+
+        if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) silenceContinuous();
+                syncMusicGain();
+            });
         }
 
         function silenceContinuous() {
@@ -367,6 +924,7 @@
 
                 nodes.screechMod.gain.setTargetAtTime(absBurst, now, 0.015);
                 nodes.screechOut.gain.setTargetAtTime(absChatter ? 0.68 : 0.85, now, 0.025);
+                if (activeSlip > 0.12) duckMusic(0.55, 0.25);
             } else {
                 nodes.screechOut.gain.setTargetAtTime(0, now, 0.04);
             }
@@ -420,6 +978,7 @@
         function playCountdown(step) {
             if (step === lastCountdownBeep) return;
             lastCountdownBeep = step;
+            duckMusic(0.32, 0.55);
             if (step > 0) {
                 tone(520, 0, 0.13, 0.22, 'triangle');
             } else if (step === 0) {
@@ -453,6 +1012,7 @@
         }
 
         function playImpact(speedKph = 50) {
+            duckMusic(0.28, 0.75);
             // Wooden crate smash: bumper thump + sharp wood crack/splinter + staggered hollow wooden knocks
             const scale = Math.max(0.55, Math.min(1.25, speedKph / 55));
             // 1. Heavy bumper-to-crate body thud
@@ -477,6 +1037,7 @@
         }
 
         function playResult(outcome) {
+            duckMusic(0.30, 0.85);
             if (outcome === 'pass') {
                 tone(523.25, 0.00, 0.18, 0.18, 'triangle');
                 tone(659.25, 0.09, 0.20, 0.18, 'triangle');
@@ -547,6 +1108,7 @@
         }
 
         function playBenchRoll(peakDeg = 6.0, peakTimes = [0.46, 1.36, 2.08]) {
+            duckMusic(0.28, 2.6);
             withRunningAudio(c => {
             stopBenchAudio();
             const now = c.currentTime;
@@ -610,6 +1172,7 @@
         }
 
         function playBenchBurnout(intensity = 1.0, duration = 1.85) {
+            duckMusic(0.25, duration + 0.4);
             withRunningAudio(c => {
             stopBenchAudio();
             const now = c.currentTime;
@@ -673,6 +1236,7 @@
         }
 
         function playBenchBrakeCheck(spinDuration = 0.85, stopDuration = 0.72) {
+            duckMusic(0.25, spinDuration + stopDuration + 0.4);
             withRunningAudio(c => {
             stopBenchAudio();
             const now = c.currentTime;
@@ -731,6 +1295,12 @@
         return {
             unlock,
             setEnabled,
+            setMusicEnabled,
+            isMusicEnabled,
+            setMusicState,
+            getMusicState,
+            getOpeningBgmSrc: () => ensureOpeningBgm()?.getAttribute?.('src') || 'assets/music/opening-idle.mp3',
+            duckMusic,
             updateDrive,
             silenceContinuous,
             stopBenchAudio,

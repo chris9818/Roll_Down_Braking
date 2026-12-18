@@ -54,7 +54,8 @@ font-size:.82rem;font-weight:750;line-height:1.15;text-align:center;width:149px;
 #pedal-control:not([hidden]){display:flex;gap:10px;width:100%}
 #pedal-control button{flex:1}
 #driver-controls>button{min-height:48px;font-weight:700;background:#80b3e9;color:#16232b}
-#brake-pedal{width:100%;min-height:56px;font-size:1.125rem;font-weight:750;background:#80b3e9;color:#16232b;touch-action:manipulation}
+#brake-pedal{width:100%;min-height:56px;font-size:1.125rem;font-weight:750;background:#80b3e9;color:#16232b;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform 70ms ease,filter 70ms ease,box-shadow 100ms ease}
+#brake-pedal[aria-pressed=true]:not(:disabled){background:linear-gradient(180deg,#ef4444,#b91c1c)!important;color:#fff!important;border-color:#fca5a5!important;box-shadow:0 0 0 2px rgba(248,113,113,.55),0 4px 18px rgba(220,38,38,.6)!important;transform:translateY(2px) scale(.985)}
 #brake-pedal:disabled{background:#344550;color:#e8f4f7}
 #steer-button{width:100%;min-height:56px;font-size:1.15rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:linear-gradient(180deg,#0ea5e9,#0369a1);border:1px solid #7dd3fc;border-radius:10px;box-shadow:0 8px 22px rgba(14,165,233,.42);touch-action:none}
 #steer-button:hover{background:linear-gradient(180deg,#38bdf8,#0284c7)}
@@ -151,24 +152,46 @@ input[type=checkbox],input[type=range]{accent-color:var(--teal)}
   box-shadow:inset 0 1px #ffb2bc,inset 0 -4px #771323,0 3px 0 #420d17;
 }
 /* Studio splash and title */
-#entry-screen{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 48%,#f6fbff,#d2e3ef 86%);color:#152d46;display:grid;place-items:center;text-align:center}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#entry-screen{position:fixed;inset:0;z-index:9999;background:#0b1220;color:#f8fafc;display:grid;place-items:center;text-align:center;overflow:hidden}
 #entry-screen[hidden],#entry-screen [hidden]{display:none!important}
-#studio-splash{position:absolute;inset:0;width:100%;height:100%;background:#101c2b;color:#fff;border:0;border-radius:0;box-shadow:none;cursor:pointer;padding:0}
+#studio-splash{position:absolute;inset:0;width:100%;height:100%;background:#101c2b;color:#fff;border:0;border-radius:0;box-shadow:none;cursor:pointer;padding:0;z-index:2}
 #studio-splash span{display:block;animation:studio-fade 2s ease both paused;font:800 clamp(20px,5vw,48px)/1.2 system-ui;letter-spacing:.14em;padding-left:.14em}
 #studio-splash small{display:block;margin-top:1em;font:600 .37em system-ui;letter-spacing:.65em;padding-left:.65em;color:#a5c9e8}
 @keyframes studio-fade{0%,100%{opacity:0}23%,80%{opacity:1}}
 @media(prefers-reduced-motion:reduce){#studio-splash span{animation:none}}
-#title-page{display:grid;justify-items:center;gap:min(3vh,24px)}
-#entry-title{margin:0;font:italic 1000 min(12vw,11vh,110px)/1 system-ui;letter-spacing:-.065em;color:#142f4a;transform:skewX(-5deg);text-shadow:0 .045em #fff}
-#entry-title span{color:#1167c3}
-#title-page img{display:block;width:min(97vw,78vh,790px);height:auto;background:radial-gradient(ellipse 43% 12% at 50% 80%,#22395755,transparent)}
-#entry-play{display:flex;align-items:center;justify-content:center;gap:.65em;min-height:46px;padding:.68em 2.6em;border:0;border-radius:1.8em;color:white;background:#0965d1;box-shadow:0 5px #08458d,0 12px 22px #15569933;font:900 clamp(17px,3vh,26px)/1 system-ui;letter-spacing:.09em;cursor:pointer}
-#entry-play:hover{background:#0875e8}
-#entry-play:active{transform:translateY(3px);box-shadow:0 2px #08458d}
-#entry-screen button:focus-visible{outline:3px solid #518fc7;outline-offset:5px}
-#entry-version,#entry-sound{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));color:#395774}
-#entry-version{left:22px;line-height:44px;font-weight:600}
-#entry-sound{right:18px;width:44px;height:44px;padding:10px;border:0;background:#ffffff88;border-radius:50%;cursor:pointer}
+#title-page{position:relative;width:100%;height:100%;display:grid;place-items:center;overflow:hidden;background:#0b1220}
+#title-page::before{
+  content:"";position:absolute;inset:-24px;background:url("assets/title-hero.jpg") center/cover no-repeat;
+  filter:blur(22px) brightness(.42) saturate(1.1);transform:scale(1.06);pointer-events:none
+}
+.title-stage{
+  position:relative;z-index:1;aspect-ratio:16/9;width:min(100vw,calc(100dvh * 16 / 9));max-height:100dvh;
+  box-shadow:0 24px 64px rgba(0,0,0,.65);overflow:hidden
+}
+.title-stage>img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+#entry-play{
+  position:absolute;left:4.69%;top:49.65%;width:37.50%;height:15.97%;
+  padding:0;margin:0;border:0;background:transparent;box-shadow:none;cursor:pointer;
+  outline:none!important;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.58)) drop-shadow(0 0 12px rgba(220,38,38,.32));
+  transition:transform 140ms cubic-bezier(.22,1,.36,1),filter 160ms ease
+}
+#entry-play img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+#entry-play:hover,#entry-play:focus-visible{
+  outline:none!important;
+  transform:translateY(-2px) scale(1.035);
+  filter:brightness(1.1) drop-shadow(0 12px 22px rgba(0,0,0,.62)) drop-shadow(0 0 24px rgba(239,68,68,.78))
+}
+#entry-play:active{
+  transform:translateY(3px) scale(.97);
+  filter:brightness(.94) drop-shadow(0 3px 8px rgba(0,0,0,.6))
+}
+#entry-sound:focus-visible,#studio-splash:focus-visible{outline:3px solid #93c5fd;outline-offset:4px}
+#entry-version,#entry-sound{position:absolute;z-index:2;bottom:max(14px,env(safe-area-inset-bottom));color:#e2e8f0}
+#entry-version{left:18px;padding:4px 10px;border-radius:999px;background:rgba(11,18,32,.66);border:1px solid rgba(148,163,184,.28);backdrop-filter:blur(6px);font-size:.76rem;font-weight:700;letter-spacing:.04em}
+#entry-sound{right:18px;width:44px;height:44px;padding:10px;border:1px solid rgba(148,163,184,.36);background:rgba(11,18,32,.72);backdrop-filter:blur(8px);border-radius:50%;cursor:pointer;color:#f8fafc;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#entry-sound:hover{background:rgba(30,41,59,.88);border-color:#93c5fd}
 #entry-sound[aria-pressed=true] .muted,#entry-sound[aria-pressed=false] .waves{display:none}
 /* Moose Test dual left/right steer buttons */
 .steer-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
@@ -274,7 +297,7 @@ main{
 .cg-eyebrow{display:block;font-size:.68rem;font-weight:850;letter-spacing:.12em;text-transform:uppercase;color:#fbbf24;margin-bottom:3px}
 #challenge-game[data-state=countdown] .cg-eyebrow{color:#60a5fa}
 .cg-title{display:block;font-size:1.12rem;font-weight:850;color:#fff;margin-bottom:8px;letter-spacing:-.01em}
-.cg-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-bottom:7px}
+.cg-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
 .cg-pill{padding:5px 11px;border-radius:6px;background:rgba(37,99,235,.22);border:1px solid rgba(96,165,250,.48);color:#dbeafe;font:800 .86rem ui-monospace,monospace}
 .cg-pill:first-child{background:rgba(245,158,11,.22);border-color:rgba(251,191,36,.78);color:#fef08a;font-size:.96rem;box-shadow:0 0 14px rgba(245,158,11,.22)}
 .cg-note{display:block;font-size:.8rem;color:#cbd5e1;line-height:1.35}
@@ -355,53 +378,83 @@ main:has(#challenge-game:is([data-state=countdown],[data-state=driving])) #masth
 .garage-drawer .cols{display:flex;flex-direction:column;gap:10px;max-width:none;margin:0}
 .garage-drawer .cols>section,.garage-drawer>section{background:rgba(12,19,29,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--hud-border);border-radius:10px;padding:12px 14px;margin:0;max-width:none}
 .garage-drawer>p{margin:0;padding:0 4px 4px;color:#94a3b8}
-.garage-config{display:flex;flex-direction:column;gap:0;background:rgba(12,19,29,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--hud-border);border-radius:10px;overflow:visible;margin:0;box-shadow:0 12px 32px rgba(4,9,16,.48)}
-.config-row{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:5px 12px;border-bottom:1px solid rgba(148,163,184,.13)}
+.garage-config{
+  display:flex;flex-direction:column;gap:0;
+  background:linear-gradient(170deg,rgba(16,24,37,.92),rgba(10,16,25,.96));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(148,163,184,.24);border-top:2px solid rgba(56,189,248,.48);
+  border-radius:12px;overflow:visible;margin:0;box-shadow:0 16px 38px rgba(4,9,16,.55)
+}
+.config-row{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px 12px;border-bottom:1px solid rgba(148,163,184,.13)}
 .config-row:last-of-type{border-bottom:0}
-.config-label{display:flex;align-items:center;gap:8px;font-weight:750;font-size:.78rem;letter-spacing:.03em;text-transform:uppercase;color:#cbd5e1;margin:0}
-.config-label::before{content:"";width:1.05em;height:1.05em;flex:none;background:currentColor;opacity:.9}
+.config-label{display:flex;align-items:center;gap:7px;font-weight:800;font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:#93c5fd;margin:0}
+.config-label::before{content:"";width:1.05em;height:1.05em;flex:none;background:currentColor;opacity:.92}
 #row-vehicle .config-label::before{clip-path:polygon(4% 44%,14% 18%,68% 18%,78% 42%,96% 48%,96% 78%,84% 78%,84% 88%,68% 88%,68% 78%,32% 78%,32% 88%,16% 88%,16% 78%,4% 78%)}
 #row-tires .config-label::before{background:transparent;border:.22em solid currentColor;border-radius:50%}
 #row-suspension .config-label::before{clip-path:polygon(10% 0,88% 0,88% 18%,35% 18%,88% 35%,88% 52%,35% 52%,88% 70%,88% 100%,10% 100%,10% 82%,64% 82%,10% 65%,10% 48%,64% 48%,10% 30%)}
 #row-sway .config-label::before{clip-path:polygon(0 16%,16% 16%,16% 62%,84% 62%,84% 16%,100% 16%,100% 79%,0 79%)}
 #row-brakes .config-label::before{background:transparent;border:.16em solid currentColor;border-right-width:.38em;border-radius:50%}
 #row-assists .config-label::before{clip-path:polygon(50% 0,94% 18%,88% 68%,50% 100%,12% 68%,6% 18%)}
-.assist-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:33px;padding:5px 12px;font-size:.8rem;font-weight:750;border-radius:6px;white-space:nowrap;min-width:96px;cursor:pointer;transition:background 120ms ease,border-color 120ms ease,box-shadow 120ms ease}
-.assist-toggle[aria-checked=true]{background:linear-gradient(180deg,#2b6be6,#1d4ed8);border:1px solid #60a5fa;color:#fff;box-shadow:0 0 0 1px rgba(96,165,250,.4),0 3px 10px rgba(37,99,235,.32)}
+#row-assists .config-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%}
+.assist-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:33px;
+  padding:5px 10px;font-size:.76rem;font-weight:800;letter-spacing:.03em;border-radius:7px;
+  white-space:normal;text-align:center;line-height:1.15;cursor:pointer;box-sizing:border-box;
+  transition:background 120ms ease,border-color 120ms ease,box-shadow 120ms ease,transform 90ms ease
+}
+.assist-toggle[aria-checked=true]{background:linear-gradient(180deg,#2563eb,#1d4ed8);border:1px solid #60a5fa;color:#fff;box-shadow:inset 0 1px rgba(255,255,255,.22),0 4px 12px rgba(37,99,235,.34)}
 .assist-toggle[aria-checked=true]::before{content:"✓";font-weight:900;font-size:.86em}
-.assist-toggle[aria-checked=false]{background:linear-gradient(180deg,#5b2128,#3c1419);border:1px solid #f87171;color:#fecaca;box-shadow:0 0 0 1px rgba(248,113,113,.35),0 3px 10px rgba(220,38,38,.28)}
+.assist-toggle[aria-checked=false]{background:linear-gradient(180deg,#64212a,#3e141a);border:1px solid #f87171;color:#fecaca;box-shadow:inset 0 1px rgba(255,255,255,.1),0 4px 12px rgba(220,38,38,.26)}
 .assist-toggle[aria-checked=false]::before{content:"✕";font-weight:900;font-size:.84em}
-.assist-toggle:hover{filter:brightness(1.1)}
+.assist-toggle:hover:not(:disabled){filter:brightness(1.08)}
 .hud-assist-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
 .hud-assist-badges[hidden]{display:none}
 .hud-assist-chip{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font-size:.68rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:rgba(220,38,38,.24);border:1px solid rgba(248,113,113,.68);color:#fecaca}
 .hud-assist-chip[data-kind=bias]{background:rgba(217,119,6,.24);border-color:rgba(251,191,36,.68);color:#fde68a}
 .config-bias output[data-zone=oversteer]{color:#fbbf24}
 .config-bias output[data-zone=understeer]{color:#7dd3fc}
-.config-options{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.config-options .part-cards{display:flex;flex-wrap:wrap;gap:6px;margin:0}
-.config-options .part-card{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:33px;padding:5px 11px;font-size:.8rem;font-weight:650;border-radius:6px;white-space:nowrap;width:auto;min-width:0;background:linear-gradient(180deg,#1f2b39,#16202c);border:1px solid rgba(148,163,184,.3);color:#e2e8f0;transition:background 120ms ease,border-color 120ms ease,box-shadow 120ms ease}
-.config-options .part-card:hover{border-color:#60a5fa;background:linear-gradient(180deg,#263649,#1b2736)}
-.config-options .part-card[aria-pressed=true]{background:linear-gradient(180deg,#2b6be6,#1d4ed8);border-color:#60a5fa;color:#fff;font-weight:750;box-shadow:0 0 0 1px rgba(96,165,250,.4),0 3px 10px rgba(37,99,235,.32)}
-.config-options .part-card[aria-pressed=true]::before{content:"✓";font-weight:900;font-size:.86em}
+.config-options{display:block;width:100%}
+.config-options .part-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;width:100%}
+#vehicle-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+#tire-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.config-options .part-card{
+  position:relative;box-sizing:border-box;width:100%;min-width:0;min-height:33px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:5px 10px;font-size:.77rem;font-weight:700;line-height:1.15;text-align:center;
+  white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:none;
+  border-radius:7px;background:linear-gradient(180deg,#1e2a3a,#141d29);
+  border:1px solid rgba(148,163,184,.26);color:#e2e8f0;
+  box-shadow:inset 0 1px rgba(255,255,255,.06);
+  transition:background 120ms ease,border-color 120ms ease,box-shadow 120ms ease,transform 90ms ease
+}
+#tire-cards .part-card{min-height:35px;padding:5px 14px 5px 8px}
+.config-options .part-card:hover:not(:disabled){border-color:#60a5fa;background:linear-gradient(180deg,#26364b,#1b2738);transform:translateY(-1px)}
+.config-options .part-card[aria-pressed=true]{
+  background:linear-gradient(180deg,#2563eb,#1d4ed8);border-color:#93c5fd;color:#fff;font-weight:800;
+  padding-right:17px;padding-left:9px;
+  box-shadow:inset 0 1px rgba(255,255,255,.26),0 0 0 1px rgba(96,165,250,.45),0 4px 12px rgba(37,99,235,.4)
+}
+.config-options .part-card[aria-pressed=true]::before{
+  content:"✓";position:absolute;top:3px;right:5px;font-weight:900;font-size:.64rem;line-height:1;color:#dbeafe
+}
 .config-options .part-card:disabled,.assist-toggle:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.35)}
 .course-lock-tag{display:inline-block;margin-top:3px;padding:1px 6px;border-radius:4px;font-size:.66rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;background:rgba(217,119,6,.22);border:1px solid rgba(251,191,36,.52);color:#fde68a;width:fit-content}
 .hud-assist-chip[data-kind=lock]{background:rgba(217,119,6,.26);border-color:rgba(251,191,36,.74);color:#fef08a}
-.config-help{margin:0;font-size:.7rem;color:#94a3b8;line-height:1.22}
-.config-bias{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 10px;padding:6px 12px;border-top:1px solid rgba(148,163,184,.12);background:rgba(9,14,21,.4)}
-.config-bias label{margin:0;font-size:.8rem;color:#cbd5e1;font-weight:750;text-transform:uppercase;letter-spacing:.03em}
-.config-bias output{justify-self:end;font-size:.76rem;font-family:ui-monospace,monospace;color:#f1f5f9;font-weight:700;white-space:nowrap}
-.config-bias input[type=range]{grid-column:1 / -1;-webkit-appearance:none;appearance:none;margin:2px 0 0!important;width:100%;height:6px;border-radius:999px;background:linear-gradient(90deg,#2563eb 0%,#3b82f6 var(--bias-pct,49%),#cbd5e1 var(--bias-pct,49%),#cbd5e1 100%);outline:none;cursor:pointer}
-.config-bias input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:#2563eb;border:2px solid #f8fafc;box-shadow:0 2px 8px rgba(0,0,0,.55);cursor:pointer}
-.config-bias input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#2563eb;border:2px solid #f8fafc;box-shadow:0 2px 8px rgba(0,0,0,.55);cursor:pointer}
-.garage-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px;background:rgba(8,13,20,.72);border-top:1px solid rgba(148,163,184,.13);border-radius:0 0 10px 10px}
+.config-help{margin:0;font-size:.69rem;color:#94a3b8;line-height:1.22}
+.config-bias{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 10px;padding:6px 12px 7px;border-bottom:1px solid rgba(148,163,184,.13);background:rgba(8,13,22,.46)}
+.config-bias label{margin:0;font-size:.7rem;color:#93c5fd;font-weight:800;text-transform:uppercase;letter-spacing:.09em}
+.config-bias output{justify-self:end;font-size:.73rem;font-family:ui-monospace,monospace;color:#f1f5f9;font-weight:750;white-space:nowrap}
+.config-bias input[type=range]{grid-column:1 / -1;-webkit-appearance:none;appearance:none;margin:2px 0 0!important;width:100%;height:6px;border-radius:999px;background:linear-gradient(90deg,#2563eb 0%,#38bdf8 var(--bias-pct,49%),#334155 var(--bias-pct,49%),#334155 100%);outline:none;cursor:pointer}
+.config-bias input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:#38bdf8;border:2px solid #f8fafc;box-shadow:0 2px 8px rgba(37,99,235,.65);cursor:pointer}
+.config-bias input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#38bdf8;border:2px solid #f8fafc;box-shadow:0 2px 8px rgba(37,99,235,.65);cursor:pointer}
+.garage-footer{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:7px 12px;background:rgba(7,12,20,.78);border-top:1px solid rgba(148,163,184,.15);border-radius:0 0 12px 12px}
 .garage-footer:has(.guide-pointer){padding-top:26px}
 .garage-footer-left{display:contents}
-#recommended-parts{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:6px;background:linear-gradient(180deg,#1f2b39,#16202c);border:1px solid rgba(148,163,184,.34);color:#e2e8f0;font-weight:700;font-size:.76rem}
-#recommended-parts:hover{border-color:#60a5fa;background:linear-gradient(180deg,#263649,#1b2736)}
-#confirm-garage-setup{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:6px;background:linear-gradient(180deg,#2b6be6,#1d4ed8);border:1px solid #60a5fa;color:#fff;font-weight:800;font-size:.78rem;cursor:pointer;box-shadow:0 4px 14px rgba(37,99,235,.4);transition:filter 120ms ease}
+#recommended-parts{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 10px;min-height:35px;border-radius:7px;background:linear-gradient(180deg,#1e2a3a,#141d29);border:1px solid rgba(148,163,184,.32);color:#e2e8f0;font-weight:750;font-size:.73rem;white-space:nowrap}
+#recommended-parts:hover{border-color:#60a5fa;background:linear-gradient(180deg,#26364b,#1b2738)}
+#confirm-garage-setup{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 12px;min-height:35px;border-radius:7px;background:linear-gradient(180deg,#2563eb,#1d4ed8);border:1px solid #93c5fd;color:#fff;font-weight:850;font-size:.76rem;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.25),0 5px 14px rgba(37,99,235,.4);transition:filter 120ms ease;text-align:center;line-height:1.15}
 #confirm-garage-setup:hover{filter:brightness(1.1)}
-.garage-footer #build-summary{order:3;margin:0;font-size:.7rem;color:#94a3b8;width:100%}
+.garage-footer #build-summary{order:3;margin:0;font-size:.68rem;font-family:ui-monospace,monospace;color:#94a3b8;width:100%;letter-spacing:.01em}
 @media(max-width:959px){
   #garage-screen{display:flex;flex-direction:column;overflow:hidden}
   .garage-head{top:8px;left:8px;right:8px;gap:6px}
@@ -531,6 +584,17 @@ main #app-navigation button[aria-pressed=true]{
   background:var(--plate);color:#fff;border-color:rgba(255,255,255,.32);
   box-shadow:inset 0 1px rgba(255,255,255,.32),inset 0 -3px #d9e6f2
 }
+.masthead-right{display:flex;align-items:center;gap:8px;min-width:0}
+#music-toggle{
+  background:rgba(32,44,60,.8);color:#c9d6e4;border:1px solid rgba(255,255,255,.12);
+  border-radius:5px;transform:skewX(-12deg);box-shadow:inset 0 1px rgba(255,255,255,.08);
+  padding:7px 11px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:.78rem;font-weight:750;letter-spacing:.04em;text-transform:uppercase;cursor:pointer
+}
+#music-toggle>.music-inner{display:inline-flex;align-items:center;gap:6px;transform:skewX(12deg);white-space:nowrap}
+#music-toggle[aria-pressed=true]{background:rgba(22,78,99,.85);color:#e0f2fe;border-color:rgba(56,189,248,.48)}
+#music-toggle[aria-pressed=false]{opacity:.68}
+#music-toggle[aria-pressed=true] .music-slash,#music-toggle[aria-pressed=false] .music-wave{display:none}
 #challenge-game[data-finish=dry] #track-scene{background:linear-gradient(#8eb4d2 0%,#d7e2ea 48%,#6d767e 52%,#4f565d 100%)}
 #challenge-game[data-finish=dry][data-surface=wet] #track-scene{background:linear-gradient(#34475a 0%,#52687b 48%,#2d3741 52%,#1c232b 100%)}
 #challenge-game[data-finish=dry][data-surface=snow] #track-scene{background:linear-gradient(#6a9ec9 0%,#dce9f4 48%,#cddae4 52%,#aebec9 100%)}
@@ -559,6 +623,26 @@ main #app-navigation button[aria-pressed=true]{
   display:flex;align-items:center;gap:10px;box-shadow:0 8px 22px rgba(5,10,18,.38);transform:skewX(-12deg)
 }
 #challenge-game[data-finish=dry] .instrument>*{transform:skewX(12deg)}
+#record-video{
+  background:var(--hud-panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  color:#e8eff7;border:1px solid var(--hud-border);border-radius:6px;padding:7px 14px;min-height:44px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+  font:800 .86rem/1 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;
+  box-shadow:0 8px 22px rgba(5,10,18,.38);transform:skewX(-12deg);
+  transition:border-color 140ms ease,background 140ms ease,box-shadow 140ms ease
+}
+#record-video:hover:not(:disabled){border-color:rgba(248,113,113,.75);background:rgba(30,22,28,.88)}
+#record-video:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+#record-video:disabled{opacity:.48;cursor:not-allowed}
+#record-video>.rec-inner{display:inline-flex;align-items:center;gap:7px;transform:skewX(12deg);white-space:nowrap}
+#record-video .rec-dot{width:10px;height:10px;border-radius:999px;background:#ef4444;box-shadow:0 0 8px rgba(239,68,68,.75);flex:none}
+#challenge-game #record-video[aria-pressed=true]{
+  background:rgba(185,28,28,.94);border-color:#fca5a5;color:#fff;
+  box-shadow:0 0 0 1px rgba(248,113,113,.65),0 8px 24px rgba(185,28,28,.6)
+}
+#record-video[aria-pressed=true] .rec-dot{background:#fff;box-shadow:0 0 10px #fff;animation:rec-pulse 1s ease-in-out infinite}
+@keyframes rec-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.82)}}
+@media(prefers-reduced-motion:reduce){#record-video[aria-pressed=true] .rec-dot{animation:none}}
 #challenge-game[data-finish=dry] .instrument-copy{min-width:0}
 #challenge-game[data-finish=dry] #speed-hud,#challenge-game[data-finish=dry] #distance-hud{
   font:800 clamp(1rem,1.8vw,1.38rem)/1.12 ui-monospace,monospace;color:#fff
@@ -600,13 +684,17 @@ main #app-navigation button[aria-pressed=true]{
 @media(max-width:700px){
   main{width:100%;max-width:100vw;box-sizing:border-box}
   #challenge-game{width:100%;max-width:100vw;box-sizing:border-box}
-  main #masthead{box-sizing:border-box;width:100%;max-width:100%;padding:6px 8px;gap:4px 6px;flex-wrap:wrap}
+  main #masthead{box-sizing:border-box;width:100%;max-width:100%;padding:5px 8px;gap:5px 6px;flex-wrap:wrap}
   main .brand-sub{display:none}
-  main .brand-mark{width:20px;height:16px}
-  main .brand-lockup{gap:5px}
-  main #masthead h1{font-size:.86rem;letter-spacing:.02em}
-  main #app-navigation{gap:4px;flex-shrink:1;min-width:0}
-  main #app-navigation button{transform:none;padding:5px 6px;font-size:.64rem;letter-spacing:0;min-height:34px}
+  main .brand-mark{width:18px;height:14px}
+  main .brand-lockup{gap:5px;order:1}
+  main #masthead h1{font-size:.84rem;letter-spacing:.03em}
+  .masthead-right{display:contents}
+  #music-toggle{order:2;transform:none;padding:4px 8px;min-height:30px;min-width:34px}
+  #music-toggle>.music-inner{transform:none}
+  #music-toggle .music-text{display:none}
+  main #app-navigation{order:3;flex:1 0 100%;gap:4px;min-width:0}
+  main #app-navigation button{flex:1;transform:none;padding:5px 4px;font-size:.64rem;letter-spacing:0;min-height:32px;text-align:center}
   main #app-navigation button>*{transform:none}
 }
 @media(orientation:landscape) and (min-width:700px) and (max-height:540px){
@@ -621,6 +709,9 @@ main #app-navigation button[aria-pressed=true]{
   #challenge-game[data-finish=dry] .instrument{min-width:0;padding:5px 9px;gap:6px;transform:none}
   #challenge-game[data-finish=dry] .instrument>*{transform:none}
   #challenge-game[data-finish=dry] .instrument .hud-icon{display:none}
+  #record-video{padding:5px 10px;min-height:36px;font-size:.76rem;transform:none}
+  #record-video>.rec-inner{transform:none;gap:5px}
+  #record-video .rec-dot{width:8px;height:8px}
   #challenge-game[data-finish=dry] #speed-hud,#challenge-game[data-finish=dry] #distance-hud{font-size:.92rem}
   #challenge-game[data-finish=dry] .run-dock{width:min(86%,320px)!important}
   #challenge-game[data-finish=dry] #timing-help{font-size:.74rem;padding:3px 10px}
@@ -648,6 +739,147 @@ main #app-navigation button[aria-pressed=true]{
   background:var(--panel);border-color:var(--edge);box-shadow:none
 }
 #finish-card[data-outcome=fault]{border-top-color:#ff7786}
+/* Redesigned game-first arcade finish card */
+#finish-card{
+  width:min(94%,560px)!important;padding:16px 18px 12px!important;
+  background:linear-gradient(165deg,rgba(19,28,41,.96),rgba(11,17,27,.98))!important;
+  border:1px solid rgba(148,163,184,.26)!important;border-top:4px solid #38bdf8!important;
+  border-radius:12px!important;box-shadow:0 20px 44px rgba(0,0,0,.55)!important;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f1f5f9
+}
+#finish-card[data-tier=gold]{border-top-color:#facc15!important}
+#finish-card[data-tier=silver]{border-top-color:#38bdf8!important}
+#finish-card[data-tier=miss],#finish-card[data-tier=fault]{border-top-color:#f43f5e!important}
+.finish-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.finish-head-left{display:flex;align-items:center;gap:12px;min-width:0}
+.finish-medal{
+  width:46px;height:46px;border-radius:11px;flex:none;display:grid;place-items:center;
+  font-size:1.45rem;font-weight:900;color:#0b1119;
+  background:linear-gradient(135deg,#f1f5f9,#64748b);box-shadow:0 0 16px rgba(148,163,184,.38)
+}
+#finish-card[data-tier=gold] .finish-medal{background:linear-gradient(135deg,#fde047,#d97706);box-shadow:0 0 18px rgba(250,204,21,.48)}
+#finish-card[data-tier=miss] .finish-medal,#finish-card[data-tier=fault] .finish-medal{
+  background:linear-gradient(135deg,#fb7185,#be123c);color:#fff;box-shadow:0 0 18px rgba(244,63,94,.45)
+}
+.finish-titles{min-width:0}
+.finish-meta-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:2px}
+.finish-course-tag{font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7dd3fc}
+.finish-badge{
+  padding:2px 6px;border-radius:4px;font-size:.62rem;font-weight:850;letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(250,204,21,.18);color:#fde047;border:1px solid rgba(250,204,21,.42)
+}
+.finish-badge[hidden]{display:none}
+#finish-title{
+  margin:0!important;font-size:clamp(1.18rem,2.6vw,1.5rem);font-weight:900;font-style:italic;
+  letter-spacing:.03em;text-transform:uppercase;color:#fff;line-height:1.12
+}
+#finish-title:focus,#finish-title:focus-visible{outline:none!important;box-shadow:none!important}
+.finish-score{text-align:right;flex:none}
+#finish-distance{
+  margin:0!important;font:900 italic clamp(1.5rem,3.6vw,2.15rem)/1 ui-monospace,monospace!important;
+  color:#7dd3fc!important;letter-spacing:-.02em;font-variant-numeric:tabular-nums
+}
+#finish-card[data-tier=gold] #finish-distance{color:#fde047!important}
+#finish-card[data-tier=miss] #finish-distance,#finish-card[data-tier=fault] #finish-distance{color:#fda4af!important}
+.finish-delta{
+  display:inline-block;margin-top:5px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:800;
+  font-variant-numeric:tabular-nums;border:1px solid rgba(52,211,153,.38);background:rgba(16,185,129,.18);color:#6ee7b7
+}
+.finish-delta[hidden]{display:none}
+#finish-card[data-tier=gold] .finish-delta{border-color:rgba(250,204,21,.45);background:rgba(250,204,21,.16);color:#fde68a}
+#finish-card[data-tier=miss] .finish-delta,#finish-card[data-tier=fault] .finish-delta{
+  border-color:rgba(251,113,133,.42);background:rgba(244,63,94,.18);color:#fecdd3
+}
+.finish-bar-wrap{margin:0 0 13px}
+.finish-bar-wrap[hidden]{display:none}
+.finish-bar-track{
+  position:relative;height:13px;border-radius:999px;overflow:hidden;
+  background:rgba(10,16,26,.92);border:1px solid rgba(148,163,184,.24);
+  transition:box-shadow 260ms ease,border-color 260ms ease
+}
+.finish-bar-track.is-charging{border-color:rgba(96,165,250,.48);box-shadow:0 0 14px rgba(56,189,248,.18)}
+.finish-bar-track.is-charged{animation:finishTrackPop 340ms cubic-bezier(.16,1,.3,1)}
+#finish-card[data-tier=gold] .finish-bar-track.is-charged{box-shadow:0 0 16px rgba(250,204,21,.30);border-color:rgba(250,204,21,.55)}
+#finish-card[data-tier=miss] .finish-bar-track.is-charged{box-shadow:0 0 16px rgba(244,63,94,.28);border-color:rgba(251,113,133,.52)}
+.finish-bar-fill{
+  position:relative;height:100%;width:0;border-radius:999px;overflow:hidden;will-change:width;
+  background:linear-gradient(90deg,#38bdf8,#34d399)
+}
+.finish-bar-fill.is-charging::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(-55deg,rgba(255,255,255,.26) 0 10px,transparent 10px 22px);
+  background-size:32px 32px;animation:finishChargeStripes 360ms linear infinite
+}
+.finish-bar-fill::after{
+  content:'';position:absolute;top:0;right:0;bottom:0;width:14px;border-radius:999px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.92));
+  opacity:0;transition:opacity 200ms ease
+}
+.finish-bar-fill.is-charging::after{opacity:1;box-shadow:0 0 12px rgba(255,255,255,.85)}
+#finish-card[data-tier=gold] .finish-bar-fill{background:linear-gradient(90deg,#f59e0b,#fde047)}
+#finish-card[data-tier=miss] .finish-bar-fill{background:linear-gradient(90deg,#f97316,#ef4444)}
+.finish-bar-mark{position:absolute;top:0;bottom:0;width:2px;pointer-events:none;transition:transform 180ms ease,box-shadow 180ms ease}
+.finish-gold-mark{background:#fde047}
+.finish-target-mark{background:#fb7185}
+.finish-bar-mark.is-crossed{transform:scaleX(1.8);box-shadow:0 0 10px currentColor}
+.finish-gold-mark.is-crossed{color:#fde047}
+.finish-target-mark.is-crossed{color:#fb7185}
+@keyframes finishChargeStripes{from{background-position:0 0}to{background-position:32px 0}}
+@keyframes finishTrackPop{0%{transform:scaleY(1)}45%{transform:scaleY(1.16)}100%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){
+  .finish-bar-fill.is-charging::before,.finish-bar-track.is-charged{animation:none}
+}
+.finish-bar-labels{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;
+  font-size:.72rem;font-weight:700;color:#94a3b8;font-variant-numeric:tabular-nums
+}
+.finish-gold-label{color:#fde047}
+.finish-target-label{color:#fda4af}
+#finish-card .finish-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+#finish-card .finish-actions button{
+  min-height:42px;padding:8px 14px;border-radius:6px;transform:skewX(-10deg);
+  font-size:.82rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+  background:rgba(30,41,59,.88);border:1px solid rgba(148,163,184,.28);color:#f1f5f9;box-shadow:none
+}
+#finish-card .finish-actions button>*{display:inline-flex;align-items:center;gap:5px;transform:skewX(10deg)}
+#finish-card .finish-actions button::before{display:none!important;content:none!important}
+#finish-card .finish-actions button:hover:not(:disabled){background:rgba(51,65,85,.95);border-color:rgba(147,197,253,.52)}
+#finish-card #advance-campaign:not([hidden]),
+#finish-card:not(:has(#advance-campaign:not([hidden]))) #retry-challenge{
+  background:linear-gradient(180deg,#ef4444,#b91c1c)!important;color:#fff!important;
+  border:1px solid rgba(252,165,165,.48)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.28),inset 0 -3px #7f1d1d,0 6px 16px rgba(185,28,28,.4)!important;
+  font-weight:900
+}
+.finish-coach-details{margin-top:11px;padding-top:9px;border-top:1px solid rgba(148,163,184,.2)}
+.finish-coach-details>summary{
+  list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;
+  font-size:.76rem;font-weight:700;color:#94a3b8;padding:2px 0;user-select:none
+}
+.finish-coach-details>summary::-webkit-details-marker{display:none}
+.finish-coach-details>summary:hover{color:#7dd3fc}
+.finish-coach-details[open] .finish-caret{transform:rotate(180deg)}
+.finish-caret{display:inline-block;transition:transform 140ms ease}
+.finish-coach-body{margin-top:8px;display:flex;flex-direction:column;gap:7px}
+.finish-chips{display:flex;flex-wrap:wrap;gap:6px}
+.finish-chips:empty{display:none}
+.finish-chip{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;
+  font-size:.73rem;font-weight:700;background:rgba(30,41,59,.92);border:1px solid rgba(148,163,184,.25);color:#e2e8f0;
+  font-variant-numeric:tabular-nums
+}
+.finish-chip.is-gold{background:rgba(250,204,21,.14);border-color:rgba(250,204,21,.4);color:#fde68a}
+.finish-chip.is-tip{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.38);color:#bae6fd}
+.finish-chip.is-warn{background:rgba(244,63,94,.16);border-color:rgba(251,113,133,.38);color:#fecdd3}
+.finish-detail-text{margin:0!important;font-size:.78rem;color:#cbd5e1;line-height:1.4}
+.finish-detail-text:empty{display:none}
+#finish-card #finish-coach{margin:0!important;padding:7px 10px;border-radius:7px;font-size:.78rem;line-height:1.4}
+@media(max-width:560px){
+  #finish-card{padding:12px 13px 10px!important}
+  .finish-medal{width:38px;height:38px;font-size:1.2rem}
+  #finish-card .finish-actions button{transform:none;padding:7px 10px;font-size:.76rem;min-height:38px}
+  #finish-card .finish-actions button>*{transform:none}
+}
 #campaign-screen .courses button[aria-pressed=true],
 .speed-group button[aria-pressed=true]{
   background:var(--plate);color:white;border-color:#83bbf9
@@ -735,9 +967,11 @@ main #app-navigation button[aria-pressed=true]{
 </style><div id="entry-screen" role="dialog" aria-modal="true" aria-label="Rollamatic">
 <button id="studio-splash" type="button" aria-label="Tangibiliti Studio. Skip introduction" autofocus><span>TANGIBILITI<small>STUDIO</small></span></button>
 <div id="title-page" hidden>
-<h1 id="entry-title">ROLLA<span>MATIC</span></h1>
-<img src="assets/title-van.webp" width="1536" height="960" alt="White and blue test van with a red stripe">
-<button id="entry-play" type="button"><svg width="17" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M1 1L16 10 1 19Z"/></svg>PLAY</button>
+<h1 id="entry-title" class="sr-only">ROLLAMATIC</h1>
+<div class="title-stage">
+<img id="title-hero-img" src="assets/title-hero.jpg" width="1024" height="576" alt="Rollamatic — white and blue test van with helmeted capybara driver plunging down the proving-ground launch ramp">
+<button id="entry-play" type="button" aria-label="Play Game"><img id="entry-play-img" src="assets/play-game-btn.png" width="384" height="92" alt="Play Game"></button>
+</div>
 <small id="entry-version">v0.1.0</small>
 <button id="entry-sound" type="button" aria-label="Game sound" aria-pressed="true">
 <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path class="waves" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/><path class="muted" d="M16 9L22 15M22 9L16 15"/></svg>
@@ -749,11 +983,16 @@ main #app-navigation button[aria-pressed=true]{
 <svg class="brand-mark" viewBox="0 0 36 28" aria-hidden="true"><circle cx="14" cy="14" r="10.5" fill="none" stroke="#60a5fa" stroke-width="3"/><circle cx="14" cy="14" r="4" fill="#e2e8f0"/><path d="M18 6h8l7 8-7 8h-8l6-8z" fill="#d8232a"/></svg>
 <div class="brand-text"><h1>Rollamatic</h1><span class="brand-sub">Modular Physics Sandbox</span></div>
 </div>
+<div class="masthead-right">
 <nav id="app-navigation" aria-label="Game screens">
 <button id="campaign-link" type="button" aria-controls="campaign-screen" aria-pressed="false"><span>Campaign</span></button>
 <button id="garage-link" type="button" aria-controls="garage-screen" aria-pressed="false"><span>Garage</span></button>
 <button id="play-link" type="button" aria-controls="challenge-game" aria-pressed="true"><span>Proving Ground</span></button>
 </nav>
+<button id="music-toggle" type="button" aria-label="Background music" aria-pressed="true" title="Toggle background music">
+<span class="music-inner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path class="music-slash" d="M3 3l18 18" stroke="#f87171" stroke-width="2.4"/></svg><span class="music-text">Music</span></span>
+</button>
+</div>
 </header>
 <section id="campaign-screen" aria-labelledby="campaign-title" hidden>
 <div class="campaign-heading">
@@ -794,6 +1033,7 @@ main #app-navigation button[aria-pressed=true]{
 <span class="hud-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s6-5.7 6-11a6 6 0 1 0-12 0c0 5.3 6 11 6 11z"/><circle cx="12" cy="10" r="2.2" fill="currentColor"/></svg></span>
 <div class="instrument-copy"><span class="hud-label">Distance</span><span id="distance-hud">0.0 m</span></div>
 </div>
+<button id="record-video" type="button" aria-pressed="false" aria-label="Record gameplay canvas video" title="Record canvas video (.webm)"><span class="rec-inner"><span class="rec-dot" aria-hidden="true"></span><span id="record-label">Rec</span></span></button>
 <meter class="pressure-gauge" id="pressure-hud" min="0" max="1" value="0" aria-label="Applied brake pressure"></meter>
 </div>
 <div class="track-tools">
@@ -808,7 +1048,7 @@ main #app-navigation button[aria-pressed=true]{
 <div id="driver-controls">
 <button id="start-challenge" type="button">Start run</button>
 <div id="pedal-control" hidden>
-<button id="brake-pedal" type="button" aria-describedby="timing-help" disabled>Brake</button>
+<button id="brake-pedal" type="button" aria-describedby="timing-help" aria-pressed="false" disabled>Hold Brake</button>
 <button id="steer-button" type="button" aria-describedby="timing-help" hidden>Steer Left</button>
 <div id="steer-pair" class="steer-pair" hidden>
 <button id="steer-left" type="button" aria-describedby="timing-help" aria-pressed="false">&#9664; Steer Left</button>
@@ -816,19 +1056,51 @@ main #app-navigation button[aria-pressed=true]{
 </div>
 </div>
 </div>
-<p id="timing-help" class="field-help">Tap Brake once the front wheels cross the amber line.</p>
+<p id="timing-help" class="field-help">Hold Brake once the front wheels cross the amber line. Release to modulate.</p>
 </div>
 <div id="finish-card" hidden>
-<h3 id="finish-title" tabindex="-1"></h3>
-<p id="finish-distance"></p>
-<p id="finish-detail" class="field-help"></p>
-<p id="finish-coach" class="coach-tip" role="status" hidden></p>
-<div class="finish-actions">
-<button id="advance-campaign" type="button" hidden>Next round</button>
-<button id="retry-challenge" type="button">Retry</button>
-<button id="tune-challenge" type="button">Tune car</button>
-<button id="view-replay" type="button">View replay</button>
+<div class="finish-head">
+<div class="finish-head-left">
+<div id="finish-medal" class="finish-medal" aria-hidden="true">&#9733;</div>
+<div class="finish-titles">
+<div class="finish-meta-row">
+<span id="finish-course-tag" class="finish-course-tag">Dry Asphalt</span>
+<span id="finish-badge" class="finish-badge" hidden>New Best</span>
 </div>
+<h3 id="finish-title" tabindex="-1"></h3>
+</div>
+</div>
+<div class="finish-score">
+<p id="finish-distance"></p>
+<span id="finish-delta" class="finish-delta" hidden></span>
+</div>
+</div>
+<div id="finish-bar-wrap" class="finish-bar-wrap" hidden>
+<div class="finish-bar-track">
+<div id="finish-bar-fill" class="finish-bar-fill"></div>
+<div id="finish-gold-mark" class="finish-bar-mark finish-gold-mark" title="Gold threshold"></div>
+<div id="finish-target-mark" class="finish-bar-mark finish-target-mark" title="Target limit"></div>
+</div>
+<div class="finish-bar-labels">
+<span>0 m</span>
+<span id="finish-gold-label" class="finish-gold-label"></span>
+<span id="finish-target-label" class="finish-target-label"></span>
+</div>
+</div>
+<div class="finish-actions">
+<button id="advance-campaign" type="button" hidden><span>Next round</span></button>
+<button id="retry-challenge" type="button"><span>Retry</span></button>
+<button id="tune-challenge" type="button"><span>Tune</span></button>
+<button id="view-replay" type="button"><span>Replay</span></button>
+</div>
+<details id="finish-coach-details" class="finish-coach-details">
+<summary><span>Coach note</span><span class="finish-caret" aria-hidden="true">&#9662;</span></summary>
+<div class="finish-coach-body">
+<div id="finish-chips" class="finish-chips"></div>
+<p id="finish-detail" class="finish-detail-text"></p>
+<p id="finish-coach" class="coach-tip" role="status" hidden></p>
+</div>
+</details>
 </div>
 <details id="replay-panel">
 <summary>Replay &amp; telemetry</summary>
@@ -1007,7 +1279,7 @@ main #app-navigation button[aria-pressed=true]{
 <li>Compare stopping distances. Higher apply gain builds pressure faster when slip is below target. Higher release gain drops pressure faster above target. Large gains can make pressure and slip swing. Try an ABS-off run to see the difference.</li>
 </ol>
 </details></section>
-<p><small>Fictional game simulation with simplified longitudinal, steering, and body roll models.</small></p></div></section></div></main><script src="vendor/three.min.js"></script><script src="data/levels.js?v=20261213b"></script><script src="js/proving3d.js?v=20261213e"></script><script src="js/audio.js?v=20261212a"></script><script src="js/capybara-driver.js?v=20261213c"></script><script>
+<p><small>Fictional game simulation with simplified longitudinal, steering, and body roll models.</small></p></div></section></div></main><script src="vendor/three.min.js"></script><script src="data/levels.js?v=20261217d"></script><script src="js/proving3d.js?v=20261217e"></script><script src="js/audio.js?v=20261217c"></script><script src="js/capybara-driver.js?v=20261217d"></script><script>
 const $=id=>document.getElementById(id), roads={dry:[1,.16,.72],wet:[.65,.12,.64],snow:[.28,.1,.79],ice:[.12,.07,.65],sand:[.36,.20,.8]};
 const levelList = window.ROLLAMATIC_LEVELS || [];
 const levelById = new Map(levelList.map(l => [l.id, l]));
@@ -1238,8 +1510,8 @@ function createManeuverRun(road, build, calibration, demand, options = {}) {
         while (!done() && t + dt <= until + 1e-9) {
             if (setup.splitMu) {
                 // Split-μ physics: Left wheels on Dry (μ=1.0), Right wheels on Wet (μ=0.45)
-                const rate = abs ? (slip <= target ? gain : release) * (target - slip) * 4 : 10;
-                pressure = Math.max(0, Math.min(demand, pressure + rate * dt));
+                const rate = demand <= 0 ? -10 : (abs ? (slip <= target ? gain : release) * (target - slip) * 4 : 10);
+                pressure = demand <= 0 ? Math.max(0, pressure + rate * dt) : Math.max(0, Math.min(demand, pressure + rate * dt));
                 const slipDemand = Math.min(1, pressure * brakeTorque * .72);
                 slip += (slipDemand - slip) * 10 * dt;
                 const skid = Math.max(0, (slip - .18) / .82);
@@ -1298,8 +1570,8 @@ function createManeuverRun(road, build, calibration, demand, options = {}) {
                 const centripetalReq = v * v * kappaRef; // ramps from 0 to constant steady-state lateral-G plateau
                 const cornerDemand = Math.min(1, Math.abs(centripetalReq) / Math.max(1.0, baseLat * tireGrip));
 
-                const rate = abs ? (slip <= target ? gain : release) * (target - slip) * 4 : 10;
-                pressure = Math.max(0, Math.min(demand, pressure + rate * dt));
+                const rate = demand <= 0 ? -10 : (abs ? (slip <= target ? gain : release) * (target - slip) * 4 : 10);
+                pressure = demand <= 0 ? Math.max(0, pressure + rate * dt) : Math.max(0, Math.min(demand, pressure + rate * dt));
                 const slipDemand = Math.min(1, pressure * brakeTorque * (.65 + .20 * cornerDemand));
                 slip += (slipDemand - slip) * 10 * dt;
                 const skidThresh = roadSurf === 'dry' ? .20 : surfPeakSlip + .04;
@@ -1420,8 +1692,8 @@ function createManeuverRun(road, build, calibration, demand, options = {}) {
             const trackingForce = (targetLateral - lateralSpeed) * (setup.fishhook ? 4.5 : setup.highG ? 3.8 : 3.1);
             const cornerDemand = Math.min(1, Math.abs(trackingForce) / (setup.highG ? 7.8 : 5.5));
 
-            const rate = abs ? (slip <= target ? gain : release) * (target - slip) * 4 : 10;
-            pressure = Math.max(0, Math.min(demand, pressure + rate * dt));
+            const rate = demand <= 0 ? -10 : (abs ? (slip <= target ? gain : release) * (target - slip) * 4 : 10);
+            pressure = demand <= 0 ? Math.max(0, pressure + rate * dt) : Math.max(0, Math.min(demand, pressure + rate * dt));
             const roadSurf = levelById.get(road)?.surface || 'dry';
             const [surfPeakMu, surfPeakSlip, surfLockedFrac] = roads[roadSurf] || roads.dry;
             const slipDemand = Math.min(1, pressure * brakeTorque * (.65 + .20 * cornerDemand));
@@ -1766,9 +2038,19 @@ function describeBuild(build) {
     syncGarage3D(build);
 }
 
+const bumpyStart = 6, bumpyEnd = 90, bumpySpacing = 5, bumpyAmp = .16, bumpyVertLimitG = 1.0;
+const airtimeVertLimitG = 1.8, airImpactVy = 4.0;
+const vertLimitFor = road => road === 'bumpy' ? bumpyVertLimitG : road === 'airtime' ? airtimeVertLimitG : null;
+const tireVertTrans = {offRoad: .90, winter: .93, allSeason: .95, summer: .98, snowChains: 1.00, sport: 1.45};
+
 function bumpHeight(distance) {
-    if (distance < 8 || distance >= 64) return 0;
-    return .16 * Math.sin((distance - 8) * Math.PI / 7) ** 2;
+    if (distance < bumpyStart || distance >= bumpyEnd) return 0;
+    return bumpyAmp * Math.sin((distance - bumpyStart) * Math.PI / bumpySpacing) ** 2;
+}
+
+function bumpSlope(distance) {
+    if (distance < bumpyStart || distance >= bumpyEnd) return 0;
+    return bumpyAmp * (Math.PI / bumpySpacing) * Math.sin(2 * (distance - bumpyStart) * Math.PI / bumpySpacing);
 }
 
 function wavyHeight(distance) {
@@ -1786,20 +2068,30 @@ function bumpContact(distance, suspension, road = 'bumpy') {
     return 1 - bumpHeight(distance) * parts.suspension[suspension].stiffness / 7000;
 }
 
-const jumpRampMeters = 8;
-const jumpLipSeconds = jumpRampMeters / (100 / 3.6); // ~0.288 s
-const flightSeconds = 1.05; // Touchdown at ~29.2 m
+const jumpRampMeters = 11;
+const jumpLipHeight = 2.65; // tall curved stunt kicker lip (m)
+const landRampStart = 36;
+const landRampEnd = 46;
+const landRampHeight = 1.85; // sloped landing ramp crest height (m)
+const jumpGravity = 20.0; // tuned big-air arc peaking at ~4.30 m (~3x previous height)
+const jumpLipSeconds = jumpRampMeters / (100 / 3.6); // ~0.396 s
+const flightSeconds = landRampStart / (100 / 3.6); // ~1.296 s (touchdown on landing ramp crest at 36 m)
 const isAirborne = (road, elapsed) => road === 'airtime' && elapsed >= jumpLipSeconds && elapsed < flightSeconds;
+const landingRampHeight = distance => {
+    if (distance < landRampStart || distance >= landRampEnd) return 0;
+    const u = (landRampEnd - distance) / (landRampEnd - landRampStart);
+    return landRampHeight * u * u;
+};
 const flightHeight = (elapsed, distance = elapsed * (100 / 3.6)) => {
     if (elapsed < jumpLipSeconds) {
         const u = Math.max(0, Math.min(1, distance / jumpRampMeters));
-        return 1.15 * u * u;
+        return jumpLipHeight * u * u;
     }
-    if (elapsed >= flightSeconds) return 0;
+    if (elapsed >= flightSeconds) return landingRampHeight(distance);
     const tAir = elapsed - jumpLipSeconds;
     const T = flightSeconds - jumpLipSeconds;
-    const v0y = (0.5 * 9.81 * T * T - 1.15) / T;
-    return Math.max(0, 1.15 + v0y * tAir - 0.5 * 9.81 * tAir * tAir);
+    const v0y = (landRampHeight - jumpLipHeight + 0.5 * jumpGravity * T * T) / T;
+    return Math.max(0, jumpLipHeight + v0y * tAir - 0.5 * jumpGravity * tAir * tAir);
 };
 
 function createBrakingRun(road, target, gain, release, enabled, build, initialKph, demand, curve = customCurves.get(road), bias = .62, escEnabled = true) {
@@ -1816,6 +2108,13 @@ function createBrakingRun(road, target, gain, release, enabled, build, initialKp
     let uf = 0, ur = 0, pf = 0, pr = 0, aFilt = 0, x = 0, t = 0;
     let yaw = 0, yawRate = 0, latY = 0, latV = 0, roll = 0, escCorr = 0;
     let peakYaw = 0, peakLat = 0, oversteerSpin = false;
+    let vertZ = 0, vertVz = 0, peakVertG = 0, vertExceeded = false, airLanded = false;
+    const vertLimit = vertLimitFor(road);
+    const suspSpec = parts.suspension[build.suspension] ?? parts.suspension.balanced;
+    const tireVert = tireVertTrans[build.tire] ?? 1.0;
+    const vertKeff = suspSpec.stiffness * .48 * tireVert;
+    const vertCeff = suspSpec.damping * .44 * tireVert;
+    const cornerMass = mTotal * .25;
     let brakedInAir = isAirborne(road, 0) && demand > 0;
     let nextSample = sampleInterval;
     const a = [];
@@ -1843,7 +2142,7 @@ function createBrakingRun(road, target, gain, release, enabled, build, initialKp
         const decel = (ff + fr) / mTotal + plowingDrag;
         const absOn = enabled && !airborne && v_ > absMinSpeed;
         const rateFor = (u_, s_) => {
-            if (u_ > demand) return -(enabled ? release : 10);
+            if (u_ > demand) return demand <= 0 ? -10 : -(enabled ? release : 10);
             if (demand <= 0) return 0;
             if (airborne) return 10;
             if (absOn) return (s_ <= target ? gain : release) * (target - s_);
@@ -1913,6 +2212,29 @@ function createBrakingRun(road, target, gain, release, enabled, build, initialKp
             x += (v + newSpeed) * .5 * step;
             v = newSpeed;
             t = step === remaining ? timeout : t + step;
+            // Quarter-car vertical cabin vibration over washboard bumps & big-air touchdown impact
+            // (Comfort soft suspension + compliant non-Sport sidewalls keep cabin vertical shock inside limits)
+            if (road === 'bumpy') {
+                const zr = bumpHeight(x);
+                const vzr = v * bumpSlope(x);
+                const az = (vertKeff * (zr - vertZ) + vertCeff * (vzr - vertVz)) / cornerMass;
+                const vertG = Math.abs(az) / 9.81;
+                if (vertG > peakVertG) peakVertG = vertG;
+                if (peakVertG > bumpyVertLimitG) vertExceeded = true;
+                vertVz += az * step;
+                vertZ += vertVz * step;
+            } else if (road === 'airtime' && t >= flightSeconds) {
+                if (!airLanded) {
+                    airLanded = true;
+                    vertVz = -airImpactVy;
+                }
+                const az = (vertKeff * (0 - vertZ) + vertCeff * (0 - vertVz)) / cornerMass;
+                const vertG = Math.abs(az) / 9.81;
+                if (vertG > peakVertG) peakVertG = vertG;
+                if (peakVertG > airtimeVertLimitG) vertExceeded = true;
+                vertVz += az * step;
+                vertZ += vertVz * step;
+            }
             // Rear-lockup oversteer instability when brake bias is shifted rearward (<56% front) and rear axle locks first
             if (bias < .56 || Math.abs(yaw) > 1e-6) {
                 const sfNow = slipOf(v, wf), srNow = slipOf(v, wr);
@@ -1957,7 +2279,8 @@ function createBrakingRun(road, target, gain, release, enabled, build, initialKp
         },
         read() {
             return {x, t, a: a.at(-1)[0] === t ? a : [...a, sample()], stopped: v <= stopSpeed, brakedInAir,
-                oversteerSpin, peakYaw, peakLat, brakeBias: bias, escEnabled};
+                oversteerSpin, peakYaw, peakLat, brakeBias: bias, escEnabled,
+                peakVertG, vertLimit, vertExceeded};
         }
     };
 }
@@ -2376,7 +2699,7 @@ function renderCampaign() {
 function recordCampaignStop(attempt, run) {
     const road = attempt.road;
     if (run?.maneuver ? !run.passed :
-        (!run?.stopped || (attempt.road === 'airtime' && run.brakedInAir) || attempt.practice || !timedMissionTargets.has(road))) return;
+        (!run?.stopped || run.oversteerSpin || run.vertExceeded || (attempt.road === 'airtime' && run.brakedInAir) || attempt.practice || !timedMissionTargets.has(road))) return;
     campaign.best[road] = Math.min(campaign.best[road] ?? Infinity, run.x);
     saveCampaign();
     renderCampaign();
@@ -2386,6 +2709,7 @@ function missionResult(road, run, practice = customCurves.has(road), timed = fal
     if (run.maneuver) return run.passed ? 'Mission passed' : 'Mission target not met';
     if (!run.stopped) return 'Test timed out';
     if (run.oversteerSpin) return 'Oversteer spin — rear axle locked first';
+    if (timed && vertLimitFor(road) !== null && run.vertExceeded) return 'Vibration too high — soften suspension and avoid Sport tires.';
     if (timed && road === 'airtime' && run.brakedInAir) return 'Mission target not met — wait until touchdown before braking.';
     const target = (timed ? timedMissionTargets : missionTargets).get(road);
     if (target === undefined || practice) return 'Practice test';
@@ -2409,7 +2733,10 @@ function readBrakingSetup(initialKph = 80) {
 }
 
 function diagnoseRun(road, run, {timed = false, firstPedal, firstPedalDistance, passed} = {}) {
-    if (!run) return 'Tap Brake right as the front tires cross the amber 0 m line to record a valid stop.';
+    if (!run) {
+        const levelHint = coursePassCriteria(road)?.note;
+        return levelHint ? `Coach: ${levelHint}` : 'Coach: Hold Brake right as the front tires cross the amber 0 m line to record a valid stop.';
+    }
     const absOn = $('abs').checked;
     const escOn = $('esc').checked;
     const targetPct = Number($('target').value);
@@ -2452,6 +2779,31 @@ function diagnoseRun(road, run, {timed = false, firstPedal, firstPedalDistance, 
     }
     if (timed && road === 'airtime' && run.brakedInAir) {
         return 'Coach: Wait until the front wheels touch down past the green landing-zone line before pressing Brake.';
+    }
+    if (road === 'bumpy' || road === 'airtime') {
+        const vLimit = vertLimitFor(road);
+        const gTxt = (run.peakVertG ?? 0).toFixed(2);
+        const curSusp = selectedParts.suspension;
+        const curTire = selectedParts.tire;
+        const context = road === 'airtime' ? 'big-air landing' : 'washboard bumps';
+        const metricLabel = road === 'airtime' ? 'Landing impact' : 'Peak vertical vibration';
+        if (run.vertExceeded) {
+            if (curSusp !== 'comfort' && curTire === 'sport') {
+                return `Coach: ${metricLabel} hit ${gTxt} g (limit ${vLimit.toFixed(1)} g)! Both stiff suspension and low-profile Sport tires transmit harsh ${context} jolts — switch to Comfort (soft) suspension and a non-Sport tire in Garage.`;
+            }
+            if (curSusp !== 'comfort') {
+                return `Coach: ${metricLabel} hit ${gTxt} g (limit ${vLimit.toFixed(1)} g)! ${parts.suspension[curSusp]?.name ?? 'Stiff'} suspension is too firm for ${context} — switch to Comfort (soft) suspension and use a non-Sport tire in Garage.`;
+            }
+            return `Coach: ${metricLabel} hit ${gTxt} g (limit ${vLimit.toFixed(1)} g)! Low-profile Sport tires have stiff sidewalls even with Comfort suspension — swap to a non-Sport tire (Summer, All-season, Winter, or Off-road) in Garage.`;
+        }
+        if (passed) {
+            return road === 'airtime'
+                ? `Coach: Smooth big-air landing (${gTxt} g peak shock ≤ ${vLimit.toFixed(1)} g) — Comfort suspension and compliant non-Sport sidewalls soaked up the touchdown.`
+                : `Coach: Smooth washboard stop (${gTxt} g peak vibration ≤ ${vLimit.toFixed(1)} g) — Comfort suspension and compliant non-Sport tire sidewalls absorbed the bumps.`;
+        }
+    }
+    if (!passed && (road === 'wetSummerChallenge' || road === 'dryNoAbs')) {
+        return `Coach: ${coursePassCriteria(road).note}`;
     }
     if (timed && firstPedal !== undefined && firstPedal > 0.14 && !passed) {
         return `Coach: Coasting ${firstPedal.toFixed(2)} s after the 0 m line added ${firstPedalDistance.toFixed(1)} m — tap Brake right as the front tires hit the amber line.`;
@@ -3645,7 +3997,7 @@ function drawSandRuts(ctx, position) {
 }
 
 function drawBumps(ctx, trackLength) {
-    for (let distance = 11.5; distance < 64; distance += 7) {
+    for (let distance = bumpyStart + bumpySpacing * .5; distance < bumpyEnd; distance += bumpySpacing) {
         const x = distance * trackTravel / trackLength + frontAxle;
         polygon(ctx, [project(x - 3, -51), project(x + 3, -51),
             project(x + 3, 51), project(x - 3, 51)], '#c1a778');
@@ -3965,12 +4317,22 @@ function renderTrack(withSound = false, impactAge = null) {
             const panicThresh = window.CapybaraDriver?.thresholds.panicBrake ?? 0.65;
             const brakeLevel = Math.max(state.pedal, state.pressure);
             const moosePanic = Boolean(activeMoose) || playback.mooseHitIndex >= 0;
+            const airborneNow = isAirborne(road, elapsed);
+            const sinceAirLand = road === 'airtime' && elapsed >= flightSeconds ? elapsed - flightSeconds : -1;
+            const airImpactG = playback.peakVertG || 1.9;
+            const landingShock = sinceAirLand >= 0 && sinceAirLand < 1.15
+                ? Math.max(0.85, Math.min(2.3, airImpactG / 1.55)) * Math.exp(-sinceAirLand * 2.3)
+                : 0;
+            const landCaption = sinceAirLand >= 0 && sinceAirLand < 0.65 && !moosePanic
+                ? (airImpactG > airtimeVertLimitG ? 'Rough slam!!' : 'Touchdown!')
+                : undefined;
             updateDriverReaction({
                 phase: 'running', speed: state.speed / 3.6, brake: brakeLevel,
                 emergencyBrake: impactAge !== null || moosePanic || state.pedal >= panicThresh,
                 pressure: state.pressure, pitch: state.pitch, roll: state.roll, steer: steerSig,
                 slip: state.slip, bump: bumpVal, absActive: $('abs').checked && state.pressure > 0.1,
-                caption: moosePanic ? 'Moose!' : undefined
+                airborne: airborneNow, landingShock,
+                caption: moosePanic ? 'Moose!' : (airborneNow ? 'Airborne!' : landCaption)
             });
         }
     } else {
@@ -3990,6 +4352,42 @@ function stopSqueal() {
     sfx?.silenceContinuous();
 }
 
+const musicStorageKey = 'rollamatic-music';
+const readMusicPref = () => {
+    try { return localStorage.getItem(musicStorageKey) !== '0'; } catch { return true; }
+};
+const syncMusicToggleUI = () => {
+    const on = Boolean(sfx?.isMusicEnabled?.());
+    if ($('music-toggle')) {
+        $('music-toggle').setAttribute('aria-pressed', String(on));
+        $('music-toggle').title = on ? 'Mute background music' : 'Unmute background music';
+    }
+};
+const syncMusicState = () => {
+    if (!sfx?.setMusicState) return;
+    if (!$('entry-screen').hidden) {
+        sfx.setMusicState('menu');
+    } else if (!$('challenge-game').hidden) {
+        const st = $('challenge-game').dataset.state;
+        sfx.setMusicState(st === 'driving' ? 'driving' : 'ground');
+    } else {
+        sfx.setMusicState('garage');
+    }
+};
+sfx?.setMusicEnabled?.(readMusicPref());
+syncMusicToggleUI();
+if ($('music-toggle')) {
+    $('music-toggle').onclick = () => {
+        const next = !sfx?.isMusicEnabled?.();
+        sfx?.setMusicEnabled?.(next);
+        try { localStorage.setItem(musicStorageKey, next ? '1' : '0'); } catch {}
+        syncMusicToggleUI();
+        if (next && soundEnabled()) {
+            sfx?.unlock?.();
+            syncMusicState();
+        }
+    };
+}
 const soundEnabled = () => $('entry-sound').getAttribute('aria-pressed') === 'true';
 function updateSqueal(state, road, time) {
     const soundOn = !document.hidden && soundEnabled();
@@ -4033,8 +4431,9 @@ function setPlayback(run, road, build, timedRun, live = false) {
     playback.brakingDuration = run.t;
     playback.road = road;
     playback.timed = Boolean(timedRun);
+    playback.peakVertG = run.peakVertG ?? 0;
     const target = timedMissionTargets.get(road) ?? Infinity;
-    playback.driverResult = timedRun && !live ? ((run.maneuver ? run.passed : run.stopped && !run.oversteerSpin && run.x <= target && (road !== 'airtime' || !run.brakedInAir)) ? 'relief' : 'miss') : null;
+    playback.driverResult = timedRun && !live ? ((run.maneuver ? run.passed : run.stopped && !run.oversteerSpin && !run.vertExceeded && run.x <= target && (road !== 'airtime' || !run.brakedInAir)) ? 'relief' : 'miss') : null;
     playback.mooseList = run.mooseList ?? (maneuvers[road]?.twoLane ? createMooseSpawns(false) : null);
     playback.mooseHitIndex = run.hitMooseIndex ?? -1;
     playback.mooseHitAge = 0;
@@ -4243,7 +4642,83 @@ for (const slot of partSlots) {
     }
 }
 
+let finishBarAnimRaf = null;
+let finishBarAnimTimer = null;
+function stopFinishBarAnimation() {
+    if (finishBarAnimRaf !== null) {
+        cancelAnimationFrame(finishBarAnimRaf);
+        finishBarAnimRaf = null;
+    }
+    if (finishBarAnimTimer !== null) {
+        clearTimeout(finishBarAnimTimer);
+        finishBarAnimTimer = null;
+    }
+    const fill = $('finish-bar-fill');
+    const track = fill?.parentElement;
+    if (fill) fill.classList.remove('is-charging');
+    if (track) track.classList.remove('is-charging', 'is-charged');
+}
+
+function animateFinishBar(fillPct, finalMeters, heroText, goldPct, targetPct) {
+    stopFinishBarAnimation();
+    const fill = $('finish-bar-fill');
+    const distEl = $('finish-distance');
+    const track = fill?.parentElement;
+    const goldMark = $('finish-gold-mark');
+    const targetMark = $('finish-target-mark');
+    if (!fill) return;
+    fill.dataset.targetPct = fillPct.toFixed(1);
+    fill.dataset.targetMeters = Number.isFinite(finalMeters) ? finalMeters.toFixed(1) : '';
+    if (goldMark) goldMark.classList.remove('is-crossed');
+    if (targetMark) targetMark.classList.remove('is-crossed');
+    const finishNow = () => {
+        if (finishBarAnimRaf !== null) { cancelAnimationFrame(finishBarAnimRaf); finishBarAnimRaf = null; }
+        if (finishBarAnimTimer !== null) { clearTimeout(finishBarAnimTimer); finishBarAnimTimer = null; }
+        fill.style.width = `${fillPct.toFixed(1)}%`;
+        fill.classList.remove('is-charging');
+        if (track) {
+            track.classList.remove('is-charging');
+            track.classList.add('is-charged');
+        }
+        if (distEl) distEl.textContent = heroText;
+        if (goldMark) goldMark.classList.toggle('is-crossed', fillPct >= goldPct);
+        if (targetMark) targetMark.classList.toggle('is-crossed', fillPct >= targetPct);
+    };
+    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+        finishNow();
+        return;
+    }
+    const durationMs = 760;
+    let startTs = null;
+    fill.style.width = '0%';
+    fill.classList.add('is-charging');
+    if (track) track.classList.add('is-charging');
+    if (distEl && Number.isFinite(finalMeters)) distEl.textContent = '0.0 m';
+
+    const step = now => {
+        if (startTs === null) startTs = now;
+        const u = Math.max(0, Math.min(1, (now - startTs) / durationMs));
+        const eased = 1 - Math.pow(1 - u, 3);
+        const curPct = fillPct * eased;
+        fill.style.width = `${curPct.toFixed(1)}%`;
+        if (distEl && Number.isFinite(finalMeters)) {
+            distEl.textContent = u >= 1 ? heroText : `${(finalMeters * eased).toFixed(1)} m`;
+        }
+        if (goldMark) goldMark.classList.toggle('is-crossed', curPct >= goldPct);
+        if (targetMark) targetMark.classList.toggle('is-crossed', curPct >= targetPct);
+        if (u < 1) {
+            finishBarAnimRaf = requestAnimationFrame(step);
+        } else {
+            finishNow();
+        }
+    };
+    finishBarAnimRaf = requestAnimationFrame(step);
+    finishBarAnimTimer = setTimeout(finishNow, durationMs + 140);
+}
+
 function setChallengeState(state) {
+    if (state !== 'finish' && state !== 'fault') stopFinishBarAnimation();
     const driving = state === 'driving';
     const busy = driving || state === 'countdown';
     $('challenge-game').dataset.state = state;
@@ -4266,8 +4741,9 @@ function setChallengeState(state) {
     $('timing-help').textContent = maneuver ?
         maneuver.hint :
         $('road').value === 'airtime' ?
-            'Launch off the ramp, wait for front wheels to touch down past the green line, then tap Brake!' :
-            'Tap Brake once the front wheels cross the amber line.';
+            'Launch off the ramp, wait for front wheels to touch down past the green line, then hold Brake!' :
+            'Hold Brake once the front wheels cross the amber line. Release to modulate.';
+    syncMusicState();
 }
 
 function coursePassCriteria(road) {
@@ -4288,15 +4764,26 @@ function coursePassCriteria(road) {
         }
         if (m.rollLimit) pills.push(`Roll ≤ ${(m.rollLimit * 180 / Math.PI).toFixed(m.fishhook ? 1 : 0)}°`);
         if (lvl?.constraints?.label) pills.push(`Locked: ${lvl.constraints.label}`);
-        const note = m.splitMu ? 'Brake after 0 m & hold Counter-Steer Right to stay within the lateral limit.'
+        const note = m.splitMu ? 'Hold Brake after 0 m & hold Counter-Steer Right to stay within the lateral limit.'
             : m.fishhook ? `Tap Counter-Steer Left at ${m.counterLine ?? 24} m without exceeding the roll or lateral limit.`
             : m.twoLane ? 'Tap Steer Left / Right when a moose enters your lane.'
-            : m.braking ? `Wait for peak lateral G at the ${m.brakeLine ?? 13} m amber line inside the sweeping hook, then tap Brake.`
+            : m.braking ? `Wait for peak lateral G at the ${m.brakeLine ?? 13} m amber line inside the sweeping hook, then hold Brake.`
             : m.hint;
         return {name, pills, note};
     }
     if (road === 'airtime') {
-        return {name, pills: [`Stop ≤ ${target ?? 100} m`, 'Brake after touchdown'], note: 'Launch off the ramp, wait for front wheels to land, then tap Brake.'};
+        return {
+            name,
+            pills: [`Stop ≤ ${target ?? 110} m`, `Vibration ≤ ${airtimeVertLimitG.toFixed(1)} g`, 'Brake on landing ramp'],
+            note: 'Soar off the high ramp, keep landing shock ≤ 1.8 g (fit Comfort suspension & a non-Sport tire!), then hold Brake!'
+        };
+    }
+    if (road === 'bumpy') {
+        return {
+            name,
+            pills: [`Stop ≤ ${target ?? 90} m`, `Vibration ≤ ${bumpyVertLimitG.toFixed(1)} g`, `${lvl?.entryKph ?? 100}–0 km/h`],
+            note: 'Keep stopping distance ≤ 90 m and cabin vibration ≤ 1.0 g — fit Comfort (soft) suspension and a non-Sport tire!'
+        };
     }
     const basePills = target !== undefined ? [`Stop ≤ ${target} m`, `${lvl?.entryKph ?? 100}–0 km/h`] : ['Braking test'];
     if (lvl?.constraints?.label) basePills.push(`Locked: ${lvl.constraints.label}`);
@@ -4306,8 +4793,8 @@ function coursePassCriteria(road) {
         note: road === 'wetSummerChallenge'
             ? 'Summer tires are locked — beat 70 m using ABS calibration, Ceramic brakes & sharp timing!'
             : road === 'dryNoAbs'
-                ? 'ABS is locked OFF — avoid lockup with brake hardware & bias balance to stop under 52 m!'
-                : 'Tap Brake once the front wheels cross the amber 0 m line.'
+                ? 'ABS is locked OFF — press & release Hold Brake to threshold-brake (or tune brake hardware) under 52 m!'
+                : 'Hold Brake once the front wheels cross the amber 0 m line (release to modulate).'
     };
 }
 
@@ -4332,10 +4819,7 @@ function renderCountdownGoal(road) {
         span.textContent = p;
         pills.append(span);
     }
-    const note = document.createElement('span');
-    note.className = 'cg-note';
-    note.textContent = c.note;
-    el.append(eye, title, pills, note);
+    el.append(eye, title, pills);
 }
 
 function setCourseHeading(road) {
@@ -4346,7 +4830,8 @@ function setCourseHeading(road) {
         : m?.fishhook ? `${course} · Roll ≤ ${(m.rollLimit * 180 / Math.PI).toFixed(1)}° · Offset ≤ ±${m.limit.toFixed(1)} m`
         : m?.turnArc ? `${course} · Brake at ${m.brakeLine} m peak-G · Stop ≤ ${m.stopTarget} m`
         : m ? course
-        : road === 'airtime' ? 'Airborne Braking · Brake on landing · 100 m'
+        : road === 'airtime' ? `Airborne Braking · Stop ≤ ${targets.get(road) ?? 110} m · Vibration ≤ ${airtimeVertLimitG.toFixed(1)} g`
+        : road === 'bumpy' ? `Bumpy Asphalt · Stop ≤ ${targets.get(road)} m · Vibration ≤ ${bumpyVertLimitG.toFixed(1)} g`
         : targets.has(road) ? `${course} · Stop within ${targets.get(road)} m` : course;
     $('course-title').textContent = title;
     for (const courseId of campaignRoads) $(`${courseId}-round`).setAttribute('aria-pressed', road === courseId);
@@ -4356,22 +4841,125 @@ function setCourseHeading(road) {
 function showChallengeFinish(attempt, run, message) {
     const fault = !run;
     const target = timedMissionTargets.get(attempt.road);
+    const prevBest = campaign.best[attempt.road];
+    const prevPassed = coursePassed(attempt.road);
     const passed = run?.maneuver ? run.passed : run?.stopped && !attempt.practice && run.x <= target &&
-        !run.oversteerSpin && (attempt.road !== 'airtime' || !run.brakedInAir);
+        !run.oversteerSpin && !run.vertExceeded && (attempt.road !== 'airtime' || !run.brakedInAir);
     recordCampaignStop(attempt, run);
     setChallengeState(fault ? 'fault' : 'finish');
-    $('finish-card').dataset.outcome = passed ? 'pass' : 'miss';
+    const card = $('finish-card');
+    card.dataset.outcome = fault ? 'fault' : (passed ? 'pass' : 'miss');
     sfx?.playResult(passed ? 'pass' : 'miss');
     $('timing-status').textContent = '';
-    $('finish-title').textContent = fault ? 'Attempt faulted' :
-        ($('mission').textContent.startsWith('Mission target') ? 'Target missed' : $('mission').textContent);
-    $('finish-distance').textContent = run?.maneuver
-        ? (attempt.maneuver?.splitMu
-            ? `${run.x.toFixed(1)} m · Offset ${run.peakError.toFixed(1)} m / ±${attempt.maneuver.limit.toFixed(1)} m`
-            : attempt.maneuver?.fishhook
-                ? `Peak roll ${(run.peakRoll * 180 / Math.PI).toFixed(1)}° · Offset ${run.peakError.toFixed(1)} m / ±${attempt.maneuver.limit.toFixed(1)} m`
-                : `Peak roll ${(run.peakRoll * 180 / Math.PI).toFixed(1)}°`)
-        : run?.stopped ? `${run.x.toFixed(1)} m` : '';
+
+    // Determine medal tier & punchy game headline
+    const barTarget = target ?? attempt.maneuver?.stopTarget;
+    const goldThresh = run?.maneuver
+        ? (attempt.maneuver?.stopTarget ? attempt.maneuver.stopTarget * 0.85 : 46)
+        : (target !== undefined ? target * 0.85 : null);
+    const isGold = Boolean(passed && (
+        run?.maneuver
+            ? (!attempt.maneuver?.braking || (goldThresh !== null && run.x <= goldThresh))
+            : (goldThresh !== null && run.x <= goldThresh)
+    ));
+    const tier = fault ? 'fault' : (passed ? (isGold ? 'gold' : 'silver') : 'miss');
+    card.dataset.tier = tier;
+
+    const medalEl = $('finish-medal');
+    if (medalEl) medalEl.textContent = fault ? '!' : (passed ? '★' : '✕');
+    if ($('finish-course-tag')) $('finish-course-tag').textContent = courseNames[attempt.road] ?? attempt.road;
+
+    const improved = passed && (
+        !prevPassed ||
+        (run?.stopped && (prevBest === undefined || run.x < prevBest - 0.05))
+    );
+    const badgeEl = $('finish-badge');
+    if (badgeEl) {
+        badgeEl.textContent = isGold && !improved ? 'Gold Medal' : improved ? 'New Best' : '';
+        badgeEl.hidden = !badgeEl.textContent;
+    }
+
+    let headline;
+    if (fault) {
+        if (/boxes/i.test(message ?? '')) headline = 'Boxes Hit!';
+        else if (/False start/i.test(message ?? '')) headline = 'False Start!';
+        else if (/touch down|peak lateral/i.test(message ?? '')) headline = 'Too Early!';
+        else if (/moose/i.test(message ?? '')) headline = 'Moose Hit!';
+        else if (/Rollover/i.test(message ?? '')) headline = 'Rollover!';
+        else headline = 'Attempt Faulted';
+    } else if (passed) {
+        headline = isGold ? 'Gold Pass!' : 'Silver Pass!';
+    } else if (run?.oversteerSpin) {
+        headline = 'Spun Out!';
+    } else if (run?.vertExceeded) {
+        headline = 'Too Rough!';
+    } else if (run?.maneuver) {
+        headline = run.hitObstacle ? 'Boxes Hit!'
+            : run.offCourse ? 'Off Course!'
+            : run.unstable ? 'Lost Grip!'
+            : run.peakRoll > attempt.maneuver.rollLimit ? 'Roll Exceeded!'
+            : 'Target Missed!';
+    } else {
+        headline = 'Too Long!';
+    }
+    $('finish-title').textContent = headline;
+
+    // Hero score + compact delta pill
+    const deltaEl = $('finish-delta');
+    let heroText = '';
+    let deltaText = '';
+    if (fault) {
+        heroText = 'FAULT';
+        deltaText = barTarget !== undefined ? `Target ≤ ${barTarget} m` : 'Run stopped';
+    } else if (run?.maneuver) {
+        if (attempt.maneuver?.stopTarget) {
+            heroText = `${run.x.toFixed(1)} m`;
+            deltaText = `Offset ${run.peakError.toFixed(1)} / ±${attempt.maneuver.limit.toFixed(1)} m`;
+        } else {
+            heroText = `${(run.peakRoll * 180 / Math.PI).toFixed(1)}°`;
+            deltaText = attempt.maneuver?.twoLane
+                ? (passed ? 'All 4 dodged' : 'Moose hit')
+                : `Offset ${run.peakError.toFixed(1)} / ±${attempt.maneuver.limit.toFixed(1)} m`;
+        }
+    } else if (run?.stopped) {
+        heroText = `${run.x.toFixed(1)} m`;
+        const vLim = vertLimitFor(attempt.road);
+        if (run.vertExceeded && vLim !== null) {
+            deltaText = `Vibration ${(run.peakVertG ?? 0).toFixed(2)} g > ${vLim.toFixed(1)} g`;
+        } else if (vLim !== null && run.peakVertG !== undefined) {
+            deltaText = `Vibration ${run.peakVertG.toFixed(2)} g · ≤ ${vLim.toFixed(1)} g`;
+        } else if (target !== undefined && !attempt.practice) {
+            const d = run.x - target;
+            deltaText = `${d <= 0 ? '-' : '+'}${Math.abs(d).toFixed(1)} m ${d <= 0 ? 'inside' : 'over'}`;
+        }
+    }
+    $('finish-distance').textContent = heroText;
+    if (deltaEl) {
+        deltaEl.textContent = deltaText;
+        deltaEl.hidden = !deltaText;
+    }
+
+    // Visual stopping-distance bar (charges smoothly from left 0 -> final stopping distance)
+    const barWrap = $('finish-bar-wrap');
+    if (barWrap) {
+        const showBar = Boolean(!fault && run && barTarget !== undefined && !attempt.practice);
+        barWrap.hidden = !showBar;
+        if (showBar) {
+            const scaleMax = barTarget * 1.28;
+            const fillPct = Math.max(4, Math.min(100, (run.x / scaleMax) * 100));
+            const targetPct = (barTarget / scaleMax) * 100;
+            const goldVal = goldThresh ?? barTarget * 0.85;
+            const goldPct = (goldVal / scaleMax) * 100;
+            $('finish-gold-mark').style.left = `${goldPct.toFixed(1)}%`;
+            $('finish-target-mark').style.left = `${targetPct.toFixed(1)}%`;
+            $('finish-gold-label').textContent = `★ Gold ≤ ${goldVal.toFixed(1)} m`;
+            $('finish-target-label').textContent = `Target ${barTarget} m`;
+            animateFinishBar(fillPct, run.x, heroText, goldPct, targetPct);
+        } else {
+            stopFinishBarAnimation();
+        }
+    }
+
     let detail = message ?? '';
     if (run?.maneuver) {
         detail = `Peak lateral offset ${run.peakError.toFixed(1)} m (limit ±${attempt.maneuver.limit.toFixed(1)} m) · Peak sideslip ${(run.peakSideslip * 180 / Math.PI).toFixed(1)}°.`;
@@ -4385,14 +4973,21 @@ function showChallengeFinish(attempt, run, message) {
     }
     if (run?.stopped && target !== undefined && !attempt.practice) {
         const delta = run.x - target;
+        const vLim = vertLimitFor(attempt.road);
         detail = run.oversteerSpin
             ? `Rear-bias oversteer spin (${((run.peakYaw ?? 0) * 180 / Math.PI).toFixed(1)}° yaw) — rear wheels locked first under weight transfer. `
-            : `${Math.abs(delta).toFixed(1)} m ${delta <= 0 ? 'inside' : 'over'} the target. `;
+            : (run.vertExceeded && vLim !== null)
+                ? `${attempt.road === 'airtime' ? 'Landing impact' : 'Peak vertical vibration'} ${(run.peakVertG ?? 0).toFixed(2)} g exceeded the ${vLim.toFixed(1)} g limit (${Math.abs(delta).toFixed(1)} m ${delta <= 0 ? 'inside' : 'over'} target). `
+                : `${Math.abs(delta).toFixed(1)} m ${delta <= 0 ? 'inside' : 'over'} the target. `;
+        if (vLim !== null && !run.vertExceeded && run.peakVertG !== undefined) {
+            detail += `${attempt.road === 'airtime' ? 'Landing shock' : 'Peak vertical vibration'} ${run.peakVertG.toFixed(2)} g (limit ≤ ${vLim.toFixed(1)} g). `;
+        }
     }
     if (run && attempt.firstPedal !== undefined) {
         detail += ` Pedal applied ${attempt.firstPedal.toFixed(2)} s after the line (${attempt.firstPedalDistance.toFixed(1)} m coasting).`;
     }
     if (run?.stopped && attempt.road === 'airtime' && run.brakedInAir) detail += ' Wait for touchdown before braking.';
+
     const next = $('advance-campaign');
     next.hidden = true;
     next.onclick = null;
@@ -4404,29 +4999,68 @@ function showChallengeFinish(attempt, run, message) {
         wetGuide.step = 'idle';
     }
     syncWetGuidePointers();
-    $('retry-challenge').textContent = 'Retry';
+    $('retry-challenge').innerHTML = '<span>&#8634; Retry</span>';
     if (passed) {
         const nextRoad = campaignRoads[campaignRoads.indexOf(attempt.road) + 1];
         if (nextRoad) {
             next.hidden = false;
-            next.textContent = `Next: ${courseNames[nextRoad]}`;
+            next.innerHTML = `<span>Next: ${courseNames[nextRoad]} &#9654;</span>`;
             next.onclick = () => chooseCourse(nextRoad);
         } else {
             next.hidden = true;
         }
     }
+
+    // Build compact chips inside the collapsible bottom Coach note drawer
+    const chipsEl = $('finish-chips');
+    if (chipsEl) {
+        chipsEl.innerHTML = '';
+        const addChip = (text, cls = '') => {
+            const sp = document.createElement('span');
+            sp.className = 'finish-chip' + (cls ? ' ' + cls : '');
+            sp.textContent = text;
+            chipsEl.append(sp);
+        };
+        if (run && attempt.firstPedal !== undefined) {
+            addChip(`Reaction ${attempt.firstPedal.toFixed(2)} s`);
+        } else if (fault) {
+            addChip(attempt.noBrakeImpact ? 'No brake applied' : 'Faulted', 'is-warn');
+        }
+        if (passed && !isGold && goldThresh !== null && run?.stopped) {
+            addChip(`${Math.max(0.1, run.x - goldThresh).toFixed(1)} m from Gold`, 'is-gold');
+        } else if (passed && isGold) {
+            addChip('Gold pace!', 'is-gold');
+        } else if (attempt.road === 'wet' && !passed && selectedParts.tire === 'summer') {
+            addChip('Try All-season tires', 'is-tip');
+        } else if (attempt.road === 'snow' && !passed && selectedParts.tire !== 'snowChains') {
+            addChip('Try Snow Chains or lower ABS slip', 'is-tip');
+        } else if (vertLimitFor(attempt.road) !== null && run?.vertExceeded) {
+            if (selectedParts.suspension !== 'comfort' && selectedParts.tire === 'sport') addChip('Fit Comfort susp + non-Sport tire', 'is-tip');
+            else if (selectedParts.suspension !== 'comfort') addChip('Fit Comfort (soft) suspension', 'is-tip');
+            else addChip('Switch off Sport tires', 'is-tip');
+        } else if (attempt.road === 'sand' && !passed && selectedParts.tire !== 'offRoad') {
+            addChip('Try Off-road tires', 'is-tip');
+        }
+    }
+
     $('finish-detail').textContent = detail;
     const coachEl = $('finish-coach');
     if (coachEl) {
-        const tip = expCoachOverride ?? diagnoseRun(attempt.road, run, {
-            timed: true,
-            firstPedal: attempt.firstPedal,
-            firstPedalDistance: attempt.firstPedalDistance,
-            passed
-        });
-        coachEl.textContent = tip;
-        coachEl.hidden = !tip;
+        if (passed) {
+            coachEl.textContent = '';
+            coachEl.hidden = true;
+        } else {
+            const tip = expCoachOverride ?? diagnoseRun(attempt.road, run, {
+                timed: true,
+                firstPedal: attempt.firstPedal,
+                firstPedalDistance: attempt.firstPedalDistance,
+                passed
+            });
+            coachEl.textContent = tip;
+            coachEl.hidden = !tip;
+        }
     }
+    if ($('finish-coach-details')) $('finish-coach-details').open = false;
     $('tune-challenge').hidden = false;
     $('view-replay').hidden = fault;
     $('finish-title').focus({preventScroll: true});
@@ -4445,7 +5079,8 @@ function endApproach() {
     approach.attempt = null;
     approach.launchAt = null;
     $('brake-pedal').disabled = true;
-    $('brake-pedal').textContent = 'Brake';
+    $('brake-pedal').textContent = 'Hold Brake';
+    $('brake-pedal').setAttribute('aria-pressed', 'false');
     $('start-challenge').disabled = false;
     $('timing-status').textContent = '';
     $('playback').disabled = false;
@@ -4528,21 +5163,24 @@ function updateTimedBraking(attempt, seconds, demand) {
             attempt.applied = true;
             attempt.firstPedal = seconds;
             attempt.firstPedalDistance = attempt.engine.read().x;
-            $('brake-pedal').textContent = 'Braking';
-            $('brake-pedal').disabled = true;
         }
+        attempt.brakeHeld = demand > 0;
+        $('brake-pedal').textContent = demand > 0 ? 'Braking' : 'Hold Brake';
+        $('brake-pedal').setAttribute('aria-pressed', String(demand > 0));
     }
     const run = attempt.engine.read();
     if (!attempt.maneuver) attempt.trackLength = Math.max(attempt.trackLength, Math.ceil((run.x + 5) / 25) * 25);
     if (target !== undefined && run.x > target && attempt.impact === undefined) {
         attempt.impact = seconds;
-        if (!attempt.applied) {
-            attempt.noBrakeImpact = true;
-            attempt.engine.setDemand(1); // post-impact crash deceleration
-        }
+        attempt.brakeHeld = false;
+        attempt.brakePointerId = null;
+        if (!attempt.applied) attempt.noBrakeImpact = true;
+        attempt.engine.setDemand(1); // post-impact crash deceleration
         const hitSpeed = run.a.find(sample => sample[5] > target)?.[1] ?? run.a.at(-1)?.[1] ?? 50;
         sfx?.playImpact(hitSpeed);
         $('brake-pedal').disabled = true;
+        $('brake-pedal').textContent = 'Hold Brake';
+        $('brake-pedal').setAttribute('aria-pressed', 'false');
         $('timing-status').textContent = attempt.noBrakeImpact ? 'No brake applied — boxes hit!' : 'Boxes hit! Continuing to stop…';
     }
     const impactAge = attempt.impact !== undefined ? Math.max(0, seconds - attempt.impact) : null;
@@ -4562,8 +5200,12 @@ function updateTimedBraking(attempt, seconds, demand) {
         // Hold 1.0 s after standstill so the player sees the body pitch back and forth settling before pass/fail appears
         if (!attempt.settling) {
             attempt.settling = true;
+            attempt.brakeHeld = false;
+            attempt.brakePointerId = null;
             stopSqueal();
             $('brake-pedal').disabled = true;
+            $('brake-pedal').textContent = 'Hold Brake';
+            $('brake-pedal').setAttribute('aria-pressed', 'false');
             $('steer-button').disabled = true;
             setPlayback(run, attempt.road, attempt.build, attempt, true);
             drawTelemetry(run, attempt.maneuver?.speed ?? challengeKph);
@@ -4647,12 +5289,14 @@ function updateTimedBraking(attempt, seconds, demand) {
     }
     if (run.hitObstacle && attempt.maneuver?.stopTarget && attempt.impact === undefined) {
         attempt.impact = seconds;
-        if (!attempt.applied) {
-            attempt.noBrakeImpact = true;
-            attempt.engine.setDemand(1);
-        }
+        attempt.brakeHeld = false;
+        attempt.brakePointerId = null;
+        if (!attempt.applied) attempt.noBrakeImpact = true;
+        attempt.engine.setDemand(1);
         sfx?.playImpact(run.a.at(-1)?.[1] ?? 50);
         $('brake-pedal').disabled = true;
+        $('brake-pedal').textContent = 'Hold Brake';
+        $('brake-pedal').setAttribute('aria-pressed', 'false');
         $('timing-status').textContent = attempt.noBrakeImpact ? 'No brake applied — boxes hit!' : 'Boxes hit! Continuing to stop…';
     }
     if (attempt.maneuver?.stopTarget && attempt.impact !== undefined) {
@@ -4683,7 +5327,11 @@ function updateTimedBraking(attempt, seconds, demand) {
         renderTrack(false);
         return;
     }
-    const instruction = attempt.applied ? 'Braking to a stop.' : 'Brake now!';
+    const instruction = attempt.brakeHeld
+        ? ($('abs').checked ? 'Braking to a stop.' : 'Braking — release to avoid lockup!')
+        : attempt.applied
+            ? 'Brake released — coasting! Hold Brake to stop.'
+            : 'Hold Brake now!';
     const maneuverStatus = run.unstable ? ' Skidding.' : run.offCourse ? ' Outside the cones.' :
         run.peakRoll > attempt.maneuver?.rollLimit ? ' Roll limit exceeded.' :
             run.a.at(-1)[10] > 0 ? ' ESC active.' : '';
@@ -4714,7 +5362,8 @@ function updateTimedBraking(attempt, seconds, demand) {
         const lim = attempt.maneuver.limit.toFixed(1);
         const curY = run.a.at(-1)?.[7] ?? 0;
         const offTxt = `Offset ${Math.abs(curY).toFixed(1)} / ±${lim} m`;
-        if (!attempt.applied) mooseMessage = `Crossed 0 m — tap Brake, then hold Counter-Steer Right (${offTxt})`;
+        if (!attempt.applied) mooseMessage = `Crossed 0 m — hold Brake, then hold Counter-Steer Right (${offTxt})`;
+        else if (!attempt.brakeHeld) mooseMessage = `Brake released — coasting! Hold Brake to stop (${offTxt})`;
         else if (run.offCourse) mooseMessage = `Lateral offset exceeded ±${lim} m! Counter-steer earlier next run.`;
         else {
             mooseMessage = curY < -0.6 ? `Pulling LEFT — hold Counter-Steer Right! (${offTxt})` :
@@ -4727,8 +5376,10 @@ function updateTimedBraking(attempt, seconds, demand) {
         const gTxt = attempt.maneuver.peakLatG ? ` (~${attempt.maneuver.peakLatG.toFixed(2)} g)` : '';
         if (!attempt.applied) {
             mooseMessage = run.x >= bl - 1.5
-                ? `PEAK LATERAL G${gTxt} — BRAKE NOW!`
+                ? `PEAK LATERAL G${gTxt} — HOLD BRAKE NOW!`
                 : `Building lateral load into the hook… wait for the ${bl} m amber line!`;
+        } else if (!attempt.brakeHeld) {
+            mooseMessage = `Brake released — coasting in the hook! Hold Brake to stop.${maneuverStatus}`;
         } else if (run.handlingState === 'oversteer') {
             mooseMessage = `OVERSTEER! Tail stepping out (${(run.peakSideslip * 180 / Math.PI).toFixed(0)}° slip)${maneuverStatus}`;
         } else if (run.handlingState === 'understeer') {
@@ -4740,7 +5391,12 @@ function updateTimedBraking(attempt, seconds, demand) {
     const message = mooseMessage ?? (attempt.maneuver ? attempt.maneuver.hint + maneuverStatus :
         attempt.road === 'airtime' ? (run.t < jumpLipSeconds ? 'Climbing launch ramp… wait for touchdown!' :
         isAirborne(attempt.road, run.t) ? 'Airborne! Wait for front wheels to touch down…' :
-        (attempt.applied ? 'Touchdown · Braking to a stop!' : 'TOUCHDOWN — BRAKE NOW!')) :
+        run.vertExceeded ? `LANDING SHOCK EXCEEDED ${(run.peakVertG ?? 0).toFixed(2)} g (limit ${airtimeVertLimitG.toFixed(1)} g)!` :
+        (attempt.brakeHeld ? `Touchdown · Shock ${(run.peakVertG ?? 0).toFixed(2)} / ${airtimeVertLimitG.toFixed(1)} g · Braking!` :
+         attempt.applied ? 'Brake released — hold Brake to stop!' : `TOUCHDOWN — HOLD BRAKE! · Shock ${(run.peakVertG ?? 0).toFixed(2)} / ${airtimeVertLimitG.toFixed(1)} g`)) :
+        attempt.road === 'bumpy' ? (run.vertExceeded
+            ? `VIBRATION EXCEEDED ${(run.peakVertG ?? 0).toFixed(2)} g (limit ${bumpyVertLimitG.toFixed(1)} g)!`
+            : `${instruction} · Vibration ${(run.peakVertG ?? 0).toFixed(2)} / ${bumpyVertLimitG.toFixed(1)} g`) :
         isTransitionCourse(attempt.road) ?
         `${instruction} · ${courseNames[surfaceAt(attempt.road, run.x)]}` : instruction);
     if ($('timing-status').textContent !== message) $('timing-status').textContent = message;
@@ -4772,29 +5428,36 @@ function pressBrake(event) {
         updateTimedBraking(attempt, seconds);
         return;
     }
-    if (attempt.applied || (attempt.maneuver && !attempt.maneuver.braking)) return;
-    const seconds = (event.timeStamp - attempt.startedAt) / 1000 - launchSeconds;
-    if (seconds < 0) {
-        faultApproach('False start. The front wheels had not crossed the line.');
-        return;
-    }
-    if (attempt.road === 'airtime' && seconds < flightSeconds) {
-        faultApproach('Too early! Wait until the front wheels touch down in the landing zone.');
-        return;
-    }
-    if (attempt.maneuver?.turnArc && attempt.maneuver.brakeLine) {
-        const minBrakeSec = (attempt.maneuver.brakeLine - 1.5) / (attempt.maneuver.speed / 3.6);
-        if (seconds < minBrakeSec) {
-            faultApproach(`Too early! Wait until peak lateral G at the ${attempt.maneuver.brakeLine} m amber line in the turn.`);
+    if (attempt.brakeHeld || attempt.settling || attempt.impact !== undefined || attempt.rollover !== undefined ||
+        attempt.mooseHit !== undefined || (attempt.maneuver && !attempt.maneuver.braking)) return;
+    if (!attempt.engine || attempt.engine.done()) return;
+    const eventTs = typeof event?.timeStamp === 'number' && event.timeStamp > 0 ? event.timeStamp : performance.now();
+    const seconds = (eventTs - attempt.startedAt) / 1000 - launchSeconds;
+    if (!attempt.applied) {
+        if (seconds < 0) {
+            faultApproach('False start. The front wheels had not crossed the line.');
             return;
         }
+        if (attempt.road === 'airtime' && seconds < flightSeconds) {
+            faultApproach('Too early! Wait until the front wheels touch down in the landing zone.');
+            return;
+        }
+        if (attempt.maneuver?.turnArc && attempt.maneuver.brakeLine) {
+            const minBrakeSec = (attempt.maneuver.brakeLine - 1.5) / (attempt.maneuver.speed / 3.6);
+            if (seconds < minBrakeSec) {
+                faultApproach(`Too early! Wait until peak lateral G at the ${attempt.maneuver.brakeLine} m amber line in the turn.`);
+                return;
+            }
+        }
     }
+    const simSeconds = Math.max(attempt.engine.read().t, seconds);
     sfx?.unlock();
     sfx?.playBrakePedal();
     // Immediately interrupt rolling/descent expression on player brake input with forward braking G-lunge
+    const curSpeedKph = attempt.engine.read().a.at(-1)?.[1] ?? attempt.maneuver?.speed ?? challengeKph;
     updateDriverReaction({
         phase: 'running',
-        speed: (attempt.maneuver?.speed ?? challengeKph) / 3.6,
+        speed: curSpeedKph / 3.6,
         brake: 1,
         emergencyBrake: true,
         pressure: 1,
@@ -4802,7 +5465,22 @@ function pressBrake(event) {
         slip: 0.25,
         absActive: $('abs').checked
     });
-    updateTimedBraking(attempt, seconds, 1);
+    updateTimedBraking(attempt, simSeconds, 1);
+}
+
+function releaseBrake(event) {
+    const attempt = approach.attempt;
+    if (!attempt || !attempt.brakeHeld) return;
+    attempt.brakeHeld = false;
+    attempt.brakePointerId = null;
+    $('brake-pedal').textContent = 'Hold Brake';
+    $('brake-pedal').setAttribute('aria-pressed', 'false');
+    if (attempt.settling || attempt.impact !== undefined || attempt.rollover !== undefined ||
+        attempt.mooseHit !== undefined || !attempt.engine || attempt.engine.done()) return;
+    const eventTs = typeof event?.timeStamp === 'number' && event.timeStamp > 0 ? event.timeStamp : performance.now();
+    const rawSeconds = (eventTs - attempt.startedAt) / 1000 - launchSeconds;
+    const simSeconds = Math.max(attempt.engine.read().t, rawSeconds);
+    updateTimedBraking(attempt, simSeconds, 0);
 }
 
 function selectTestRoad(road) {
@@ -4839,10 +5517,13 @@ function prepareChallenge(road, start = false) {
         attempt.targetLane = 1;
         attempt.manualSteer = 0;
         attempt.countered = false;
+        attempt.brakeHeld = false;
+        attempt.brakePointerId = null;
         approach.attempt = attempt;
         $('start-challenge').disabled = true;
         $('brake-pedal').disabled = false;
-        $('brake-pedal').textContent = 'Brake';
+        $('brake-pedal').textContent = 'Hold Brake';
+        $('brake-pedal').setAttribute('aria-pressed', 'false');
         $('steer-button').disabled = false;
         $('steer-button').textContent = setup.maneuver?.fishhook ? 'Counter-Steer Left' :
             setup.maneuver?.splitMu ? 'Hold: Counter-Steer Right' : 'Steer Left';
@@ -4899,10 +5580,28 @@ if ($('steer-right')) {
     $('steer-right').onpointerdown = e => { e.preventDefault(); steerMooseDirection(1, e); };
     $('steer-right').onclick = e => { if (e.detail === 0) steerMooseDirection(1, e); };
 }
+$('brake-pedal').oncontextmenu = e => e.preventDefault();
+$('steer-button').oncontextmenu = e => e.preventDefault();
 $('brake-pedal').onpointerdown = event => {
-    if (event.isPrimary && event.button === 0) pressBrake(event);
+    if (event.pointerType === 'touch' || (event.isPrimary && event.button === 0)) {
+        event.preventDefault();
+        if (approach.attempt) approach.attempt.brakePointerId = event.pointerId;
+        try { event.currentTarget.setPointerCapture?.(event.pointerId); } catch {}
+        pressBrake(event);
+    }
 };
-$('brake-pedal').onclick = pressBrake;
+const releaseBrakePointer = event => {
+    const attempt = approach.attempt;
+    if (!attempt) return;
+    if (attempt.brakePointerId !== null && event?.pointerId !== undefined && event.pointerId !== attempt.brakePointerId) return;
+    releaseBrake(event);
+};
+$('brake-pedal').onpointerup = releaseBrakePointer;
+$('brake-pedal').onpointercancel = releaseBrakePointer;
+$('brake-pedal').onlostpointercapture = releaseBrakePointer;
+$('brake-pedal').onclick = event => {
+    if (event.detail === 0) pressBrake(event);
+};
 $('steer-button').onpointerdown = event => {
     event.preventDefault();
     const attempt = approach.attempt;
@@ -4928,6 +5627,8 @@ $('steer-button').onpointerleave = releaseSplitSteer;
 $('steer-button').onclick = event => {
     if (event.detail === 0 && !approach.attempt?.maneuver?.splitMu) pressBrake(event);
 };
+const isBrakeKey = e => e.key === ' ' || e.code === 'Space' || e.key === 'b' || e.key === 'B' || e.key === 'ArrowDown' || e.key === 's' || e.key === 'S';
+const isEditableTarget = el => Boolean(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable));
 window.addEventListener('keydown', e => {
     if (!$('entry-screen').hidden) {
         if (e.key === 'Escape') revealTitle();
@@ -4947,12 +5648,25 @@ window.addEventListener('keydown', e => {
         approach.attempt.manualSteer = 1;
         approach.attempt.engine?.setManualSteer?.(1);
     }
+    if (approach.attempt && (!approach.attempt.maneuver || approach.attempt.maneuver.braking) &&
+        !isEditableTarget(document.activeElement) && isBrakeKey(e)) {
+        e.preventDefault();
+        if (!e.repeat) pressBrake(e);
+    }
 });
 window.addEventListener('keyup', e => {
     if ((e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') && approach.attempt?.maneuver?.splitMu) {
         approach.attempt.manualSteer = 0;
         approach.attempt.engine?.setManualSteer?.(0);
     }
+    if (approach.attempt && (!approach.attempt.maneuver || approach.attempt.maneuver.braking) && isBrakeKey(e)) {
+        e.preventDefault();
+        releaseBrake(e);
+    }
+});
+window.addEventListener('blur', () => {
+    releaseBrake();
+    releaseSplitSteer();
 });
 function chooseCourse(road) {
     prepareChallenge(road);
@@ -4994,8 +5708,22 @@ function revealTitle() {
     $('studio-splash').hidden = true;
     $('title-page').hidden = false;
     $('entry-play').focus({preventScroll:true});
+    syncMusicState();
+    if (soundEnabled()) sfx?.unlock();
 }
-$('studio-splash').onclick = revealTitle;
+$('studio-splash').onclick = () => {
+    if (soundEnabled()) sfx?.unlock();
+    revealTitle();
+};
+// If browser blocked autoplay on the 2s auto-fade splash, start opening BGM on first gesture anywhere on the title page
+const unlockTitleAudio = () => {
+    if (!$('entry-screen').hidden && soundEnabled()) {
+        syncMusicState();
+        sfx?.unlock();
+    }
+};
+$('title-page').addEventListener('pointerdown', unlockTitleAudio);
+$('title-page').addEventListener('keydown', unlockTitleAudio);
 let splashTimer;
 requestAnimationFrame(() => {
     if ($('studio-splash').hidden || $('entry-screen').hidden) return;
@@ -5018,6 +5746,7 @@ $('entry-play').onclick = () => {
     sfx?.unlock();
     sfx?.playPartClick();
     showGameScreen('ground');
+    syncMusicState();
     $('start-challenge').focus({preventScroll:true});
 };
 
@@ -5029,6 +5758,7 @@ function showGameScreen(screen) {
         $(panel).hidden = name !== screen;
         $(button).setAttribute('aria-pressed', String(name === screen));
     }
+    if (screen !== 'ground' && canvasRecorder.active) stopCanvasRecording();
     if (screen === 'garage') {
         const useClassic = new URLSearchParams(location.search).get('renderer') === 'classic';
         if (!garage3D && window.createGarage3D && $('garage-3d') && !useClassic) {
@@ -5047,6 +5777,7 @@ function showGameScreen(screen) {
             sfx?.stopBenchAudio?.();
         }
     }
+    syncMusicState();
 }
 
 let garageGoalRoad = null;
@@ -5639,6 +6370,187 @@ setCourseHeading('dry');
 setChallengeState('ready');
 renderCampaign();
 $('timing-status').textContent = 'Ready on the launch platform.';
+const canvasRecorder = {
+    active: false,
+    recorder: null,
+    stream: null,
+    sourceCanvas: null,
+    chunks: [],
+    startedAt: 0,
+    timer: null,
+    savedTimer: null,
+    lastBlob: null,
+    lastFilename: '',
+    mimeType: ''
+};
+
+function pickRecorderMime() {
+    if (typeof MediaRecorder === 'undefined') return '';
+    const candidates = [
+        'video/webm;codecs=vp8',
+        'video/webm;codecs=vp9',
+        'video/webm',
+        'video/mp4'
+    ];
+    for (const type of candidates) {
+        try {
+            if (typeof MediaRecorder.isTypeSupported !== 'function' || MediaRecorder.isTypeSupported(type)) return type;
+        } catch {}
+    }
+    return '';
+}
+
+function activeRecordCanvas() {
+    const c3d = $('track-3d');
+    const webglOn = $('challenge-game')?.dataset.webgl === 'on';
+    if ((proving3D?.active || (proving3D && webglOn)) && c3d && c3d.width > 0 && c3d.height > 0) return c3d;
+    return $('track');
+}
+
+function formatRecTime(seconds) {
+    const total = Math.max(0, Math.floor(seconds));
+    const mins = Math.floor(total / 60);
+    const secs = String(total % 60).padStart(2, '0');
+    return `${mins}:${secs}`;
+}
+
+function syncRecordButton(labelOverride = null) {
+    const btn = $('record-video');
+    const lbl = $('record-label');
+    if (!btn || !lbl) return;
+    const supported = typeof MediaRecorder !== 'undefined' && typeof HTMLCanvasElement !== 'undefined' &&
+        typeof HTMLCanvasElement.prototype.captureStream === 'function';
+    if (!supported) {
+        btn.disabled = true;
+        btn.setAttribute('aria-pressed', 'false');
+        lbl.textContent = 'No Rec';
+        btn.title = 'Canvas video recording is not supported in this browser';
+        return;
+    }
+    btn.disabled = false;
+    btn.setAttribute('aria-pressed', String(canvasRecorder.active));
+    if (canvasRecorder.active) {
+        const elapsed = (performance.now() - canvasRecorder.startedAt) / 1000;
+        lbl.textContent = formatRecTime(elapsed);
+        btn.setAttribute('aria-label', `Stop recording canvas video (${lbl.textContent})`);
+        btn.title = 'Click to stop recording and download clip';
+    } else {
+        lbl.textContent = labelOverride ?? 'Rec';
+        btn.setAttribute('aria-label', 'Record gameplay canvas video');
+        btn.title = 'Record 3D gameplay view (.webm)';
+    }
+}
+
+function startCanvasRecording() {
+    if (canvasRecorder.active) return true;
+    const src = activeRecordCanvas();
+    if (!src || typeof src.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+        syncRecordButton();
+        return false;
+    }
+    if (canvasRecorder.savedTimer) {
+        clearTimeout(canvasRecorder.savedTimer);
+        canvasRecorder.savedTimer = null;
+    }
+    try {
+        // Record the live 3D WebGL canvas (#track-3d) directly — zero readback stall, full native resolution
+        const stream = src.captureStream(30);
+        const mimeType = pickRecorderMime();
+        const options = mimeType ? {mimeType, videoBitsPerSecond: 6_000_000} : {videoBitsPerSecond: 6_000_000};
+        const recorder = new MediaRecorder(stream, options);
+        canvasRecorder.chunks = [];
+        canvasRecorder.stream = stream;
+        canvasRecorder.sourceCanvas = src;
+        canvasRecorder.recorder = recorder;
+        canvasRecorder.mimeType = recorder.mimeType || mimeType || 'video/webm';
+        canvasRecorder.startedAt = performance.now();
+        canvasRecorder.active = true;
+
+        recorder.ondataavailable = event => {
+            if (event.data && event.data.size > 0) canvasRecorder.chunks.push(event.data);
+        };
+        recorder.onstop = () => {
+            if (canvasRecorder.timer) {
+                clearInterval(canvasRecorder.timer);
+                canvasRecorder.timer = null;
+            }
+            const usedStream = canvasRecorder.stream;
+            canvasRecorder.stream = null;
+            canvasRecorder.recorder = null;
+            canvasRecorder.active = false;
+            if (usedStream) usedStream.getTracks().forEach(track => track.stop());
+
+            const blob = new Blob(canvasRecorder.chunks, {type: canvasRecorder.mimeType || 'video/webm'});
+            canvasRecorder.lastBlob = blob;
+            const ext = (canvasRecorder.mimeType || '').includes('mp4') ? 'mp4' : 'webm';
+            const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+            const roadId = ($('road')?.value || 'run').replace(/[^a-z0-9_-]/gi, '');
+            const filename = `rollamatic-${roadId}-${stamp}.${ext}`;
+            canvasRecorder.lastFilename = filename;
+            if (blob.size > 0) {
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                link.style.display = 'none';
+                document.body.append(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+                syncRecordButton('Saved');
+                canvasRecorder.savedTimer = setTimeout(() => {
+                    canvasRecorder.savedTimer = null;
+                    if (!canvasRecorder.active) syncRecordButton();
+                }, 1800);
+            } else {
+                syncRecordButton();
+            }
+        };
+        recorder.onerror = () => {
+            if (canvasRecorder.active) stopCanvasRecording();
+        };
+        recorder.start(250);
+        syncRecordButton();
+        canvasRecorder.timer = setInterval(() => {
+            if (canvasRecorder.active) syncRecordButton();
+        }, 250);
+        return true;
+    } catch {
+        canvasRecorder.active = false;
+        syncRecordButton();
+        return false;
+    }
+}
+
+function stopCanvasRecording() {
+    if (!canvasRecorder.active && !canvasRecorder.recorder) return;
+    if (canvasRecorder.timer) {
+        clearInterval(canvasRecorder.timer);
+        canvasRecorder.timer = null;
+    }
+    const rec = canvasRecorder.recorder;
+    canvasRecorder.active = false;
+    if (rec && rec.state !== 'inactive') {
+        try { rec.stop(); } catch { syncRecordButton(); }
+    } else {
+        if (canvasRecorder.stream) {
+            canvasRecorder.stream.getTracks().forEach(track => track.stop());
+            canvasRecorder.stream = null;
+        }
+        canvasRecorder.recorder = null;
+        syncRecordButton();
+    }
+}
+
+if ($('record-video')) {
+    $('record-video').onclick = event => {
+        if (canvasRecorder.active) stopCanvasRecording();
+        else startCanvasRecording();
+        if (event?.detail > 0) $('record-video').blur();
+    };
+    syncRecordButton();
+}
+
 renderApproach(0, {road: 'dry', build: readBuild(), startedAt: null, trackLength: 125});
 $('playback').disabled = true;
 </script></html>

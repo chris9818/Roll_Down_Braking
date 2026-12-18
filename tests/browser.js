@@ -39,7 +39,10 @@ async function verifyPrototype() {
     const visible = id => $(id).getBoundingClientRect().height > 0;
     if (visible('studio-splash')) click('studio-splash');
     assert(visible('entry-screen') && visible('entry-play') && !visible('studio-splash') &&
-        document.querySelector('main').inert, 'Title opens with gameplay controls inactive');
+        $('title-hero-img')?.getAttribute('src') === 'assets/title-hero.jpg' &&
+        $('entry-play-img')?.getAttribute('src') === 'assets/play-game-btn.png' &&
+        sfx.getOpeningBgmSrc().includes('opening-idle.mp3') && sfx.getMusicState() === 'menu' &&
+        document.querySelector('main').inert, 'Title opens with hero artwork, opening idle BGM, and gameplay controls inactive');
     const initialSound = soundEnabled();
     click('entry-sound');
     assert(soundEnabled() !== initialSound, 'Title sound control toggles game audio');
@@ -308,7 +311,7 @@ async function verifyPrototype() {
     click('ice-round');
     click('start-challenge');
     finishTimed(launchSeconds + .1);
-    assert(coursePassed('ice') && readCampaign().best.ice <= 360 && $('finish-title').textContent === 'Mission passed',
+    assert(coursePassed('ice') && readCampaign().best.ice <= 360 && /Pass!$/.test($('finish-title').textContent),
         'Ice records a passing 100 km/h stop');
     click('advance-campaign');
     assert($('road').value === 'mixed' && !approach.attempt, 'Passing Ice offers Dry → Wet as the next round');
@@ -359,49 +362,111 @@ async function verifyPrototype() {
 
     click('advance-campaign');
     assert($('road').value === 'bumpy', 'Bumpy Asphalt follows Grip Patches');
+    assert(!$('countdown-goal').querySelector('.cg-note'),
+        'Level target card omits spoiler hint text before Start on all levels');
     const bumpyComfort = simulate('bumpy', .15, 6, 5, true, {...recommended, suspension: 'comfort'}, 100);
     const bumpySport = simulate('bumpy', .15, 6, 5, true, {...recommended, suspension: 'sport'}, 100);
+    const bumpyBalanced = simulate('bumpy', .15, 6, 5, true, recommended, 100);
+    const bumpyComfortSportTire = simulate('bumpy', .15, 6, 5, true, {...recommended, suspension: 'comfort', tire: 'sport'}, 100);
+    assert(bumpHeight(8.5) > .15 && bumpHeight(88.5) > .15,
+        'Bumpy Asphalt washboard bumps extend densely all the way to the 90 m boxes');
     assert(bumpyComfort.stopped && bumpyComfort.x > dry.x && bumpyComfort.x < bumpySport.x &&
-        bumpContact(11.5, 'comfort') > bumpContact(11.5, 'sport'),
-        'Bumps reduce contact and the suspension affects the stopping distance');
+        bumpContact(8.5, 'comfort') > bumpContact(8.5, 'sport') &&
+        !bumpyComfort.vertExceeded && bumpyBalanced.vertExceeded && bumpySport.vertExceeded && bumpyComfortSportTire.vertExceeded,
+        'Bumpy Asphalt enforces vertical vibration <= 1.0 g (requires Comfort suspension and a non-Sport tire)');
     click('start-challenge');
     finishTimed(launchSeconds + .1);
-    assert(coursePassed('bumpy'), 'Bumpy Asphalt is playable and achievable');
+    assert(!coursePassed('bumpy') && $('finish-title').textContent === 'Too Rough!' &&
+        /Comfort/i.test($('finish-coach').textContent) && /non-Sport/i.test($('finish-coach').textContent),
+        'Default Balanced suspension fails Bumpy Asphalt on vibration and coaches Comfort suspension + non-Sport tire');
+    fit('suspension', 'comfort');
+    fit('tire', 'sport');
+    click('retry-challenge');
+    click('start-challenge');
+    finishTimed(launchSeconds + .1);
+    assert(!coursePassed('bumpy') && $('finish-title').textContent === 'Too Rough!' &&
+        /Sport/i.test($('finish-coach').textContent),
+        'Sport tires still fail Bumpy Asphalt vibration even with Comfort suspension');
+    fit('tire', 'summer');
+    click('retry-challenge');
+    click('start-challenge');
+    finishTimed(launchSeconds + .1);
+    assert(coursePassed('bumpy') && /Pass!$/.test($('finish-title').textContent),
+        'Bumpy Asphalt passes with Comfort suspension and a non-Sport tire');
+    fit('suspension', 'balanced');
 
     click('advance-campaign');
     assert($('road').value === 'airtime', 'Airborne Braking follows Bumpy Asphalt');
+    // Verify full 18-configuration matrix (3 suspensions x 6 tires): ONLY Comfort + non-Sport tires stay <= 1.8 g
+    for (const suspId of Object.keys(parts.suspension)) {
+        for (const tireId of Object.keys(parts.tire)) {
+            const sim = simulate('airtime', .15, 6, 5, true, {...recommended, suspension: suspId, tire: tireId}, 100);
+            const expectPassVert = suspId === 'comfort' && tireId !== 'sport';
+            assert(sim.vertLimit === airtimeVertLimitG && sim.vertExceeded === !expectPassVert,
+                `Airborne landing shock (${suspId}/${tireId}: ${sim.peakVertG.toFixed(2)} g vs ${airtimeVertLimitG} g) matches expected ${expectPassVert ? 'PASS' : 'FAIL'}`);
+            if (expectPassVert && tireId !== 'snowChains') {
+                assert(sim.stopped && sim.x <= 110,
+                    `Airborne passing setup (${suspId}/${tireId}) stops inside 110 m (${sim.x.toFixed(1)} m)`);
+            }
+        }
+    }
     click('start-challenge');
     pressPedal(launchSeconds + .5);
-    assert($('finish-title').textContent === 'Attempt faulted' && /touch down/.test($('finish-detail').textContent),
+    assert($('finish-card').dataset.outcome === 'fault' && $('finish-title').textContent === 'Too Early!' && /touch down/.test($('finish-detail').textContent),
         'Braking in mid-air before touchdown faults the run');
+    click('retry-challenge');
+    click('start-challenge');
+    finishTimed(launchSeconds + flightSeconds + .05);
+    assert(!coursePassed('airtime') && $('finish-title').textContent === 'Too Rough!' &&
+        /Comfort/i.test($('finish-coach').textContent) && /non-Sport/i.test($('finish-coach').textContent),
+        'Default Balanced suspension fails Airborne Braking on landing shock (> 1.8 g) and coaches Comfort + non-Sport tire');
+    fit('suspension', 'comfort');
+    fit('tire', 'sport');
+    click('retry-challenge');
+    click('start-challenge');
+    finishTimed(launchSeconds + flightSeconds + .05);
+    assert(!coursePassed('airtime') && $('finish-title').textContent === 'Too Rough!' &&
+        /Sport/i.test($('finish-coach').textContent),
+        'Sport tires still fail Airborne Braking landing shock even with Comfort suspension');
+    fit('tire', 'summer');
     click('retry-challenge');
     click('start-challenge');
     const flightAttempt = approach.attempt;
     updateTimedBraking(flightAttempt, .6);
-    assert(flightAttempt.engine.read().a.at(-1)[1] === 100 && flightHeight(.6) > 0,
-        'The car launches off the kicker ramp into airborne flight');
+    assert(flightAttempt.engine.read().a.at(-1)[1] === 100 && flightHeight(.8) > 3.8 &&
+        flightHeight(flightSeconds, 36) > 1.5 && flightHeight(flightSeconds + .5, 46) === 0,
+        'The car launches off the tall ramp into big-air flight (>3.8 m apex) and descends the sloped landing ramp');
     pressPedal(launchSeconds + flightSeconds + .05);
     updateTimedBraking(flightAttempt, flightSeconds + .2);
     assert(flightAttempt.engine.read().a.at(-1)[1] < 100 &&
         flightAttempt.engine.read().a.at(-1)[6] === 1,
         'Braking right after touchdown restores grip and decelerates');
     updateTimedBraking(flightAttempt, 91);
-    assert(coursePassed('airtime'), 'Airborne Braking is playable and achievable when braking on landing');
+    assert(coursePassed('airtime') && /Pass!$/.test($('finish-title').textContent),
+        'Airborne Braking passes with Comfort suspension and a non-Sport tire when braking on landing');
     const flightBest = campaign.best.airtime;
     click('retry-challenge');
     click('start-challenge');
     finishTimed(launchSeconds + flightSeconds + .65);
-    assert($('finish-title').textContent === 'Attempt faulted' && campaign.best.airtime === flightBest,
+    assert($('finish-card').dataset.outcome === 'fault' && $('finish-title').textContent === 'Boxes Hit!' && campaign.best.airtime === flightBest,
         'Braking too late after touchdown hits the boxes without changing the record');
+    fit('suspension', 'balanced');
 
     click('sand-round');
     const sand = reference('sand');
     const sandOffRoad = simulate('sand', .15, 6, 5, true, {...recommended, tire: 'offRoad'}, 100);
-    assert(sand.stopped && sand.x > dry.x && sandOffRoad.x < sand.x,
-        'Loose Sand changes stopping distance and rewards off-road tires');
+    assert(sand.stopped && sand.x > 130 && sandOffRoad.x < 130,
+        'Loose Sand (<= 130 m) requires Off-road tires on default settings');
+    for (const tireId of Object.keys(parts.tire)) {
+        const sim = simulate('sand', .15, 6, 5, true, {...recommended, tire: tireId}, 100);
+        assert(tireId === 'offRoad' ? sim.x <= 130 : sim.x > 130,
+            `Loose Sand <= 130 m: ${tireId} stops in ${sim.x.toFixed(1)} m`);
+    }
+    fit('tire', 'offRoad');
     click('start-challenge');
     finishTimed(launchSeconds + .1);
-    assert(coursePassed('sand'), `Loose Sand is playable and achievable (${result()})`);
+    assert(coursePassed('sand'), `Loose Sand is playable and achievable on Off-road tires (${result()})`);
+    fit('tire', 'summer');
 
     const normalCalibration = {abs: true, esc: true, target: .15, gain: 6, release: 5};
     function driveManeuver(road, build = recommended, calibration = normalCalibration, brake = true) {
@@ -444,7 +509,7 @@ async function verifyPrototype() {
         }
         updateTimedBraking(attempt, 91);
         const result = attempt.engine.read();
-        assert(result.passed && coursePassed(road) && $('finish-title').textContent === 'Mission passed',
+        assert(result.passed && coursePassed(road) && /Pass!$/.test($('finish-title').textContent),
             `${road} passes under the automatic driver (${result.peakError.toFixed(2)} m, ${(result.peakRoll * 180 / Math.PI).toFixed(2)}°, ${result.x.toFixed(2)} m)`);
         assert(result.a.some(sample => Math.abs(sample[7]) > 1) && result.a.some(sample => Math.abs(sample[8]) > .05),
             `${road} records lateral motion and heading under automatic steering`);
@@ -464,7 +529,7 @@ async function verifyPrototype() {
     click('brakeLeft-round');
     click('start-challenge');
     pressPedal(launchSeconds + .15);
-    assert($('finish-title').textContent === 'Attempt faulted' && /peak lateral G/.test($('finish-detail').textContent),
+    assert($('finish-card').dataset.outcome === 'fault' && $('finish-title').textContent === 'Too Early!' && /peak lateral G/.test($('finish-detail').textContent),
         'Braking before the amber peak-G line faults a brake-in-turn attempt');
     fit('tire', 'winter');
     const wetTurn = verifyManeuver('brakeWet');
@@ -540,7 +605,7 @@ async function verifyPrototype() {
     click('brakeLeft-round');
     click('start-challenge');
     finishTimed(launchSeconds + .69);
-    assert($('finish-title').textContent === 'Target missed' &&
+    assert($('finish-card').dataset.outcome === 'miss' &&
         $('finish-detail').textContent.includes('Peak sideslip') &&
         /Sustained skid|ran wide/.test($('finish-detail').textContent),
         'Garage brake tuning changes the live turning result and the result card explains the miss');
@@ -721,9 +786,20 @@ async function verifyPrototype() {
         'A valid brake press adds the reaction distance to the packed-snow stop');
     assert($('driver-reaction').dataset.frame === 'relief' && driverInHud() && !visible('driver-controls'),
         'A passing stop shows Relief in the HUD with no empty control row');
-    assert(visible('finish-card') && $('finish-title').textContent === 'Mission passed' &&
-        $('finish-distance').textContent.endsWith(' m') && $('finish-detail').textContent.includes('inside the target'),
-        'The result card shows the stop and margin');
+    assert(visible('finish-card') && /Pass!$/.test($('finish-title').textContent) &&
+        $('finish-distance').textContent.endsWith(' m') && $('finish-delta').textContent.includes('inside') &&
+        !$('finish-bar-wrap').hidden && $('finish-bar-fill').classList.contains('is-charging') &&
+        parseFloat($('finish-bar-fill').dataset.targetPct) > 4 && !$('finish-coach-details').open && $('finish-coach').hidden &&
+        $('finish-coach-details').contains($('finish-chips')) && $('finish-coach-details').contains($('finish-detail')) &&
+        $('finish-coach-details').getBoundingClientRect().top >= document.querySelector('#finish-card .finish-actions').getBoundingClientRect().bottom - 2,
+        'The redesigned game finish card starts charging the stopping-distance bar from the left, collapses Coach note, and hides failure hint text on pass');
+    for (let i = 0; i < 32 && $('finish-bar-fill').classList.contains('is-charging'); i++) {
+        await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    assert(!$('finish-bar-fill').classList.contains('is-charging') &&
+        $('finish-bar-fill').style.width === `${$('finish-bar-fill').dataset.targetPct}%` &&
+        $('finish-distance').textContent === `${$('finish-bar-fill').dataset.targetMeters} m`,
+        'Stopping-distance bar finishes charging cleanly to the exact measured distance');
     click('view-replay');
     assert($('replay-panel').open && playback.elapsed === 0 && playback.frame !== null,
         'View replay opens the recorded telemetry and plays from the line');
@@ -756,7 +832,7 @@ async function verifyPrototype() {
     click('snow-round');
     click('start-challenge');
     finishTimed(launchSeconds + .1);
-    assert($('finish-title').textContent === 'Attempt faulted' && /hit the boxes/.test($('finish-detail').textContent) &&
+    assert($('finish-card').dataset.outcome === 'fault' && $('finish-title').textContent === 'Boxes Hit!' && /hit the boxes/.test($('finish-detail').textContent) &&
         $('driver-reaction').dataset.frame !== 'relief',
         'Locked wheels miss the snow target and never trigger Relief');
     $('curve').value = '0, 2\n100, 2';
@@ -799,25 +875,87 @@ async function verifyPrototype() {
     assert($('driver-reaction').dataset.frame === 'descent',
         'High-speed coasting at 100 km/h before braking shows Descent');
     const descentFrame = portraitSnapshot();
-    pressPedal(launchSeconds + .12, true);
+    const dispatchKey = (type, seconds, key = ' ') => {
+        const event = new KeyboardEvent(type, {key, code: key === ' ' ? 'Space' : key, cancelable: true});
+        Object.defineProperty(event, 'timeStamp', {value: approach.attempt.startedAt + seconds * 1000});
+        window.dispatchEvent(event);
+    };
+    const releasePedal = seconds => {
+        const event = new PointerEvent('pointerup', {isPrimary: true, button: 0, pointerType: 'touch'});
+        Object.defineProperty(event, 'timeStamp', {value: approach.attempt.startedAt + seconds * 1000});
+        $('brake-pedal').dispatchEvent(event);
+    };
+    dispatchKey('keydown', launchSeconds + .12, ' ');
     assert($('driver-reaction').dataset.frame === 'panicBraking',
         'Emergency brake immediately interrupts Descent and prioritizes Panic braking');
     const panicFrame = portraitSnapshot();
     assert($('driver-portrait').tagName === 'CANVAS' && panicFrame !== descentFrame,
         'Panic braking renders a distinct capybara sprite frame from Descent');
-    assert($('brake-pedal').disabled && $('brake-pedal').textContent === 'Braking' &&
+    assert(!$('brake-pedal').disabled && $('brake-pedal').textContent === 'Braking' &&
+        $('brake-pedal').getAttribute('aria-pressed') === 'true' &&
         playback.samples.at(-1).pedal === 1 && playback.samples.at(-1).pressure === 0,
-        'Keyboard activation applies full demand immediately and disables further presses');
-    pressPedal(launchSeconds + .15);
-    assert(Math.abs(buttonAttempt.firstPedal - .12) < 1e-6, 'A second activation cannot change braking time');
+        'Holding Space applies full brake demand while keeping the pedal enabled for manual release');
     updateTimedBraking(buttonAttempt, .17);
     assert(playback.samples.at(-1).pedal === 1 &&
         playback.samples.at(-1).pressure > 0 && playback.samples.at(-1).pressure < 1,
         'Applied pressure builds separately from button demand');
+    dispatchKey('keyup', launchSeconds + .18, ' ');
+    assert(!$('brake-pedal').disabled && $('brake-pedal').textContent === 'Hold Brake' &&
+        $('brake-pedal').getAttribute('aria-pressed') === 'false' &&
+        playback.samples.at(-1).pedal === 0,
+        'Releasing Space drops pedal demand to 0 so the player can modulate braking');
+    updateTimedBraking(buttonAttempt, .32);
+    assert(playback.samples.at(-1).pedal === 0 && playback.samples.at(-1).pressure < 0.05,
+        'Releasing the brake vents hydraulic pressure while the car coasts');
+    pressPedal(launchSeconds + .34);
+    assert(Math.abs(buttonAttempt.firstPedal - .12) < 1e-6 && playback.samples.at(-1).pedal === 1 &&
+        $('brake-pedal').getAttribute('aria-pressed') === 'true',
+        'Re-holding the brake re-applies demand without overwriting first braking time');
     updateTimedBraking(buttonAttempt, 91);
     assert(playback.samples.some(sample => sample.pedal === 0) &&
         playback.samples.some(sample => sample.pedal === 1 && sample.pressure > 0),
-        'Replay records coasting and the resulting full-demand stop');
+        'Replay records coasting, manual release, and re-applied braking');
+
+    // Verify manual threshold/cadence braking on dryNoAbs (Composite brakes, ABS OFF) shortens stop vs locked hold
+    click('reset');
+    click('dryNoAbs-round');
+    click('start-challenge');
+    finishTimed(launchSeconds + .10);
+    const lockedDryNoAbsDist = playback.samples.at(-1).distance;
+    click('retry-challenge');
+    click('start-challenge');
+    const cadAttempt = approach.attempt;
+    let cadT = .10;
+    while (approach.attempt === cadAttempt && !cadAttempt.engine.done() && cadT < 6) {
+        pressPedal(launchSeconds + cadT);
+        cadT += .12;
+        if (approach.attempt === cadAttempt && !cadAttempt.engine.done()) {
+            updateTimedBraking(cadAttempt, cadT);
+            releasePedal(launchSeconds + cadT);
+            cadT += .08;
+            if (approach.attempt === cadAttempt && !cadAttempt.engine.done()) updateTimedBraking(cadAttempt, cadT);
+        }
+    }
+    if (approach.attempt === cadAttempt) {
+        pressPedal(launchSeconds + cadT);
+        updateTimedBraking(cadAttempt, 91);
+    }
+    const cadenceDryNoAbsDist = playback.samples.at(-1).distance;
+    assert(cadenceDryNoAbsDist < lockedDryNoAbsDist - 3.0,
+        `Manual threshold pulsing on dryNoAbs cuts stopping distance (${cadenceDryNoAbsDist.toFixed(1)} m vs locked ${lockedDryNoAbsDist.toFixed(1)} m)`);
+    // Verify releasing brake mid-run and rolling past target boxes still triggers crash stop and fault
+    click('dry-round');
+    click('start-challenge');
+    const releaseHitAttempt = approach.attempt;
+    pressPedal(launchSeconds + .10);
+    updateTimedBraking(releaseHitAttempt, .20);
+    releasePedal(launchSeconds + .20);
+    updateTimedBraking(releaseHitAttempt, 4.5);
+    assert(releaseHitAttempt.impact !== undefined && !releaseHitAttempt.noBrakeImpact,
+        'Releasing the brake and coasting past the target triggers box impact');
+    updateTimedBraking(releaseHitAttempt, releaseHitAttempt.impact + barrierScatterSeconds + 5);
+    assert(visible('finish-card') && !approach.attempt,
+        'Post-release box impact decelerates to a stop and opens the fault card');
 
     click('wet-round');
     assert(visible('driver-reaction') && $('driver-reaction').dataset.frame === 'ready',
@@ -852,6 +990,19 @@ async function verifyPrototype() {
     const rightWheelRot = probeRig.wheelRot.v;
     assert(leftWheelRot > 0.35 && rightWheelRot < -0.35,
         `Capybara rig steers wheel left (${leftWheelRot.toFixed(2)}) and right (${rightWheelRot.toFixed(2)}) cleanly`);
+    const slamRig = CapybaraDriver.createRig();
+    slamRig.setSignal({phase: 'running', speed: 27.8, brake: 0, airborne: true, landingShock: 0});
+    for (let i = 0; i < 8; i++) slamRig.step(0.016);
+    const airY = slamRig.lungeY.v;
+    slamRig.setSignal({phase: 'running', speed: 27.8, brake: 0, airborne: false, landingShock: 1.8});
+    let maxVertJolt = 0, maxShockY = 0;
+    for (let i = 0; i < 12; i++) {
+        slamRig.step(0.016);
+        maxVertJolt = Math.max(maxVertJolt, Math.abs(slamRig.vertJolt.v));
+        maxShockY = Math.max(maxShockY, Math.abs(slamRig.shockShakeY.v));
+    }
+    assert(slamRig.frame === 'panicBraking' && airY < -4 && maxVertJolt > 18 && maxShockY > 18,
+        `Capybara rig floats in mid-air (${airY.toFixed(1)}) and shakes violently vertically on landing (jolt ${maxVertJolt.toFixed(1)}, shockY ${maxShockY.toFixed(1)})`);
     assert(!$('replay-panel').open && $('replay-panel').getBoundingClientRect().height < 72,
         'Closed Replay & telemetry panel stays compact');
     click('run');
@@ -1024,6 +1175,12 @@ async function verifyPrototype() {
     selectVehicle('van');
     campaign.best = savedBest;
     renderCampaign();
+    const tireBtns = [...$('tire-cards').children];
+    const summerRect = tireBtns[0].getBoundingClientRect();
+    const chainsRect = tireBtns[3].getBoundingClientRect();
+    assert(chainsRect.top >= summerRect.bottom - 1 &&
+        tireBtns.every(btn => btn.scrollWidth <= btn.clientWidth + 2),
+        'Tire options wrap cleanly into two rows with zero horizontal text overflow');
     assert([...$('tire-cards').children].map(card => card.textContent).join(', ') === 'Summer, All-season, Winter, Snow Chains, Off-road, Sport',
         'Tire choices include separate Winter and Snow Chains options');
     // Verify All-season wet grip improvement (cuts >10 m vs Summer and passes 70 m even with 0.25 s reaction)
@@ -1066,6 +1223,55 @@ async function verifyPrototype() {
     click('run');
     assert(result() === baseline && $('body-result').textContent === baselineBody,
         'Recommended parts restore the baseline result and body motion');
+    // Verify canvas-only Record button in Proving Ground HUD
+    click('back-to-course');
+    assert(visible('record-video') && $('record-video').getAttribute('aria-pressed') === 'false' &&
+        $('record-video').getAttribute('aria-label').toLowerCase().includes('record'),
+        'Canvas-only Record button is visible and labeled in the Proving Ground HUD');
+    if (typeof MediaRecorder !== 'undefined' && typeof HTMLCanvasElement.prototype.captureStream === 'function') {
+        if ($('challenge-game').dataset.webgl === 'on') {
+            assert(proving3D?.active === true && activeRecordCanvas() === $('track-3d'),
+                'Active record canvas targets the live 3D WebGL view (#track-3d), not the hidden 2D fallback');
+        }
+        $('record-video').click();
+        assert(canvasRecorder.active && $('record-video').getAttribute('aria-pressed') === 'true' &&
+            /^\d+:\d\d$/.test($('record-label').textContent) &&
+            ($('challenge-game').dataset.webgl !== 'on' || canvasRecorder.sourceCanvas === $('track-3d')),
+            'Clicking Rec starts live 3D game-view recording and shows elapsed timer');
+        await new Promise(resolve => setTimeout(resolve, 120));
+        $('record-video').click();
+        await new Promise(resolve => setTimeout(resolve, 120));
+        assert(!canvasRecorder.active && $('record-video').getAttribute('aria-pressed') === 'false' &&
+            /^rollamatic-.*\.(webm|mp4)$/.test(canvasRecorder.lastFilename),
+            'Stopping Rec cleanly ends stream and prepares a downloadable video clip');
+        $('record-video').click();
+        assert(canvasRecorder.active, 'Recording can be restarted for a second clip');
+        showGameScreen('campaign');
+        assert(!canvasRecorder.active,
+            'Leaving Proving Ground automatically stops active canvas recording');
+        showGameScreen('ground');
+        click('garage-link');
+    }
+    // Verify adaptive background music bus, toggle, persistence, and screen states
+    assert(visible('music-toggle') && $('music-toggle').getAttribute('aria-label') === 'Background music' &&
+        $('music-toggle').getAttribute('aria-pressed') === 'true' && sfx.isMusicEnabled(),
+        'Music toggle button is visible, labeled, and enabled by default');
+    assert(sfx.getMusicState() === 'garage', 'Garage screen uses the Workshop Lounge music state');
+    $('music-toggle').click();
+    assert(!sfx.isMusicEnabled() && $('music-toggle').getAttribute('aria-pressed') === 'false' &&
+        localStorage.getItem('rollamatic-music') === '0',
+        'Clicking Music toggle mutes music independently and persists to storage');
+    $('music-toggle').click();
+    assert(sfx.isMusicEnabled() && $('music-toggle').getAttribute('aria-pressed') === 'true' &&
+        localStorage.getItem('rollamatic-music') === '1',
+        'Clicking Music toggle again re-enables music');
+    showGameScreen('ground');
+    assert(sfx.getMusicState() === 'ground', 'Proving Ground ready state uses ground music state');
+    prepareChallenge('dry', true);
+    assert(sfx.getMusicState() === 'driving', 'Active run switches music to driving state');
+    $('quit-run').click();
+    assert(sfx.getMusicState() === 'ground', 'Exiting a run returns music smoothly to ground state');
+    click('garage-link');
     assert(document.querySelector('label[for="target"]').textContent === 'Target slip',
         'The target slider has an explicit text label');
     assert([...document.querySelectorAll('summary')].some(summary =>

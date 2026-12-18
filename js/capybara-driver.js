@@ -79,16 +79,16 @@
         return {...thresholds};
     }
 
-    // Priority: annoyed (fault/miss) -> relief (success) -> ready -> panicBraking (over descent) -> descent -> rolling.
+    // Priority: annoyed (fault/miss) -> relief (success) -> ready -> panicBraking (brake or heavy landing slam) -> descent -> rolling.
     function selectDriverFrame(
-        {phase = 'ready', speed = 0, brake = 0, emergencyBrake = false} = {},
+        {phase = 'ready', speed = 0, brake = 0, emergencyBrake = false, landingShock = 0} = {},
         customThresholds = thresholds
     ) {
         const cfg = {...thresholds, ...(customThresholds || {})};
         if (phase === 'fault' || phase === 'miss' || phase === 'annoyed') return 'annoyed';
         if (phase === 'success') return 'relief';
         if (phase === 'ready') return 'ready';
-        if (emergencyBrake || brake >= cfg.panicBrake) return 'panicBraking';
+        if (emergencyBrake || brake >= cfg.panicBrake || landingShock >= 0.35) return 'panicBraking';
         if (speed >= cfg.descentSpeed) return 'descent';
         return 'rolling';
     }
@@ -140,19 +140,23 @@
             // 2nd-order spring channels (in 480x640 rig coordinates / radians)
             lungeX: {v: 0, vel: 0},      // forward G-force lunge into steering wheel
             lungeY: {v: 0, vel: 0},      // vertical dip / bump bounce
+            vertJolt: {v: 0, vel: 0},    // underdamped vertical landing slam oscillation
             headRot: {v: 0, vel: 0},     // head pitch + lateral lean (rad)
             wheelRot: {v: 0, vel: 0},    // steering wheel + paw rotation (rad)
             shakeAmt: {v: 0, vel: 0},    // high-freq cockpit/ABS vibration intensity
+            shockShakeY: {v: 0, vel: 0}, // intense vertical-axis landing rattle amplitude
             speedNorm: {v: 0, vel: 0},   // 0..1 normalized vehicle speed for speed lines
             signal: {
                 phase: 'ready', speed: 0, brake: 0, emergencyBrake: false,
-                pressure: 0, pitch: 0, roll: 0, steer: 0, slip: 0, bump: 0, absActive: false
+                pressure: 0, pitch: 0, roll: 0, steer: 0, slip: 0, bump: 0, absActive: false,
+                airborne: false, landingShock: 0
             }
         };
 
         function setSignal(nextSignal, customThresholds = null) {
             if (!nextSignal) return rig.frame;
             const prevSteer = rig.signal?.steer ?? 0;
+            const prevShock = rig.signal?.landingShock ?? 0;
             rig.signal = {
                 phase: nextSignal.phase ?? 'ready',
                 speed: nextSignal.speed ?? 0,
@@ -164,8 +168,22 @@
                 steer: nextSignal.steer ?? 0,
                 slip: nextSignal.slip ?? 0,
                 bump: nextSignal.bump ?? 0,
-                absActive: Boolean(nextSignal.absActive)
+                absActive: Boolean(nextSignal.absActive),
+                airborne: Boolean(nextSignal.airborne),
+                landingShock: Math.max(0, nextSignal.landingShock ?? 0)
             };
+            // Heavy vertical slam impulse on airborne touchdown!
+            if (rig.signal.landingShock > 0.15 && (prevShock <= 0.05 || rig.signal.landingShock > prevShock + 0.3)) {
+                const amp = Math.min(2.3, rig.signal.landingShock);
+                rig.lungeY.vel += 280 * amp;
+                rig.vertJolt.vel += 460 * amp;
+                rig.headRot.vel += 2.2 * amp;
+                rig.shockShakeY.vel += 48 * amp;
+            }
+            if (rig.signal.phase === 'ready') {
+                rig.vertJolt.v = 0; rig.vertJolt.vel = 0;
+                rig.shockShakeY.v = 0; rig.shockShakeY.vel = 0;
+            }
             // The camera faces the driver. Mirror both the kick and steady pose here only.
             const steerDelta = prevSteer - rig.signal.steer;
             if (Math.abs(steerDelta) > 0.25) {
@@ -216,12 +234,14 @@
             const steerShiftX = steerClamped * 11.0;
             let tgtX = brakeG * 13.5 + steerShiftX + (f === 'descent' ? -4.0 : f === 'relief' ? -3.0 : f === 'annoyed' ? -2.5 : 0);
             let tgtY = brakeG * 9.5 + Math.abs(steerClamped) * 3.5 + breath * (f === 'ready' ? 2.2 : f === 'relief' ? 3.2 : f === 'annoyed' ? 2.6 : 1.8) - s.bump * 24.0;
+            if (s.airborne) tgtY -= 12.0; // weightless float in mid-air before touchdown slam
             if (f === 'relief') tgtY += 4.0; // relaxed shoulder/head drop on exhale
             if (f === 'annoyed') tgtY += 3.0; // slumped grumpy posture
 
             // 2. Head pitch (forward under braking) + expressive left/right steering lean & cornering roll
             const latLean = Math.max(-0.22, Math.min(0.22, steerClamped * 0.18 - s.roll * 0.40));
             let tgtHeadRot = brakeG * 0.115 + latLean + breath * (f === 'relief' ? 0.022 : f === 'annoyed' ? 0.018 : 0.012);
+            if (s.airborne) tgtHeadRot -= 0.065; // tilted back in zero-G thrill
             if (f === 'descent') tgtHeadRot -= 0.045; // leans slightly back against rushing wind!
             if (f === 'annoyed') tgtHeadRot -= 0.04;  // tilted unimpressed side-eye glare
 
@@ -236,12 +256,15 @@
             const tgtShake = (f === 'panicBraking' ? 3.6 + s.slip * 4.5 + (s.absActive ? 1.8 : 0) : 0)
                 + (f === 'descent' ? 1.6 * spNorm : f === 'rolling' ? 0.5 : f === 'annoyed' ? 0.65 : 0)
                 + s.bump * 9.0;
+            const tgtShockY = s.landingShock * 18.0;
 
             stepSpring(rig.lungeX, tgtX, 145, 16, h);
             stepSpring(rig.lungeY, tgtY, 160, 15, h);
+            stepSpring(rig.vertJolt, 0, 240, 9.0, h);
             stepSpring(rig.headRot, tgtHeadRot, 130, 14, h);
             stepSpring(rig.wheelRot, tgtWheel, 170, 17, h);
             stepSpring(rig.shakeAmt, tgtShake, 90, 14, h);
+            stepSpring(rig.shockShakeY, tgtShockY, 110, 11, h);
             stepSpring(rig.speedNorm, (f === 'descent' || (f === 'panicBraking' && spNorm > 0.35)) ? spNorm : 0, 45, 10, h);
         }
 
@@ -268,17 +291,22 @@
             const sx = width / FRAME_WIDTH;
             const sy = height / FRAME_HEIGHT;
             const sh = Math.max(0, rig.shakeAmt.v);
-            const jx = Math.sin(rig.t * 47.0) * sh * 0.72 + Math.cos(rig.t * 29.0) * sh * 0.35;
+            const shY = Math.max(0, rig.shockShakeY.v);
+            const impactY = Math.max(-52, Math.min(52,
+                rig.vertJolt.v + (Math.sin(rig.t * 46.0) * 0.72 + Math.cos(rig.t * 71.0) * 0.38) * shY
+            ));
+            const impactX = Math.sin(rig.t * 33.0) * shY * 0.16;
+            const jx = Math.sin(rig.t * 47.0) * sh * 0.72 + Math.cos(rig.t * 29.0) * sh * 0.35 + impactX;
             const jy = Math.cos(rig.t * 53.0) * sh * 0.65 + Math.sin(rig.t * 37.0) * sh * 0.35;
 
             ctx.save();
             ctx.scale(sx, sy);
 
-            // Layer 0: Clean proving-ground backdrop with subtle counter-parallax so cockpit feels suspended
+            // Layer 0: Clean proving-ground backdrop with counter-parallax so cockpit & landing slam feel suspended
             ctx.save();
-            const bgScale = 1.045;
+            const bgScale = 1.12;
             const bgOx = -rig.lungeX.v * 0.25 - jx * 0.35;
-            const bgOy = -rig.lungeY.v * 0.22 - jy * 0.35;
+            const bgOy = Math.max(-34, Math.min(34, -rig.lungeY.v * 0.22 - jy * 0.35 - impactY * 0.55));
             ctx.translate(FRAME_WIDTH * 0.5 + bgOx, FRAME_HEIGHT * 0.5 + bgOy);
             ctx.scale(bgScale, bgScale);
             ctx.drawImage(rig.layers.bg, -FRAME_WIDTH * 0.5, -FRAME_HEIGHT * 0.5);
@@ -303,19 +331,19 @@
                 ctx.restore();
             }
 
-            // Layer 1: Seat + Racing Suit Torso (follows 38% of head lunge/lean)
+            // Layer 1: Seat + Racing Suit Torso (follows 38% of head lunge/lean + strong vertical landing slam)
             const tPiv = RIG_ATLAS.pivots.torso;
             ctx.save();
-            ctx.translate(tPiv.x + rig.lungeX.v * 0.36 + jx * 0.45, tPiv.y + rig.lungeY.v * 0.42 + jy * 0.55);
+            ctx.translate(tPiv.x + rig.lungeX.v * 0.36 + jx * 0.45, tPiv.y + rig.lungeY.v * 0.42 + jy * 0.55 + impactY * 0.65);
             ctx.rotate(rig.headRot.v * 0.32);
             ctx.drawImage(rig.layers.torso, -tPiv.x, -tPiv.y);
             ctx.restore();
 
-            // Layer 2: Capybara Head + Helmet + Approved Expression (full braking lunge, roll lean & road shake!)
+            // Layer 2: Capybara Head + Helmet + Approved Expression (full braking lunge, roll lean & violent landing jolt!)
             const nPiv = RIG_ATLAS.pivots.neck;
             ctx.save();
-            ctx.translate(nPiv.x + rig.lungeX.v + jx, nPiv.y + rig.lungeY.v + jy);
-            ctx.rotate(rig.headRot.v);
+            ctx.translate(nPiv.x + rig.lungeX.v + jx, nPiv.y + rig.lungeY.v + jy + impactY * 1.15);
+            ctx.rotate(rig.headRot.v + impactY * 0.0045);
             ctx.translate(-nPiv.x, -nPiv.y);
             if (rig.fade < 1 && rig.prevFrame !== rig.frame) {
                 drawHead(ctx, rig.prevFrame, 1 - rig.fade);
@@ -325,11 +353,11 @@
             }
             ctx.restore();
 
-            // Layer 3: Steering Wheel + Gripping Paws (rotates with steering + ABS/panic shudder!)
+            // Layer 3: Steering Wheel + Gripping Paws (rotates with steering + ABS/panic/landing shudder!)
             const wPiv = RIG_ATLAS.pivots.wheel;
-            const wheelRattle = rig.frame === 'panicBraking' ? Math.sin(rig.t * 62.0) * (0.025 + sh * 0.005) : 0;
+            const wheelRattle = (rig.frame === 'panicBraking' || shY > 1) ? Math.sin(rig.t * 62.0) * (0.025 + sh * 0.005 + shY * 0.004) : 0;
             const angle = Math.max(-0.64, Math.min(0.64, rig.wheelRot.v + wheelRattle));
-            const cx = 282 + jx * 0.55, cy = 493 + jy * 0.65;
+            const cx = 282 + jx * 0.55, cy = 493 + jy * 0.65 + impactY * 0.55;
             const scale = 0.84;
             ctx.save();
             // Fill the newly exposed lower cockpit and connect sleeves to the moving grips.
@@ -394,7 +422,7 @@
 
             // Layer 4: Foreground Dashboard Cowl + Right A-Pillar (frames cockpit with true 2.5D depth)
             ctx.save();
-            ctx.translate(jx * 0.3, 24 + jy * 0.42);
+            ctx.translate(jx * 0.3, Math.max(-14, Math.min(18, jy * 0.42 + impactY * 0.38)));
             ctx.drawImage(rig.layers.dash, 0, 0);
             ctx.restore();
 
